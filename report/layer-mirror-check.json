@@ -1,0 +1,6 @@
+{
+  "root": "D:\\PhpstormProjects\\www\\Gating",
+  "ok": true,
+  "missing": [],
+  "note": "Checks that Service/Infra/Http PHP classes have matching *Interface.php in mirrored Interface layer."
+}
