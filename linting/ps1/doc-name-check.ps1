@@ -6,9 +6,13 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $repoRoot = Resolve-Path -Path $Root
+$gateDir = Join-Path $repoRoot ".gate"
+if (-not (Test-Path -LiteralPath $gateDir)) {
+  $gateDir = $repoRoot
+}
 
 $cmd = @("--root", $repoRoot, "--domain", $Domain)
 if ($Dir -ne "") { $cmd += @("--dir", $Dir) }
 
-node (Join-Path $repoRoot "owner/lint/doc-name-check.js") @cmd
+node (Join-Path $gateDir "linting/js/doc-name-check.js") @cmd
 exit $LASTEXITCODE

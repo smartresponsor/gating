@@ -7,10 +7,14 @@ DOMAIN="${2:-canon}"
 DIR="${3:-}"
 
 ROOT="$(cd "$ROOT" && pwd)"
+GATE_DIR="$ROOT/.gate"
+if [[ ! -d "$GATE_DIR" ]]; then
+  GATE_DIR="$ROOT"
+fi
 
 ARGS=(--root "$ROOT" --domain "$DOMAIN")
 if [[ -n "$DIR" ]]; then
   ARGS+=(--dir "$DIR")
 fi
 
-node "$ROOT/owner/lint/doc-name-check.js" "${ARGS[@]}"
+node "$GATE_DIR/linting/js/doc-name-check.js" "${ARGS[@]}"

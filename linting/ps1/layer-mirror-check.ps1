@@ -8,5 +8,9 @@ $ErrorActionPreference = "Stop"
 $root = Resolve-Path -Path $Path
 $arg = @("--path", $root, "--report", $Report)
 if ($NoWrite) { $arg += "--no-write" }
-node (Join-Path $PSScriptRoot "layer-mirror-check.js") @arg
+$gateDir = Join-Path $root ".gate"
+if (-not (Test-Path -LiteralPath $gateDir)) {
+  $gateDir = $root
+}
+node (Join-Path $gateDir "linting/js/layer-mirror-check.js") @arg
 exit $LASTEXITCODE
