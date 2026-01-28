@@ -2,4 +2,9 @@
 # Copyright (c) 2025 Oleksandr Tishchenko / Marketing America Corp
 set -euo pipefail
 ROOT="${1:-.}"
-node "${ROOT%/}/owner/lint/layer-mirror-check.js" --path "$ROOT"
+ROOT="$(cd "$ROOT" && pwd)"
+GATE_DIR="$ROOT/.gate"
+if [[ ! -d "$GATE_DIR" ]]; then
+  GATE_DIR="$ROOT"
+fi
+node "$GATE_DIR/linting/js/layer-mirror-check.js" --path "$ROOT"
