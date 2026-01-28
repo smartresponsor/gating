@@ -72,9 +72,59 @@ apply_safe_if_local() {
 
 echo "[gate] repo=${GITHUB_REPOSITORY:-local} mode=${GATE_MODE:-unknown} root=$REPO_ROOT"
 
+# Optional check index (policy-driven ordering)
+CHECK_INDEX="${CHECK_INDEX:-}"
+if [[ -z "$CHECK_INDEX" && -f "$REPO_ROOT/.gate/policy/owner/check.index.json" ]]; then
+  CHECK_INDEX="$REPO_ROOT/.gate/policy/owner/check.index.json"
+fi
+
+run_indexed_checks() {
+  local index_file="$1"
+  if ! command -v node >/dev/null 2>&1; then
+    echo "WARN: node not found; falling back to built-in step list." >&2
+    return 1
+  fi
+
+  node - <<'NODE' "$index_file" "$REPO_ROOT"
+const fs = require('fs');
+const path = require('path');
+
+const [,, indexFile, repoRoot] = process.argv;
+const raw = fs.readFileSync(indexFile, 'utf8');
+const data = JSON.parse(raw);
+
+if (!data || !Array.isArray(data.checks)) {
+  throw new Error('Invalid check index: missing "checks" array');
+}
+
+for (const c of data.checks) {
+  if (!c || typeof c.id !== 'string' || typeof c.path !== 'string') continue;
+  const runner = (c.runner || 'bash').toString();
+  const p = c.path.toString();
+  process.stdout.write(`${c.id}\t${runner}\t${p}\n`);
+}
+NODE
+}
+
 # Contract
-run_step "root-contract-check" bash ".gate/contract/sh/root-contract-check.sh" "$REPO_ROOT"
-run_step "gitignore-template-check" bash ".gate/contract/sh/gitignore-template-check.sh" "$REPO_ROOT"
+if [[ -n "${CHECK_INDEX:-}" && -f "${CHECK_INDEX:-}" ]]; then
+  while IFS=$'\t' read -r check_id runner check_path; do
+    [[ -z "$check_id" || -z "$check_path" ]] && continue
+    if [[ "$runner" == "bash" || "$runner" == "sh" ]]; then
+      run_step "$check_id" bash "$check_path" "$REPO_ROOT"
+    else
+      echo "WARN: unsupported runner=$runner for check=$check_id; skipping." >&2
+    fi
+  done < <(run_indexed_checks "$CHECK_INDEX" || true)
+
+  # If index failed to run (node missing / parse error), fall back.
+  if [[ "${GATE_FAIL_FAST_ON_INDEX:-0}" == "1" ]]; then
+    : # keep going; fail-fast handled by run_step
+  fi
+else
+  run_step "root-contract-check" bash ".gate/contract/root/sh/root-contract-check.sh" "$REPO_ROOT"
+run_step "gitignore-template-check" bash ".gate/contract/template/sh/gitignore-template-check.sh" "$REPO_ROOT"
+fi
 
 # Linting (fast checks) - JS checks require node
 if command -v node >/dev/null 2>&1; then

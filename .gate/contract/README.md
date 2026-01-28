@@ -5,3 +5,8 @@ Scope:
 - .gitignore must match the consumer template requirements.
 
 This folder must NOT contain linting checks (naming/style). Those belong to `.gate/linting/`.
+
+
+Structure:
+- root/: checks for repository root shape (dot-folders, required root files)
+- template/: checks for consumer templates (e.g., .gitignore template)
