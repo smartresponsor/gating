@@ -1,9 +1,10 @@
+# Copyright (c) 2025 Oleksandr Tishchenko / Marketing America Corp
 param(
   [Parameter(Mandatory=$false)][string]$RepoRoot = (Get-Location).Path
 )
 
 $ErrorActionPreference = "Stop"
-$cfg = Join-Path $RepoRoot ".gate/quality/php/rector.php"
+$cfg = Join-Path $RepoRoot ".gate/quality/owner/php/rector.php"
 if (-not (Test-Path $cfg)) { throw "rector.php not found: $cfg" }
 
 $bin = Join-Path $RepoRoot "vendor/bin/rector"

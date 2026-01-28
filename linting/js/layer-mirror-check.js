@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 function parseArgs(argv) {
-  const out = { path: '.', write: true, report: 'report/layer-mirror-check.json' };
+  const out = { path: '.', write: true, report: '.report/layer-mirror-check.json' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--path') out.path = argv[++i] || '.';

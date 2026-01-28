@@ -1,7 +1,7 @@
 # Copyright (c) 2025 Oleksandr Tishchenko / Marketing America Corp
 param(
   [string]$Path = ".",
-  [string]$Report = "report/layer-mirror-check.json",
+  [string]$Report = ".report/layer-mirror-check.json",
   [switch]$NoWrite
 )
 $ErrorActionPreference = "Stop"

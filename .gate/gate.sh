@@ -3,6 +3,7 @@ set -euo pipefail
 
 REPO_ROOT="${1:-$(pwd)}"
 QUALITY="${QUALITY:-0}"
+MODE="${MODE:-owner}" # owner | industrial | both
 
 # Proposal path (relative to repo root)
 PROPOSAL_PATH="${GATE_PROPOSAL_FILE:-.report/gate-fix-proposal.ndjson}"
@@ -21,6 +22,11 @@ fi
 # Normalize root + run from repo root
 REPO_ROOT="$(cd "$REPO_ROOT" && pwd)"
 cd "$REPO_ROOT"
+
+REPO_TYPE="consumer"
+if [[ "${GITHUB_REPOSITORY:-}" == */canonization ]]; then
+  REPO_TYPE="canon"
+fi
 
 fail_step=""
 fail_code=0

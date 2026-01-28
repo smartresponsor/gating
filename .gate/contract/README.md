@@ -1,10 +1,21 @@
-Contract checks validate *repository invariants*.
+Contract checks validate repository invariants.
 
 Scope:
 - Root contract: only dot-folders in repo root + required files.
 - .gitignore must match the consumer template requirements.
 
-This folder must NOT contain linting checks (naming/style). Those belong to `.gate/linting/`.
+Responsibility scopes:
+- owner/: owner canon expectations (SmartResponsor owner rules).
+- industrial/: industrial baseline expectations (portable, cross-repo).
+
+Folders (within each responsibility scope, e.g. owner/):
+
+| Path | Purpose |
+| --- | --- |
+| contract/<scope>/root/* | Root shape (dot-folder-only, required files). |
+| contract/<scope>/template/* | Templates (gitignore template, editorconfig later). |
+
+This folder must NOT contain linting checks (naming/style). Those belong to .gate/linting/.
 
 
 Structure:

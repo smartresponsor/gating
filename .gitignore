@@ -1,3 +1,7 @@
+# gate reports
+.report/
+report/
+
 ### PHP-CS-Fixer template
 # Covers PHP CS Fixer
 # Reference: https://cs.symfony.com/
