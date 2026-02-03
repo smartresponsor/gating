@@ -11,14 +11,17 @@ $Ext = @(".php",".js",".ts",".tsx",".sh",".ps1")
 
 $script:bad = 0
 Get-ChildItem -Path $Root -Recurse -File | ForEach-Object {
+  $skip = $false
   foreach ($ig in $IgnoreDir) {
     $needle = [System.IO.Path]::DirectorySeparatorChar + $ig + [System.IO.Path]::DirectorySeparatorChar
     if ($_.FullName -like ("*" + $needle + "*")) {
-      continue
+      $skip = $true
+      break
     }
   }
+  if ($skip) { return }
 
-  if ($Ext -notcontains $_.Extension) { continue }
+  if ($Ext -notcontains $_.Extension) { return }
 
   $head = Get-Content -Path $_.FullName -TotalCount 10 -ErrorAction SilentlyContinue
   if (-not ($head -join "`n").Contains($Header)) {
