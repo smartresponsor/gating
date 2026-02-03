@@ -12,7 +12,7 @@
  * - otherwise: starts with a known domain (case-insensitive), then "-" + message
  *
  * Usage:
- *   node archive-name-lint.js <file1.zip> <file2.zip> ...
+ *   node archive-name-check.js <file1.zip> <file2.zip> ...
  */
 const fs = require('fs');
 const path = require('path');
@@ -65,7 +65,7 @@ for (const p of process.argv.slice(2)) {
 }
 
 if (process.argv.length <= 2) {
-  console.error('usage: node archive-name-lint.js <file1.zip> <file2.zip> ...');
+  console.error('usage: node archive-name-check.js <file1.zip> <file2.zip> ...');
   process.exit(2);
 }
 process.exit(bad ? 2 : 0);

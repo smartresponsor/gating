@@ -3,7 +3,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$cfg = Join-Path $RepoRoot ".gate/quality/php/phpstan.neon"
+$gateDir = Join-Path $RepoRoot ".gate"
+if (-not (Test-Path -LiteralPath $gateDir)) {
+  $gateDir = $RepoRoot
+}
+$cfg = Join-Path $gateDir "quality/php/phpstan.neon"
 if (-not (Test-Path $cfg)) { throw "phpstan.neon not found: $cfg" }
 
 # expects vendor/bin/phpstan
