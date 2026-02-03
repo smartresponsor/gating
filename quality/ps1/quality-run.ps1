@@ -4,5 +4,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-& (Join-Path $RepoRoot ".gate/quality/ps1/phpstan-run.ps1") -RepoRoot $RepoRoot
-& (Join-Path $RepoRoot ".gate/quality/ps1/rector-run.ps1") -RepoRoot $RepoRoot
+$gateDir = Join-Path $RepoRoot ".gate"
+if (-not (Test-Path -LiteralPath $gateDir)) {
+  $gateDir = $RepoRoot
+}
+
+& (Join-Path $gateDir "quality/ps1/phpstan-run.ps1") -RepoRoot $RepoRoot
+& (Join-Path $gateDir "quality/ps1/rector-run.ps1") -RepoRoot $RepoRoot

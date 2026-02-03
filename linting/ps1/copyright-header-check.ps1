@@ -14,11 +14,11 @@ Get-ChildItem -Path $Root -Recurse -File | ForEach-Object {
   foreach ($ig in $IgnoreDir) {
     $needle = [System.IO.Path]::DirectorySeparatorChar + $ig + [System.IO.Path]::DirectorySeparatorChar
     if ($_.FullName -like ("*" + $needle + "*")) {
-      return
+      continue
     }
   }
 
-  if ($Ext -notcontains $_.Extension) { return }
+  if ($Ext -notcontains $_.Extension) { continue }
 
   $head = Get-Content -Path $_.FullName -TotalCount 10 -ErrorAction SilentlyContinue
   if (-not ($head -join "`n").Contains($Header)) {
