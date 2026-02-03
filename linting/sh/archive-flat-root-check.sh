@@ -27,6 +27,10 @@ for e in "${entries[@]}"; do
 done
 
 count="${#top[@]}"
+if [[ "${count}" -eq 0 ]]; then
+  echo "FAIL: ZIP appears empty: ${zip_path}" >&2
+  exit 1
+fi
 if [[ "${count}" -eq 1 ]]; then
   for k in "${!top[@]}"; do only="${k}"; break; done
   echo "FAIL: wrapper top folder detected: ${only}. Zip must be flat-root." >&2
