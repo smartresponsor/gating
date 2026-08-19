@@ -5,7 +5,7 @@ param(
 
 $policyPath = $env:GATE_GITIGNORE_POLICY
 if ([string]::IsNullOrWhiteSpace($policyPath)) {
-  $policyPath = Join-Path $RepoRoot ".gate/policy/acceptable/gitignore-template.yml"
+  $policyPath = Join-Path $RepoRoot ".gating/policy/acceptable/gitignore-template.yml"
 }
 
 if (!(Test-Path -LiteralPath $policyPath)) {

@@ -28,7 +28,7 @@ is_allowed_root_dir() {
     return 0
   fi
 
-  # canonization root allows ONLY dot-folders (includes .github, .gate, .deploy, etc.)
+  # canonization root allows ONLY dot-folders (includes .github, .gating, .deploy, etc.)
   if [[ "$name" == .* ]]; then
     return 0
   fi

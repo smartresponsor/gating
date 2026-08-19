@@ -40,13 +40,13 @@
     {
       "op": "chmod.add_x",
       "level": "error",
-      "path": ".gate/gate.sh",
+      "path": ".gating/gate.sh",
       "note": "ensure executable"
     },
     {
       "op": "chmod.add_x",
       "level": "error",
-      "path": ".gate/contract/fix.sh",
+      "path": ".gating/contract/fix.sh",
       "note": "ensure executable"
     }
   ]

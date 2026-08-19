@@ -35,7 +35,7 @@ dot_folder() {
       if dot_has_commanding "$d"; then
         bn="$(basename "$d")"
         case "$bn" in
-          .*) : ;; # ignore commanding inside dot-folders (e.g., .gate/.commanding)
+          .*) : ;; # ignore commanding inside dot-folders (e.g., .gating/.commanding)
           *) printf "%s
 " "$d"; return 0 ;;
         esac
@@ -50,7 +50,7 @@ dot_folder() {
     start="$1"
     d="$start"
     while :; do
-      if [ -f "$d/.gate/gate.sh" ]; then
+      if [ -f "$d/.gating/gate.sh" ]; then
         printf "%s
 " "$d"
         return 0
@@ -141,7 +141,7 @@ dot_folder() {
   # Format (YAML):
   #   accept:
   #     - .smoke
-  #     - .gate
+  #     - .gating
   # Comments (#) and empty lines are ignored.
   DOT_ACCEPT_FILE="${DOT_ACCEPT_FILE:-$ROOT/.commanding/policy/dot-accept.yaml}"
   DOT_IGNORE_FILE="${DOT_IGNORE_FILE:-$ROOT/.commanding/policy/dot-ignore.yaml}"
@@ -206,7 +206,7 @@ dot_folder() {
     # Built-in fallback (keeps dot working even if YAML is absent).
     DOT_ACCEPT="
 .smoke
-.gate
+.gating
 .release
 .tool
 "

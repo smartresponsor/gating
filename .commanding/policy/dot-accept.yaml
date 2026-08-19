@@ -9,6 +9,6 @@
 #
 accept:
   - .smoke
-  - .gate
+  - .gating
   - .release
   - .tool

@@ -38,18 +38,18 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          chmod +x ./.gate/gate.sh
-          ./.gate/gate.sh .
+          chmod +x ./.gating/gate.sh
+          ./.gating/gate.sh .
 
       - name: Run owner gate (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          ./.gate/gate.ps1 -Path .
+          ./.gating/gate.ps1 -Path .
 
       - name: gate fix proposal (print)
         if: always()
         shell: pwsh
         run: |
-          pwsh -File .\.gate\contract\ps1\fail-fixer-run.ps1 -RepoRoot . -PrintOnly
+          pwsh -File .\.gating\contract\ps1\fail-fixer-run.ps1 -RepoRoot . -PrintOnly
 

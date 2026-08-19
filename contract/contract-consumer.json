@@ -14,7 +14,7 @@
     ],
     "allowed_root_dot_folders": [
       ".report",
-      ".gate",
+      ".gating",
       ".github",
       ".idea",
       ".git",

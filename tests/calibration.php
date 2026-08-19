@@ -1,0 +1,157 @@
+<?php
+
+// Copyright (c) 2026 Oleksandr Tishchenko / Marketing America Corp
+
+declare(strict_types=1);
+
+require dirname(__DIR__).'/vendor/autoload.php';
+
+use Gating\Gate\Contract\RuleContext;
+use Gating\Gate\Inventory\InventoryScanner;
+use Gating\Gate\Rule\Documentation\DocblockPreservationRule;
+use Gating\Gate\Rule\Mirror\ServiceInterfaceMirrorRule;
+use Gating\Gate\Rule\Mutation\MutationSafetyRule;
+use Gating\Gate\Rule\Route\RouteOwnerRootRule;
+use Gating\Gate\Rule\Route\RoutePathSegmentSeparationRule;
+use Gating\Gate\Rule\Security\SecretLeakRule;
+
+$root = sys_get_temp_dir().'/gating-calibration-'.bin2hex(random_bytes(4));
+mkdir($root, 0777, true);
+
+$failures = [];
+$assert = static function (bool $condition, string $message) use (&$failures): void {
+    if (!$condition) {
+        $failures[] = $message;
+    }
+};
+
+try {
+    mkdir($root.'/config/routes', 0777, true);
+    file_put_contents($root.'/config/routes/test.yaml', <<<'YAML'
+real_route:
+  path: /interfacing/route-audit
+  controller: App\Service\ExampleService
+redirect_route:
+  path: /app/redirect
+  controller: Symfony\Bundle\FrameworkBundle\Controller\RedirectController
+  defaults:
+    path: /interfacing/
+YAML);
+
+    $profile = ['component' => ['route_owner_roots' => ['app', 'interfacing']]];
+    $owner = (new RouteOwnerRootRule())->check(new RuleContext($root, $profile));
+    $assert('passed' === $owner->status, 'Allowed interfacing owner root must pass.');
+    $segments = (new RoutePathSegmentSeparationRule())->check(new RuleContext($root, $profile));
+    $assert('failed' === $segments->status, 'Joined route path segment must fail.');
+    $assert(0 === count(array_filter($segments->evidence, static fn (string $evidence): bool => str_contains($evidence, '/interfacing/') && !str_contains($evidence, 'route-audit'))), 'Nested defaults.path must not be parsed as a route.');
+
+    file_put_contents($root.'/config/routes/vendor.yaml', "vendor_login:\n  path: /vendor_login\n");
+    $excludedProfile = ['component' => [
+        'route_owner_roots' => ['app', 'interfacing'],
+        'route_excluded_names' => ['vendor_login'],
+    ]];
+    $owner = (new RouteOwnerRootRule())->check(new RuleContext($root, $excludedProfile));
+    $assert('passed' === $owner->status, 'Excluded vendor route name must not affect owner policy.');
+    $segments = (new RoutePathSegmentSeparationRule())->check(new RuleContext($root, $excludedProfile));
+    $assert('failed' === $segments->status && 1 === count($segments->evidence), 'Excluded vendor route name must not add path-segment findings.');
+
+    file_put_contents($root.'/.php-cs-fixer.dist.php', "<?php return (new PhpCsFixer\\Config())->setRules(['phpdoc_to_comment' => false]);\n");
+    $docblock = (new DocblockPreservationRule())->check(new RuleContext($root));
+    $assert('passed' === $docblock->status, 'Disabled phpdoc_to_comment must pass.');
+    file_put_contents($root.'/.php-cs-fixer.dist.php', "<?php return (new PhpCsFixer\\Config())->setRules(['phpdoc_to_comment' => true]);\n");
+    $docblock = (new DocblockPreservationRule())->check(new RuleContext($root));
+    $assert('failed' === $docblock->status, 'Enabled phpdoc_to_comment must fail.');
+
+    mkdir($root.'/config/packages', 0777, true);
+    file_put_contents($root.'/config/packages/framework.yaml', "framework:\n  secret: '%env(APP_SECRET)%'\n");
+    mkdir($root.'/public/bundles/vendor', 0777, true);
+    $generatedBundleProbe = sprintf("const %s = '%s';\n", implode('', ['api', '_key']), 'abcdefghijklmnopqrstuvwxyz');
+    file_put_contents($root.'/public/bundles/vendor/generated.js', $generatedBundleProbe);
+    $secret = (new SecretLeakRule())->check(new RuleContext($root));
+    $assert('passed' === $secret->status, 'Environment references and public bundles must not trigger.');
+    $probeToken = implode('', ['sk-proj-', 'abcdefghijklmnopqrstuvwxyz1234567890']);
+    $secretAssignment = sprintf("%s = '%s'\n", implode('', ['api', '_key']), $probeToken);
+    file_put_contents($root.'/leak.txt', $secretAssignment);
+    $secret = (new SecretLeakRule())->check(new RuleContext($root));
+    $assert('failed' === $secret->status, 'Known-format secret must fail.');
+    $assert(!str_contains(implode('\n', $secret->evidence), 'abcdefghijklmnopqrstuvwxyz1234567890'), 'Secret evidence must be redacted.');
+
+    mkdir($root.'/.automation', 0777, true);
+    $dangerousMutation = implode('', ['Remove', '-Item -Recurse -Force $target'])."\n";
+    file_put_contents($root.'/.automation/cleanup.ps1', $dangerousMutation);
+    $mutation = (new MutationSafetyRule())->check(new RuleContext($root));
+    $assert('failed' === $mutation->status, 'Broad mutation must fail by default.');
+    $mutation = (new MutationSafetyRule())->check(new RuleContext($root, ['component' => [
+        'mutation_scan_excluded_paths' => ['.automation/**'],
+    ]]));
+    $assert('passed' === $mutation->status, 'Explicit component mutation-scan exclusion must suppress only the declared path.');
+
+    mkdir($root.'/src/Service/Example', 0777, true);
+    mkdir($root.'/src/Contract', 0777, true);
+    file_put_contents($root.'/src/Contract/DemoContract.php', <<<'PHPFILE'
+<?php
+namespace App\Contract;
+interface DemoContract { public function run(): void; }
+PHPFILE);
+    file_put_contents($root.'/src/Service/Example/DemoService.php', <<<'PHPFILE'
+<?php
+namespace App\Service\Example;
+use App\Contract\DemoContract;
+final class DemoService implements DemoContract { public function run(): void {} }
+PHPFILE);
+    $mirror = (new ServiceInterfaceMirrorRule())->check(new RuleContext($root, ['component' => ['namespace' => 'App']]));
+    $assert('skipped' === $mirror->status, 'A service without a mirrored ServiceInterface must not fail.');
+
+    mkdir($root.'/src/ServiceInterface/Example', 0777, true);
+    file_put_contents($root.'/src/ServiceInterface/Example/DemoServiceInterface.php', <<<'PHPFILE'
+<?php
+namespace App\ServiceInterface\Example;
+interface DemoServiceInterface { public function run(): void; }
+PHPFILE);
+    file_put_contents($root.'/src/Service/Example/DemoService.php', <<<'PHPFILE'
+<?php
+namespace App\Service\Example;
+use App\ServiceInterface\Example\DemoServiceInterface;
+final class DemoService implements DemoServiceInterface { public function run(): void {} }
+PHPFILE);
+    $mirror = (new ServiceInterfaceMirrorRule())->check(new RuleContext($root, ['component' => ['namespace' => 'App']]));
+    $assert('passed' === $mirror->status, 'Valid mirrored service must pass.');
+
+    file_put_contents($root.'/src/Service/Example/DemoService.php', "<?php namespace App\\Service\\Example; final class DemoService { public function run(): void {} }\n");
+    $mirror = (new ServiceInterfaceMirrorRule())->check(new RuleContext($root, ['component' => ['namespace' => 'App']]));
+    $assert('failed' === $mirror->status, 'Service not implementing an existing mirror interface must fail.');
+
+    unlink($root.'/src/ServiceInterface/Example/DemoServiceInterface.php');
+    file_put_contents($root.'/src/ServiceInterface/Example/DemoContract.php', <<<'PHPFILE'
+<?php
+namespace App\ServiceInterface\Example;
+interface DemoContract { public function run(): void; }
+PHPFILE);
+    $mirror = (new ServiceInterfaceMirrorRule())->check(new RuleContext($root, ['component' => ['namespace' => 'App']]));
+    $assert('failed' === $mirror->status, 'Interfaces under ServiceInterface must use mirrored ServiceInterface naming.');
+
+    mkdir($root.'/vendor/package', 0777, true);
+    mkdir($root.'/var/cache', 0777, true);
+    mkdir($root.'/src/Command', 0777, true);
+    file_put_contents($root.'/vendor/package/VendorClass.php', '<?php class VendorClass {}');
+    file_put_contents($root.'/var/cache/CachedClass.php', '<?php class CachedClass {}');
+    file_put_contents($root.'/src/Command/DemoCommand.php', '<?php namespace App\Command; final class DemoCommand {}');
+    $inventory = (new InventoryScanner())->scan($root);
+    $assert(5 === $inventory['php_files'], 'Inventory must exclude vendor and var while keeping application-owned PHP files.');
+} finally {
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::CHILD_FIRST,
+    );
+    foreach ($iterator as $item) {
+        $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+    }
+    @rmdir($root);
+}
+
+if ([] !== $failures) {
+    fwrite(STDERR, implode(PHP_EOL, $failures).PHP_EOL);
+    exit(1);
+}
+
+echo "Calibration tests passed.\n";

@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="${1:-.}"
-POLICY_PATH="${GATE_GITIGNORE_POLICY:-$ROOT/.gate/policy/acceptable/gitignore-template.yml}"
+POLICY_PATH="${GATE_GITIGNORE_POLICY:-$ROOT/.gating/policy/acceptable/gitignore-template.yml}"
 
 if [[ ! -f "$POLICY_PATH" ]]; then
   echo ".gitignore template FAILED:"
