@@ -8,6 +8,9 @@ use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the abstract canon rule implementation used by the Gating runtime and rule execution flow.
+ */
 abstract class AbstractCanonRule implements RuleInterface
 {
     /** @return list<\SplFileInfo> */
@@ -29,21 +32,53 @@ abstract class AbstractCanonRule implements RuleInterface
         return $files;
     }
 
+    /**
+     * Executes the relative responsibility defined by this Gating component.
+     */
     final protected function relative(RuleContext $context, string $path): string
     {
         return ltrim(str_replace('\\', '/', substr($path, strlen($context->targetPath))), '/');
     }
 
+    /**
+     * Resolves the first named PHP type declaration while ignoring comments and anonymous classes.
+     */
     final protected function declaration(string $contents): ?string
     {
-        return 1 === preg_match('/\b(?:class|interface|enum|trait)\s+([A-Za-z_][A-Za-z0-9_]*)\b/', $contents, $m) ? $m[1] : null;
+        $tokens = token_get_all($contents);
+        $expectName = false;
+        foreach ($tokens as $token) {
+            if (!is_array($token)) {
+                if ($expectName && '{' === $token) {
+                    $expectName = false;
+                }
+                continue;
+            }
+
+            if (in_array($token[0], [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true)) {
+                $expectName = true;
+                continue;
+            }
+
+            if ($expectName && T_STRING === $token[0]) {
+                return $token[1];
+            }
+        }
+
+        return null;
     }
 
+    /**
+     * Executes the namespace responsibility defined by this Gating component.
+     */
     final protected function namespace(string $contents): ?string
     {
         return 1 === preg_match('/^namespace\s+([^;]+);/m', $contents, $m) ? trim($m[1]) : null;
     }
 
+    /**
+     * Executes the profile string responsibility defined by this Gating component.
+     */
     final protected function profileString(RuleContext $context, string $key): ?string
     {
         $value = $context->profile['component'][$key] ?? $context->profile[$key] ?? null;

@@ -2,6 +2,14 @@
 .report/
 report/
 
+# Local environment overrides
+.env.local
+.env.*.local
+
+# OS noise
+.DS_Store
+Thumbs.db
+
 ### PHP-CS-Fixer template
 # Covers PHP CS Fixer
 # Reference: https://cs.symfony.com/
