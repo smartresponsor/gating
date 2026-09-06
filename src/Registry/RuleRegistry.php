@@ -36,6 +36,7 @@ use Gating\Gate\Rule\Canon\Canon025ComponentDualRuntimeModeRule;
 use Gating\Gate\Rule\Canon\Canon026PlatformVersionBaselineRule;
 use Gating\Gate\Rule\Canon\Canon027DatabaseEngineBaselineRule;
 use Gating\Gate\Rule\Canon\Canon028DualDoctrineConnectionRule;
+use Gating\Gate\Rule\Canon\Canon029MandatoryPhpQualityToolingRule;
 use Gating\Gate\Rule\Canon\CanonRuleMirrorRule;
 use Gating\Gate\Rule\Composer\ComposerPlatformRule;
 use Gating\Gate\Rule\Database\DatabaseTablePrefixRule;
@@ -87,6 +88,7 @@ final readonly class RuleRegistry
             new Canon026PlatformVersionBaselineRule(),
             new Canon027DatabaseEngineBaselineRule(),
             new Canon028DualDoctrineConnectionRule(),
+            new Canon029MandatoryPhpQualityToolingRule(),
             new CanonRuleMirrorRule(),
             new ProfileContractRule(),
             new ForbiddenArchitectureRule(),
@@ -170,6 +172,7 @@ final readonly class RuleRegistry
             ['id' => 'canon.026.platform_version_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires PHP 8.4+ and Symfony 8.1+ within the Symfony 8 major line.'],
             ['id' => 'canon.027.database_engine_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Restricts canonical relational production engines to PostgreSQL and MySQL.'],
             ['id' => 'canon.028.dual_doctrine_connection', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks canonical Doctrine data/PostgreSQL and infra/MySQL connection roles.'],
+            ['id' => 'canon.029.mandatory_php_quality_tooling', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires PHP-CS-Fixer and PHPStan as configured dev tooling exposed through Composer scripts.'],
             ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],
