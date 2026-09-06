@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace Gating\Gate\Contract;
 
+/**
+ * Provides the rule context implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class RuleContext
 {
     /** @param array<string, mixed> $profile */

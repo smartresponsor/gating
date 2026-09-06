@@ -10,13 +10,22 @@ use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the service interface mirror rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class ServiceInterfaceMirrorRule implements RuleInterface
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'mirror.service_interface';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $configuration = $context->profile['component']['service_interface_mirror'] ?? $context->profile['service_interface_mirror'] ?? true;
@@ -135,11 +144,17 @@ final class ServiceInterfaceMirrorRule implements RuleInterface
         );
     }
 
+    /**
+     * Executes the service implements interface responsibility defined by this Gating component.
+     */
     private function serviceImplementsInterface(string $contents, string $interfaceClass): bool
     {
         return 1 === preg_match('/\bclass\s+\w+[^\{]*\bimplements\b[^\{]*\b'.preg_quote($interfaceClass, '/').'\b/s', $contents);
     }
 
+    /**
+     * Executes the declares namespace responsibility defined by this Gating component.
+     */
     private function declaresNamespace(string $contents, string $namespace): bool
     {
         return 1 === preg_match('/\bnamespace\s+'.preg_quote($namespace, '/').'\s*;/', $contents);
@@ -153,6 +168,9 @@ final class ServiceInterfaceMirrorRule implements RuleInterface
         return array_values(array_unique($matches[1]));
     }
 
+    /**
+     * Executes the namespace suffix responsibility defined by this Gating component.
+     */
     private function namespaceSuffix(string $relativeDirectory): string
     {
         $relativeDirectory = trim(str_replace(['/', '.'], ['\\', ''], $relativeDirectory), '\\');

@@ -9,6 +9,9 @@ namespace Gating\Gate\Rule\Route;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml;
 
+/**
+ * Provides the route discovery implementation used by the Gating runtime and rule execution flow.
+ */
 final class RouteDiscovery
 {
     /** @return list<array{name:string,path:string,source:string}> */
@@ -112,6 +115,9 @@ final class RouteDiscovery
         return array_values($unique);
     }
 
+    /**
+     * Executes the relative path responsibility defined by this Gating component.
+     */
     private function relativePath(string $root, string $path): string
     {
         return ltrim(str_replace('\\', '/', substr($path, strlen($root))), '/');

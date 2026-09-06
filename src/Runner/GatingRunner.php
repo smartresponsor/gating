@@ -18,8 +18,14 @@ use Gating\Gate\Target\TargetDiscovery;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
+/**
+ * Provides the gating runner implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class GatingRunner
 {
+    /**
+     * Initializes the collaborators and immutable state required by this Gating component.
+     */
     public function __construct(
         private string $repoRoot,
         private RuleRegistry $registry = new RuleRegistry(),
@@ -29,11 +35,17 @@ final readonly class GatingRunner
     ) {
     }
 
+    /**
+     * Runs check as part of the current Gating command workflow.
+     */
     public function runCheck(InputInterface $input, OutputInterface $output, string $commandName = 'check'): int
     {
         return $this->runCheckWithOptions($this->collectCheckOptions($input), $commandName);
     }
 
+    /**
+     * Runs discover targets as part of the current Gating command workflow.
+     */
     public function runDiscoverTargets(InputInterface $input, OutputInterface $output): int
     {
         $rootPath = $this->optionString($input, 'root', getcwd() ?: $this->repoRoot) ?? $this->repoRoot;
@@ -87,6 +99,9 @@ final readonly class GatingRunner
         return ExitCode::PASSED;
     }
 
+    /**
+     * Runs baseline as part of the current Gating command workflow.
+     */
     public function runBaseline(InputInterface $input, OutputInterface $output): int
     {
         $rootPath = $this->optionString($input, 'root', getcwd() ?: $this->repoRoot) ?? $this->repoRoot;
@@ -190,6 +205,9 @@ final readonly class GatingRunner
         return $failed > 0 ? ExitCode::POLICY_FAILED : ExitCode::PASSED;
     }
 
+    /**
+     * Runs list rules as part of the current Gating command workflow.
+     */
     public function runListRules(InputInterface $input, OutputInterface $output): int
     {
         $format = $this->optionString($input, 'format', 'text') ?? 'text';
@@ -216,6 +234,9 @@ final readonly class GatingRunner
         return ExitCode::PASSED;
     }
 
+    /**
+     * Runs self check as part of the current Gating command workflow.
+     */
     public function runSelfCheck(InputInterface $input, OutputInterface $output): int
     {
         $repoPolicyRoot = $this->repoRoot.'/.gating';
@@ -237,6 +258,9 @@ final readonly class GatingRunner
         return $this->runCheckWithOptions($defaults, 'check');
     }
 
+    /**
+     * Runs exit codes as part of the current Gating command workflow.
+     */
     public function runExitCodes(InputInterface $input, OutputInterface $output): int
     {
         echo "Gating exit codes:\n";
@@ -248,6 +272,9 @@ final readonly class GatingRunner
         return ExitCode::PASSED;
     }
 
+    /**
+     * Runs export policy as part of the current Gating command workflow.
+     */
     public function runExportPolicy(InputInterface $input, OutputInterface $output, PolicyExportService $exporter): int
     {
         $policyRoot = $this->optionString($input, 'policy-root', $this->repoRoot.'/.gating') ?? $this->repoRoot.'/.gating';
@@ -282,6 +309,9 @@ final readonly class GatingRunner
         return ExitCode::PASSED;
     }
 
+    /**
+     * Finds policy root from the repository state available to Gating.
+     */
     private function findPolicyRoot(string $startPath): ?string
     {
         $current = realpath($startPath) ?: $startPath;
@@ -322,6 +352,9 @@ final readonly class GatingRunner
         return array_values(array_filter($declaredRules, is_string(...)));
     }
 
+    /**
+     * Discovers profile candidate from the repository state available to Gating.
+     */
     private function discoverProfileCandidate(string $targetPath): ?string
     {
         $baseName = basename($targetPath);
@@ -437,6 +470,9 @@ final readonly class GatingRunner
         return 0 === $exitCode ? ExitCode::PASSED : ExitCode::POLICY_FAILED;
     }
 
+    /**
+     * Executes the option string responsibility defined by this Gating component.
+     */
     private function optionString(InputInterface $input, string $name, ?string $default = null): ?string
     {
         if (!$input->hasOption($name)) {
@@ -463,6 +499,9 @@ final readonly class GatingRunner
         return $default;
     }
 
+    /**
+     * Executes the option bool responsibility defined by this Gating component.
+     */
     private function optionBool(InputInterface $input, string $name): bool
     {
         if (!$input->hasOption($name)) {
@@ -472,6 +511,9 @@ final readonly class GatingRunner
         return (bool) $input->getOption($name);
     }
 
+    /**
+     * Executes the option int responsibility defined by this Gating component.
+     */
     private function optionInt(InputInterface $input, string $name, int $default): int
     {
         if (!$input->hasOption($name)) {
@@ -494,6 +536,9 @@ final readonly class GatingRunner
         return $default;
     }
 
+    /**
+     * Writes string to the repository-owned Gating output surface.
+     */
     private function writeString(string $path, string $contents): void
     {
         $dir = dirname($path);

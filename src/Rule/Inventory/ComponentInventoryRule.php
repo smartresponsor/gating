@@ -11,13 +11,22 @@ use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 use Gating\Gate\Inventory\InventoryScanner;
 
+/**
+ * Provides the component inventory rule implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class ComponentInventoryRule implements RuleInterface
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'inventory.component_surface';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $declared = $context->profile['component']['inventory_excluded_paths']

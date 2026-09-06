@@ -10,13 +10,22 @@ use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the namespace profile rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class NamespaceProfileRule implements RuleInterface
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'namespace.profile_match';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $expected = $context->profile['component']['namespace'] ?? $context->profile['namespace'] ?? null;
@@ -58,6 +67,9 @@ final class NamespaceProfileRule implements RuleInterface
         return new RuleResult($this->id(), 'passed', sprintf('All discovered PHP namespaces stay under %s.', $expected));
     }
 
+    /**
+     * Executes the relative path responsibility defined by this Gating component.
+     */
     private function relativePath(string $root, string $path): string
     {
         return ltrim(str_replace('\\', '/', substr($path, strlen($root))), '/');

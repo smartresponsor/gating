@@ -17,8 +17,14 @@ use Gating\Gate\Runner\GatingRunner;
 use Gating\Gate\Service\PolicyExportService;
 use Symfony\Component\Console\Application;
 
+/**
+ * Provides the gating application implementation used by the Gating runtime and rule execution flow.
+ */
 final class GatingApplication extends Application
 {
+    /**
+     * Initializes the collaborators and immutable state required by this Gating component.
+     */
     public function __construct(string $repoRoot)
     {
         parent::__construct('Gating Gate', '1.0.0');

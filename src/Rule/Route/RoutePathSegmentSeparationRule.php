@@ -11,13 +11,22 @@ use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 use Gating\Gate\Policy\Route\RoutePolicy;
 
+/**
+ * Provides the route path segment separation rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class RoutePathSegmentSeparationRule implements RuleInterface
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'route.path_segment_separation';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $routes = new RouteDiscovery()->discover($context->targetPath);
@@ -86,6 +95,9 @@ final class RoutePathSegmentSeparationRule implements RuleInterface
         return $issues;
     }
 
+    /**
+     * Determines whether dynamic satisfies the current Gating condition.
+     */
     private function isDynamic(string $segment): bool
     {
         return str_starts_with($segment, '{') && str_ends_with($segment, '}');

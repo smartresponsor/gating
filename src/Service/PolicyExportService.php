@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace Gating\Gate\Service;
 
+/**
+ * Provides the policy export service implementation used by the Gating runtime and rule execution flow.
+ */
 final class PolicyExportService
 {
     /**
@@ -47,6 +50,9 @@ final class PolicyExportService
         ];
     }
 
+    /**
+     * Executes the git commit responsibility defined by this Gating component.
+     */
     private function gitCommit(string $repoRoot): ?string
     {
         $command = sprintf('git -C %s rev-parse HEAD 2>NUL', escapeshellarg($repoRoot));
@@ -77,6 +83,9 @@ final class PolicyExportService
         return $decoded;
     }
 
+    /**
+     * Reads trimmed file from the repository-owned Gating input surface.
+     */
     private function readTrimmedFile(string $path): string
     {
         if (!is_file($path)) {
@@ -91,6 +100,9 @@ final class PolicyExportService
         return $contents;
     }
 
+    /**
+     * Normalizes path into the canonical representation used by Gating.
+     */
     private function normalizePath(string $path): string
     {
         return rtrim(str_replace('\\', '/', $path), '/');
@@ -106,6 +118,9 @@ final class PolicyExportService
         return $this->sortValue($value);
     }
 
+    /**
+     * Executes the sort value responsibility defined by this Gating component.
+     */
     private function sortValue(mixed $value): mixed
     {
         if (!is_array($value)) {

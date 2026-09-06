@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace Gating\Gate\Target;
 
+/**
+ * Provides the target discovery implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class TargetDiscovery
 {
     /** @var list<string> */
@@ -91,6 +94,9 @@ final readonly class TargetDiscovery
         }
     }
 
+    /**
+     * Determines whether ignored satisfies the current Gating condition.
+     */
     private function isIgnored(string $path): bool
     {
         $segments = preg_split('#[\\\\/]#', $path) ?: [];
@@ -98,6 +104,9 @@ final readonly class TargetDiscovery
         return array_any($segments, fn ($segment) => in_array($segment, self::IGNORED_NAMES, true));
     }
 
+    /**
+     * Executes the relative path responsibility defined by this Gating component.
+     */
     private function relativePath(string $root, string $path): string
     {
         $relative = ltrim(str_replace('\\', '/', substr($path, strlen($root))), '/');
@@ -105,6 +114,9 @@ final readonly class TargetDiscovery
         return '' === $relative ? '.' : $relative;
     }
 
+    /**
+     * Executes the profile candidate responsibility defined by this Gating component.
+     */
     private function profileCandidate(string $targetPath): ?string
     {
         $localProfile = $targetPath.DIRECTORY_SEPARATOR.'.gating'.DIRECTORY_SEPARATOR.'profile'.DIRECTORY_SEPARATOR.'component'.DIRECTORY_SEPARATOR.strtolower(basename($targetPath)).'.yaml';

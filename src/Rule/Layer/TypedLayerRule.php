@@ -10,6 +10,9 @@ use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the typed layer rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class TypedLayerRule implements RuleInterface
 {
     /** @var array<string, list<string>> */
@@ -28,11 +31,17 @@ final class TypedLayerRule implements RuleInterface
         'Event' => ['Event'],
     ];
 
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'layer.typed_class_location';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $src = $context->targetPath.DIRECTORY_SEPARATOR.'src';
@@ -115,6 +124,9 @@ final class TypedLayerRule implements RuleInterface
         return $mapping;
     }
 
+    /**
+     * Executes the relative path responsibility defined by this Gating component.
+     */
     private function relativePath(string $root, string $path): string
     {
         return ltrim(str_replace('\\', '/', substr($path, strlen($root))), '/');

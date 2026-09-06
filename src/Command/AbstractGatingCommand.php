@@ -11,8 +11,14 @@ use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 
+/**
+ * Provides the abstract gating command implementation used by the Gating runtime and rule execution flow.
+ */
 abstract class AbstractGatingCommand extends Command
 {
+    /**
+     * Resolves invoked name from the available Gating inputs and defaults.
+     */
     protected function resolveInvokedName(InputInterface $input, string $default): string
     {
         if ($input instanceof ArgvInput) {
@@ -25,6 +31,9 @@ abstract class AbstractGatingCommand extends Command
         return $default;
     }
 
+    /**
+     * Adds check options to the current Gating command or configuration surface.
+     */
     protected function addCheckOptions(): void
     {
         $this
@@ -40,6 +49,9 @@ abstract class AbstractGatingCommand extends Command
             ->addOption('max-depth', null, InputOption::VALUE_REQUIRED, 'Maximum discovery depth.', 2);
     }
 
+    /**
+     * Adds discovery options to the current Gating command or configuration surface.
+     */
     protected function addDiscoveryOptions(): void
     {
         $this
@@ -49,6 +61,9 @@ abstract class AbstractGatingCommand extends Command
             ->addOption('json', null, InputOption::VALUE_NONE, 'Emit JSON report.');
     }
 
+    /**
+     * Adds baseline options to the current Gating command or configuration surface.
+     */
     protected function addBaselineOptions(): void
     {
         $this
@@ -62,6 +77,9 @@ abstract class AbstractGatingCommand extends Command
             ->addOption('max-depth', null, InputOption::VALUE_REQUIRED, 'Maximum discovery depth.', 2);
     }
 
+    /**
+     * Adds list rules options to the current Gating command or configuration surface.
+     */
     protected function addListRulesOptions(): void
     {
         $this
@@ -69,6 +87,9 @@ abstract class AbstractGatingCommand extends Command
             ->addOption('json', null, InputOption::VALUE_NONE, 'Emit JSON report.');
     }
 
+    /**
+     * Adds self check options to the current Gating command or configuration surface.
+     */
     protected function addSelfCheckOptions(): void
     {
         $this->addCheckOptions();

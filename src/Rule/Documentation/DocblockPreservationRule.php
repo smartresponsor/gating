@@ -10,6 +10,9 @@ use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the docblock preservation rule implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class DocblockPreservationRule implements RuleInterface
 {
     /** @var list<string> */
@@ -19,11 +22,17 @@ final readonly class DocblockPreservationRule implements RuleInterface
         'RemoveEmptyDocBlockRector',
     ];
 
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'documentation.docblock_preservation';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $component = is_array($context->profile['component'] ?? null) ? $context->profile['component'] : [];
@@ -64,6 +73,9 @@ final readonly class DocblockPreservationRule implements RuleInterface
         return new RuleResult($this->id(), 'passed', 'No enabled risky docblock-stripping configuration was found.');
     }
 
+    /**
+     * Executes the configured boolean responsibility defined by this Gating component.
+     */
     private function configuredBoolean(string $contents, string $ruleName): ?bool
     {
         $pattern = '/[\'\"]'.preg_quote($ruleName, '/').'[\'\"]\s*=>\s*(true|false)\b/i';
@@ -93,6 +105,9 @@ final readonly class DocblockPreservationRule implements RuleInterface
         }
     }
 
+    /**
+     * Executes the relative responsibility defined by this Gating component.
+     */
     private function relative(string $targetPath, string $path): string
     {
         return str_replace('\\', '/', substr($path, strlen($targetPath) + 1));

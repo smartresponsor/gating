@@ -8,6 +8,9 @@ namespace Gating\Gate\Reporter;
 
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the console reporter implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class ConsoleReporter
 {
     /** @param list<RuleResult> $results */

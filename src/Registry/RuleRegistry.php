@@ -59,6 +59,9 @@ use Gating\Gate\Rule\Route\RoutePathSegmentSeparationRule;
 use Gating\Gate\Rule\Security\SecretLeakRule;
 use Gating\Gate\Rule\Structure\ForbiddenArchitectureRule;
 
+/**
+ * Provides the rule registry implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class RuleRegistry
 {
     /** @return list<RuleInterface> */

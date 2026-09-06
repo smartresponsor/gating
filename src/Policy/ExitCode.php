@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace Gating\Gate\Policy;
 
+/**
+ * Provides the exit code implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class ExitCode
 {
     public const int PASSED = 0;

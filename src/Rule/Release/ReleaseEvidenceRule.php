@@ -10,6 +10,9 @@ use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the release evidence rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class ReleaseEvidenceRule implements RuleInterface
 {
     /** @var list<string> */
@@ -18,11 +21,17 @@ final class ReleaseEvidenceRule implements RuleInterface
         'composer.json',
     ];
 
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'release.evidence_manifest';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $release = $context->profile['component']['release'] ?? $context->profile['release'] ?? [];
@@ -66,6 +75,9 @@ final class ReleaseEvidenceRule implements RuleInterface
         return new RuleResult($this->id(), 'passed', sprintf('Release evidence is present (%d required file(s)).', count($requiredFiles)));
     }
 
+    /**
+     * Determines whether truthy satisfies the current Gating condition.
+     */
     private function isTruthy(mixed $value): bool
     {
         if (is_bool($value)) {

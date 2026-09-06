@@ -13,11 +13,17 @@ use Gating\Gate\Contract\RuleResult;
 /** @deprecated Use RouteOwnerRootRule and RoutePathSegmentSeparationRule. */
 final class RouteOwnershipRule implements RuleInterface
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'route.owner_token';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $owner = new RouteOwnerRootRule()->check($context);

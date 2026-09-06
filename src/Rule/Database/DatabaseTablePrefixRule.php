@@ -10,13 +10,22 @@ use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the database table prefix rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class DatabaseTablePrefixRule implements RuleInterface
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'database.table_prefix';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $prefix = $context->profile['component']['database_prefix'] ?? $context->profile['database_prefix'] ?? null;
@@ -87,6 +96,9 @@ final class DatabaseTablePrefixRule implements RuleInterface
         return array_values(array_unique($names));
     }
 
+    /**
+     * Executes the relative path responsibility defined by this Gating component.
+     */
     private function relativePath(string $root, string $path): string
     {
         return ltrim(str_replace('\\', '/', substr($path, strlen($root))), '/');

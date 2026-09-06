@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace Gating\Gate\Contract;
 
+/**
+ * Provides the severity implementation used by the Gating runtime and rule execution flow.
+ */
 enum Severity: string
 {
     case Info = 'info';

@@ -10,6 +10,9 @@ use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the secret leak rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class SecretLeakRule implements RuleInterface
 {
     /** @var array<string, array{pattern:string,confidence:string}> */
@@ -41,11 +44,17 @@ final class SecretLeakRule implements RuleInterface
         'assets/vendor/**',
     ];
 
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'security.secret_leak';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $configuration = $context->profile['component']['secret_scan'] ?? $context->profile['secret_scan'] ?? 'enabled';
@@ -111,6 +120,9 @@ final class SecretLeakRule implements RuleInterface
         return new RuleResult($this->id(), 'passed', sprintf('No obvious secret material was found (%d file(s) scanned).', $scanned));
     }
 
+    /**
+     * Executes the should scan responsibility defined by this Gating component.
+     */
     private function shouldScan(\SplFileInfo $file): bool
     {
         $basename = strtolower($file->getBasename());
@@ -139,6 +151,9 @@ final class SecretLeakRule implements RuleInterface
         return false;
     }
 
+    /**
+     * Determines whether environment reference satisfies the current Gating condition.
+     */
     private function isEnvironmentReference(string $value): bool
     {
         $value = trim($value);
@@ -146,11 +161,17 @@ final class SecretLeakRule implements RuleInterface
         return 1 === preg_match('/^(?:%env\([^)]*\)%|\$\{[^}]+\}|\$env:[A-Za-z_][A-Za-z0-9_]*|getenv\s*\(|env\s*\()/i', $value);
     }
 
+    /**
+     * Executes the relative path responsibility defined by this Gating component.
+     */
     private function relativePath(string $root, string $path): string
     {
         return ltrim(str_replace('\\', '/', substr($path, strlen($root))), '/');
     }
 
+    /**
+     * Executes the redact responsibility defined by this Gating component.
+     */
     private function redact(string $value): string
     {
         $value = trim($value);

@@ -8,6 +8,9 @@ namespace Gating\Gate\Policy;
 
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the rule policy implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class RulePolicy
 {
     /**
@@ -84,11 +87,17 @@ final readonly class RulePolicy
         return $effective;
     }
 
+    /**
+     * Executes the severity for responsibility defined by this Gating component.
+     */
     private function severityFor(string $ruleId): string
     {
         return $this->severityByRule[$ruleId] ?? $this->defaultSeverity;
     }
 
+    /**
+     * Normalizes severity into the canonical representation used by Gating.
+     */
     private static function normalizeSeverity(string $severity): string
     {
         return in_array($severity, ['error', 'warning', 'info'], true) ? $severity : 'error';
@@ -132,6 +141,9 @@ final readonly class RulePolicy
         return $suppressions;
     }
 
+    /**
+     * Determines whether suppressed satisfies the current Gating condition.
+     */
     private function isSuppressed(RuleResult $result): bool
     {
         $patterns = $this->suppressionsByRule[$result->rule] ?? [];

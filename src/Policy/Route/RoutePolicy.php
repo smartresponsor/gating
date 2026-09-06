@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace Gating\Gate\Policy\Route;
 
+/**
+ * Provides the route policy implementation used by the Gating runtime and rule execution flow.
+ */
 final class RoutePolicy
 {
     /**

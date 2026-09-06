@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace Gating\Gate\Profile;
 
+/**
+ * Provides the profile loader implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class ProfileLoader
 {
     /** @return array<string, mixed> */

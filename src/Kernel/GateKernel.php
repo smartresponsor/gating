@@ -10,6 +10,9 @@ use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the gate kernel implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class GateKernel
 {
     /** @param list<RuleInterface> $rules */

@@ -10,6 +10,9 @@ use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the composer platform rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class ComposerPlatformRule implements RuleInterface
 {
     /** @var list<string> */
@@ -64,11 +67,17 @@ final class ComposerPlatformRule implements RuleInterface
         'symfony/phpunit-bridge',
     ];
 
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'composer.platform_constraint';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $composerPath = $context->targetPath.DIRECTORY_SEPARATOR.'composer.json';
@@ -122,6 +131,9 @@ final class ComposerPlatformRule implements RuleInterface
         return new RuleResult($this->id(), 'passed', 'Composer platform constraints match the Gating profile.');
     }
 
+    /**
+     * Executes the constraints equivalent responsibility defined by this Gating component.
+     */
     private function constraintsEquivalent(string $actual, string $expected): bool
     {
         $actual = preg_replace('/\s+/', '', trim($actual)) ?? trim($actual);
@@ -142,6 +154,9 @@ final class ComposerPlatformRule implements RuleInterface
         return $actualMajor === $expectedMajor && $actualMinor >= $expectedMinor;
     }
 
+    /**
+     * Executes the constraint floor responsibility defined by this Gating component.
+     */
     private function constraintFloor(string $constraint): ?string
     {
         if (1 !== preg_match('/^(?:\^|~|>=)?(\d+)\.(\d+)/', $constraint, $matches)) {

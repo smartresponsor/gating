@@ -6,6 +6,9 @@ declare(strict_types=1);
 
 namespace Gating\Gate\Inventory;
 
+/**
+ * Provides the inventory scanner implementation used by the Gating runtime and rule execution flow.
+ */
 final readonly class InventoryScanner
 {
     private const array DEFAULT_EXCLUDED_ROOTS = [
