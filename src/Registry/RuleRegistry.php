@@ -25,6 +25,11 @@ use Gating\Gate\Rule\Canon\Canon014ExecutableResponsibilityRule;
 use Gating\Gate\Rule\Canon\Canon015NoToolingArchitectureLeakRule;
 use Gating\Gate\Rule\Canon\Canon016ExplicitCompatibilityLifecycleRule;
 use Gating\Gate\Rule\Canon\Canon017DocumentationMatchesRuntimeRule;
+use Gating\Gate\Rule\Canon\Canon018ComposerIdentityMappingRule;
+use Gating\Gate\Rule\Canon\Canon019NoAlternativeLayerTaxonomyRule;
+use Gating\Gate\Rule\Canon\Canon020TypedSymfonyRoleRootRule;
+use Gating\Gate\Rule\Canon\Canon021CrudingOwnsGenericCrudRule;
+use Gating\Gate\Rule\Canon\Canon022StandaloneApplicationDependencyBaselineRule;
 use Gating\Gate\Rule\Canon\CanonRuleMirrorRule;
 use Gating\Gate\Rule\Composer\ComposerPlatformRule;
 use Gating\Gate\Rule\Database\DatabaseTablePrefixRule;
@@ -65,6 +70,11 @@ final readonly class RuleRegistry
             new Canon015NoToolingArchitectureLeakRule(),
             new Canon016ExplicitCompatibilityLifecycleRule(),
             new Canon017DocumentationMatchesRuntimeRule(),
+            new Canon018ComposerIdentityMappingRule(),
+            new Canon019NoAlternativeLayerTaxonomyRule(),
+            new Canon020TypedSymfonyRoleRootRule(),
+            new Canon021CrudingOwnsGenericCrudRule(),
+            new Canon022StandaloneApplicationDependencyBaselineRule(),
             new CanonRuleMirrorRule(),
             new ProfileContractRule(),
             new ForbiddenArchitectureRule(),
@@ -137,6 +147,11 @@ final readonly class RuleRegistry
             ['id' => 'canon.015.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Detects namespaced reusable PHP types under tooling roots.'],
             ['id' => 'canon.016.explicit_compatibility_lifecycle', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews compatibility surfaces for explicit lifecycle metadata.'],
             ['id' => 'canon.017.documentation_matches_runtime', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks authoritative documentation for configured stale runtime/API tokens.'],
+            ['id' => 'canon.018.composer_identity_mapping', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Derives component namespace and PHP subject vocabulary from Composer package identity.'],
+            ['id' => 'canon.019.no_alternative_layer_taxonomy', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks competing Domain/Application/Infrastructure and Port/Adapter architecture roots.'],
+            ['id' => 'canon.020.typed_symfony_role_root', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks generic source roots that hide explicit Symfony/application technical roles.'],
+            ['id' => 'canon.021.cruding_owns_generic_crud', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews component-local generic CRUD machinery while exempting EasyAdmin back-office CRUD.'],
+            ['id' => 'canon.022.standalone_application_dependency_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires Cruding, Viewing, Interfacing, Objecting, and EasyAdmin as direct runtime dependencies of standalone Symfony applications.'],
             ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],
