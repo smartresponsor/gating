@@ -7,15 +7,24 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon002 interface tree mirrors implementation rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon002InterfaceTreeMirrorsImplementationRule extends AbstractCanonRule
 {
     private const array PAIRS = ['ServiceInterface' => 'Service', 'RepositoryInterface' => 'Repository', 'BuilderInterface' => 'Builder', 'FormInterface' => 'Form'];
 
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.002.interface_tree_mirror';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $hits = [];
@@ -49,6 +58,6 @@ final class Canon002InterfaceTreeMirrorsImplementationRule extends AbstractCanon
             return $this->result('failed', 'Typed interface trees must mirror implementation trees.', $hits);
         }
 
-        return 0 === $count ? $this->result('skipped', 'No typed interface trees found.') : $this->result('passed','Typed interface trees mirror implementations.');
+        return 0 === $count ? $this->result('skipped', 'No typed interface trees found.') : $this->result('passed', 'Typed interface trees mirror implementations.');
     }
 }

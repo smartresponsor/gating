@@ -7,13 +7,22 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon005 meaningful namespace tokens rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon005MeaningfulNamespaceTokensRule extends AbstractCanonRule
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.005.meaningful_namespace_tokens';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $patterns = ['/Service/Domain/Application/Data/', '/Event/Domain/', '/Service/Application/Data/'];

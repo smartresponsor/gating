@@ -7,13 +7,22 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon033 composer manifest identity parity rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon033ComposerManifestIdentityParityRule extends AbstractCanonRule
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.033.composer_manifest_identity_parity';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $devPath = $context->targetPath.'/composer.json';
@@ -73,6 +82,9 @@ final class Canon033ComposerManifestIdentityParityRule extends AbstractCanonRule
         return false;
     }
 
+    /**
+     * Executes the baseline responsibility defined by this Gating component.
+     */
     private function baseline(mixed $constraint): ?string
     {
         return is_string($constraint) && 1 === preg_match('/(\d+)\.(\d+)/', $constraint, $m) ? $m[1].'.'.$m[2] : null;

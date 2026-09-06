@@ -7,15 +7,24 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon015 no tooling architecture leak rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon015NoToolingArchitectureLeakRule extends AbstractCanonRule
 {
     private const array TOOL_ROOTS = ['tool', 'tools', 'script', 'scripts'];
 
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.015.no_tooling_architecture_leak';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $hits = [];

@@ -7,6 +7,9 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon022 standalone application dependency baseline rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon022StandaloneApplicationDependencyBaselineRule extends AbstractCanonRule
 {
     private const array REQUIRED = [
@@ -17,11 +20,17 @@ final class Canon022StandaloneApplicationDependencyBaselineRule extends Abstract
         'easycorp/easyadmin-bundle',
     ];
 
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.022.standalone_application_dependency_baseline';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         if (!is_file($context->targetPath.'/bin/console') || !is_file($context->targetPath.'/config/bundles.php')) {

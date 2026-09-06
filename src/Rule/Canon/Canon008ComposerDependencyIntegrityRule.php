@@ -7,13 +7,22 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon008 composer dependency integrity rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon008ComposerDependencyIntegrityRule extends AbstractCanonRule
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.008.composer_dependency_integrity';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $map = $context->profile['component']['namespace_packages'] ?? $context->profile['namespace_packages'] ?? [];

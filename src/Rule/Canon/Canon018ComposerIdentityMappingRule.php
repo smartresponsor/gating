@@ -7,13 +7,22 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon018 composer identity mapping rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon018ComposerIdentityMappingRule extends AbstractCanonRule
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.018.composer_identity_mapping';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $composerPath = $context->targetPath.'/composer.json';
@@ -64,6 +73,9 @@ final class Canon018ComposerIdentityMappingRule extends AbstractCanonRule
         return [] === $hits ? $this->result('passed', 'Composer component/subject identity matches PSR-4 namespace and PHP subject vocabulary.') : $this->result('failed', 'Composer identity mapping violations found.', $hits);
     }
 
+    /**
+     * Executes the studly responsibility defined by this Gating component.
+     */
     private function studly(string $token): string
     {
         return str_replace(' ', '', ucwords(str_replace(['-', '_'], ' ', strtolower($token))));

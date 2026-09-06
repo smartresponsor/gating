@@ -7,13 +7,22 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon030 doctrine schema parity rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon030DoctrineSchemaParityRule extends AbstractCanonRule
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.030.doctrine_schema_parity';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $composerPath = $context->targetPath.'/composer.json';

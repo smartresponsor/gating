@@ -7,15 +7,24 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon001 technical role first rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon001TechnicalRoleFirstRule extends AbstractCanonRule
 {
     private const array ROOTS = ['Controller', 'Service', 'ServiceInterface', 'Repository', 'RepositoryInterface', 'Entity', 'DTO', 'Form', 'FormInterface', 'Policy', 'Builder', 'BuilderInterface', 'Responder', 'Command', 'Enum', 'Event', 'ValueObject', 'Exception', 'Message', 'Handler', 'Provider', 'Resolver', 'Factory', 'Guard', 'Invoker', 'Parser', 'Runner', 'Contract', 'Kernel', 'Registry', 'Rule', 'Console', 'Inventory', 'Profile', 'Reporter', 'Target'];
 
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.001.technical_role_first';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $hits = [];

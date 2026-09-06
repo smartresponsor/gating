@@ -7,13 +7,22 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon028 dual doctrine connection rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon028DualDoctrineConnectionRule extends AbstractCanonRule
 {
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.028.dual_doctrine_connection';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         if (!is_file($context->targetPath.'/bin/console') || !is_file($context->targetPath.'/config/bundles.php')) {

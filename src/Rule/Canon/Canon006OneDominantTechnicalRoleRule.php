@@ -7,15 +7,24 @@ namespace Gating\Gate\Rule\Canon;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
 
+/**
+ * Provides the canon006 one dominant technical role rule implementation used by the Gating runtime and rule execution flow.
+ */
 final class Canon006OneDominantTechnicalRoleRule extends AbstractCanonRule
 {
     private const array ROLE_SUFFIXES = ['Builder' => 'Builder', 'Responder' => 'Responder', 'Policy' => 'Policy', 'Repository' => 'Repository', 'Service' => 'Service', 'Controller' => 'Controller', 'Handler' => 'Handler', 'Provider' => 'Provider', 'Resolver' => 'Resolver', 'Factory' => 'Factory', 'Guard' => 'Guard', 'Invoker' => 'Invoker', 'Parser' => 'Parser', 'Runner' => 'Runner'];
 
+    /**
+     * Returns the stable identifier used to register and report this Gating rule.
+     */
     public function id(): string
     {
         return 'canon.006.dominant_technical_role';
     }
 
+    /**
+     * Evaluates the target repository against this rule and returns the structured Gating result.
+     */
     public function check(RuleContext $context): RuleResult
     {
         $hits = [];
