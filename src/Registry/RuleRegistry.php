@@ -18,6 +18,13 @@ use Gating\Gate\Rule\Canon\Canon007Psr4IdentityRule;
 use Gating\Gate\Rule\Canon\Canon008ComposerDependencyIntegrityRule;
 use Gating\Gate\Rule\Canon\Canon009ComponentHostBoundaryRule;
 use Gating\Gate\Rule\Canon\Canon010ArchitectureMigrationCompletenessRule;
+use Gating\Gate\Rule\Canon\Canon011NoSilentFailureRule;
+use Gating\Gate\Rule\Canon\Canon012TypedBoundaryContractRule;
+use Gating\Gate\Rule\Canon\Canon013NoPlaceholderProductionLogicRule;
+use Gating\Gate\Rule\Canon\Canon014ExecutableResponsibilityRule;
+use Gating\Gate\Rule\Canon\Canon015NoToolingArchitectureLeakRule;
+use Gating\Gate\Rule\Canon\Canon016ExplicitCompatibilityLifecycleRule;
+use Gating\Gate\Rule\Canon\Canon017DocumentationMatchesRuntimeRule;
 use Gating\Gate\Rule\Canon\CanonRuleMirrorRule;
 use Gating\Gate\Rule\Composer\ComposerPlatformRule;
 use Gating\Gate\Rule\Database\DatabaseTablePrefixRule;
@@ -51,6 +58,13 @@ final readonly class RuleRegistry
             new Canon008ComposerDependencyIntegrityRule(),
             new Canon009ComponentHostBoundaryRule(),
             new Canon010ArchitectureMigrationCompletenessRule(),
+            new Canon011NoSilentFailureRule(),
+            new Canon012TypedBoundaryContractRule(),
+            new Canon013NoPlaceholderProductionLogicRule(),
+            new Canon014ExecutableResponsibilityRule(),
+            new Canon015NoToolingArchitectureLeakRule(),
+            new Canon016ExplicitCompatibilityLifecycleRule(),
+            new Canon017DocumentationMatchesRuntimeRule(),
             new CanonRuleMirrorRule(),
             new ProfileContractRule(),
             new ForbiddenArchitectureRule(),
@@ -116,6 +130,13 @@ final readonly class RuleRegistry
             ['id' => 'canon.008.composer_dependency_integrity', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon008 foreign namespace to Composer dependency integrity.'],
             ['id' => 'canon.009.component_host_boundary', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon009 standalone component versus Host implementation boundary.'],
             ['id' => 'canon.010.migration_completeness', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks Canon010 stale architecture references after migration.'],
+            ['id' => 'canon.011.no_silent_failure', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces observable mandatory failures and flags silent fallback patterns.'],
+            ['id' => 'canon.012.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Reviews dynamic internal contracts in configured role roots.'],
+            ['id' => 'canon.013.no_placeholder_production_logic', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known production placeholder logic and reviews TODO/FIXME markers.'],
+            ['id' => 'canon.014.executable_responsibility', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews oversized executable orchestration objects for responsibility accumulation.'],
+            ['id' => 'canon.015.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Detects namespaced reusable PHP types under tooling roots.'],
+            ['id' => 'canon.016.explicit_compatibility_lifecycle', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews compatibility surfaces for explicit lifecycle metadata.'],
+            ['id' => 'canon.017.documentation_matches_runtime', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks authoritative documentation for configured stale runtime/API tokens.'],
             ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],
