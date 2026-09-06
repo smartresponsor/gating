@@ -13,7 +13,7 @@ use Gating\Gate\Command\ExitCodesCommand;
 use Gating\Gate\Command\ExportPolicyCommand;
 use Gating\Gate\Command\ListRulesCommand;
 use Gating\Gate\Command\SelfCheckCommand;
-use Gating\Gate\Service\GatingRunner;
+use Gating\Gate\Runner\GatingRunner;
 use Gating\Gate\Service\PolicyExportService;
 use Symfony\Component\Console\Application;
 

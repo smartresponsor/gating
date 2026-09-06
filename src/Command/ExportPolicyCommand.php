@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace Gating\Gate\Command;
 
-use Gating\Gate\Service\GatingRunner;
+use Gating\Gate\Runner\GatingRunner;
 use Gating\Gate\Service\PolicyExportService;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;

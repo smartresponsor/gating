@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Service;
+namespace Gating\Gate\Runner;
 
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Kernel\GateKernel;
@@ -13,6 +13,7 @@ use Gating\Gate\Policy\RulePolicy;
 use Gating\Gate\Profile\ProfileLoader;
 use Gating\Gate\Registry\RuleRegistry;
 use Gating\Gate\Reporter\ConsoleReporter;
+use Gating\Gate\Service\PolicyExportService;
 use Gating\Gate\Target\TargetDiscovery;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;

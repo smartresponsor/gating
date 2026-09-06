@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Gating\Gate\Rule\Canon;
+
+use Gating\Gate\Contract\RuleContext;
+use Gating\Gate\Contract\RuleResult;
+
+final class Canon001TechnicalRoleFirstRule extends AbstractCanonRule
+{
+    private const array ROOTS = ['Controller', 'Service', 'ServiceInterface', 'Repository', 'RepositoryInterface', 'Entity', 'DTO', 'Form', 'FormInterface', 'Policy', 'Builder', 'BuilderInterface', 'Responder', 'Command', 'Enum', 'Event', 'ValueObject', 'Exception', 'Message', 'Handler', 'Provider', 'Resolver', 'Factory', 'Guard', 'Invoker', 'Parser', 'Runner', 'Contract', 'Kernel', 'Registry', 'Rule', 'Console', 'Inventory', 'Profile', 'Reporter', 'Target'];
+
+    public function id(): string
+    {
+        return 'canon.001.technical_role_first';
+    }
+
+    public function check(RuleContext $context): RuleResult
+    {
+        $hits = [];
+        foreach ($this->phpFiles($context) as $file) {
+            $parts = explode('/', $this->relative($context, $file->getPathname()));
+            $root = $parts[1] ?? null;
+            if ('src' === $parts[0] && (null === $root || str_ends_with($root, '.php') || !in_array($root, self::ROOTS, true))) {
+                $hits[] = implode('/', $parts);
+            }
+        }
+
+        return [] === $hits ? $this->result('passed', 'Technical role is the first src/ namespace token.') : $this->result('failed', 'Technical role must be first under src/.', $hits);
+    }
+}

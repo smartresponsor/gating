@@ -4,7 +4,7 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Route;
+namespace Gating\Gate\Policy\Route;
 
 final class RoutePolicy
 {

@@ -9,6 +9,7 @@ namespace Gating\Gate\Rule\Route;
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleInterface;
 use Gating\Gate\Contract\RuleResult;
+use Gating\Gate\Policy\Route\RoutePolicy;
 
 final class RoutePathSegmentSeparationRule implements RuleInterface
 {

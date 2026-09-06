@@ -7,6 +7,18 @@ declare(strict_types=1);
 namespace Gating\Gate\Registry;
 
 use Gating\Gate\Contract\RuleInterface;
+use Gating\Gate\Rule\Canon\Canon000ComponentPrefixRule;
+use Gating\Gate\Rule\Canon\Canon001TechnicalRoleFirstRule;
+use Gating\Gate\Rule\Canon\Canon002InterfaceTreeMirrorsImplementationRule;
+use Gating\Gate\Rule\Canon\Canon003DtoIsExplicitRule;
+use Gating\Gate\Rule\Canon\Canon004SubjectFolderPlacementRule;
+use Gating\Gate\Rule\Canon\Canon005MeaningfulNamespaceTokensRule;
+use Gating\Gate\Rule\Canon\Canon006OneDominantTechnicalRoleRule;
+use Gating\Gate\Rule\Canon\Canon007Psr4IdentityRule;
+use Gating\Gate\Rule\Canon\Canon008ComposerDependencyIntegrityRule;
+use Gating\Gate\Rule\Canon\Canon009ComponentHostBoundaryRule;
+use Gating\Gate\Rule\Canon\Canon010ArchitectureMigrationCompletenessRule;
+use Gating\Gate\Rule\Canon\CanonRuleMirrorRule;
 use Gating\Gate\Rule\Composer\ComposerPlatformRule;
 use Gating\Gate\Rule\Database\DatabaseTablePrefixRule;
 use Gating\Gate\Rule\Documentation\DocblockPreservationRule;
@@ -28,6 +40,18 @@ final readonly class RuleRegistry
     public function all(): array
     {
         return [
+            new Canon000ComponentPrefixRule(),
+            new Canon001TechnicalRoleFirstRule(),
+            new Canon002InterfaceTreeMirrorsImplementationRule(),
+            new Canon003DtoIsExplicitRule(),
+            new Canon004SubjectFolderPlacementRule(),
+            new Canon005MeaningfulNamespaceTokensRule(),
+            new Canon006OneDominantTechnicalRoleRule(),
+            new Canon007Psr4IdentityRule(),
+            new Canon008ComposerDependencyIntegrityRule(),
+            new Canon009ComponentHostBoundaryRule(),
+            new Canon010ArchitectureMigrationCompletenessRule(),
+            new CanonRuleMirrorRule(),
             new ProfileContractRule(),
             new ForbiddenArchitectureRule(),
             new NamespaceProfileRule(),
@@ -81,6 +105,18 @@ final readonly class RuleRegistry
     public function catalog(): array
     {
         return [
+            ['id' => 'canon.000.component_prefix', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon000 component PHP subject prefixes.'],
+            ['id' => 'canon.001.technical_role_first', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon001 technical-role-first source topology.'],
+            ['id' => 'canon.002.interface_tree_mirror', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon002 interface/implementation tree mirroring.'],
+            ['id' => 'canon.003.dto_explicit', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon003 explicit DTO naming and placement.'],
+            ['id' => 'canon.004.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon004 subject folder placement with Entity exception.'],
+            ['id' => 'canon.005.meaningful_namespace_tokens', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Detects Canon005 known meaningless namespace-token patterns.'],
+            ['id' => 'canon.006.dominant_technical_role', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon006 dominant technical role naming/location.'],
+            ['id' => 'canon.007.psr4_identity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon007 PSR-4 path/namespace/declaration identity.'],
+            ['id' => 'canon.008.composer_dependency_integrity', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon008 foreign namespace to Composer dependency integrity.'],
+            ['id' => 'canon.009.component_host_boundary', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon009 standalone component versus Host implementation boundary.'],
+            ['id' => 'canon.010.migration_completeness', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks Canon010 stale architecture references after migration.'],
+            ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],
             ['id' => 'namespace.profile_match', 'area' => 'namespace', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures PHP namespaces stay under the namespace declared by component profile.'],
