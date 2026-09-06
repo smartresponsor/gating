@@ -39,6 +39,10 @@ use Gating\Gate\Rule\Canon\Canon028DualDoctrineConnectionRule;
 use Gating\Gate\Rule\Canon\Canon029MandatoryPhpQualityToolingRule;
 use Gating\Gate\Rule\Canon\Canon030DoctrineSchemaParityRule;
 use Gating\Gate\Rule\Canon\Canon031PhpDocCoverageRule;
+use Gating\Gate\Rule\Canon\Canon032BundleRegistrationRule;
+use Gating\Gate\Rule\Canon\Canon033ComposerManifestIdentityParityRule;
+use Gating\Gate\Rule\Canon\Canon034GitignoreBaselineRule;
+use Gating\Gate\Rule\Canon\Canon035SymfonyContainerReuseRule;
 use Gating\Gate\Rule\Canon\CanonRuleMirrorRule;
 use Gating\Gate\Rule\Composer\ComposerPlatformRule;
 use Gating\Gate\Rule\Database\DatabaseTablePrefixRule;
@@ -93,6 +97,10 @@ final readonly class RuleRegistry
             new Canon029MandatoryPhpQualityToolingRule(),
             new Canon030DoctrineSchemaParityRule(),
             new Canon031PhpDocCoverageRule(),
+            new Canon032BundleRegistrationRule(),
+            new Canon033ComposerManifestIdentityParityRule(),
+            new Canon034GitignoreBaselineRule(),
+            new Canon035SymfonyContainerReuseRule(),
             new CanonRuleMirrorRule(),
             new ProfileContractRule(),
             new ForbiddenArchitectureRule(),
@@ -179,6 +187,10 @@ final readonly class RuleRegistry
             ['id' => 'canon.029.mandatory_php_quality_tooling', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires PHP-CS-Fixer and PHPStan as configured dev tooling exposed through Composer scripts.'],
             ['id' => 'canon.030.doctrine_schema_parity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires Doctrine ORM/migrations repositories to expose executable schema-parity validation against current Entity metadata.'],
             ['id' => 'canon.031.phpdoc_coverage', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Warns when meaningful class or method PHPDoc coverage falls below 70%.'],
+            ['id' => 'canon.032.bundle_registration', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires a reusable component bundle to be registered by standalone bundle configuration.'],
+            ['id' => 'canon.033.composer_manifest_identity_parity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Keeps development and production Composer package identity aligned without requiring identical dependency sets.'],
+            ['id' => 'canon.034.gitignore_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks .gitignore coverage for canonical dependency, runtime, local, quality, IDE, and OS noise.'],
+            ['id' => 'canon.035.symfony_container_reuse', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known request-time Symfony container invalidation and unstable cache-identity patterns.'],
             ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],
