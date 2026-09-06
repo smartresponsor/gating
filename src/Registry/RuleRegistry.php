@@ -30,6 +30,12 @@ use Gating\Gate\Rule\Canon\Canon019NoAlternativeLayerTaxonomyRule;
 use Gating\Gate\Rule\Canon\Canon020TypedSymfonyRoleRootRule;
 use Gating\Gate\Rule\Canon\Canon021CrudingOwnsGenericCrudRule;
 use Gating\Gate\Rule\Canon\Canon022StandaloneApplicationDependencyBaselineRule;
+use Gating\Gate\Rule\Canon\Canon023DevelopmentComposerSymlinkRule;
+use Gating\Gate\Rule\Canon\Canon024ProductionComposerBundleRule;
+use Gating\Gate\Rule\Canon\Canon025ComponentDualRuntimeModeRule;
+use Gating\Gate\Rule\Canon\Canon026PlatformVersionBaselineRule;
+use Gating\Gate\Rule\Canon\Canon027DatabaseEngineBaselineRule;
+use Gating\Gate\Rule\Canon\Canon028DualDoctrineConnectionRule;
 use Gating\Gate\Rule\Canon\CanonRuleMirrorRule;
 use Gating\Gate\Rule\Composer\ComposerPlatformRule;
 use Gating\Gate\Rule\Database\DatabaseTablePrefixRule;
@@ -75,6 +81,12 @@ final readonly class RuleRegistry
             new Canon020TypedSymfonyRoleRootRule(),
             new Canon021CrudingOwnsGenericCrudRule(),
             new Canon022StandaloneApplicationDependencyBaselineRule(),
+            new Canon023DevelopmentComposerSymlinkRule(),
+            new Canon024ProductionComposerBundleRule(),
+            new Canon025ComponentDualRuntimeModeRule(),
+            new Canon026PlatformVersionBaselineRule(),
+            new Canon027DatabaseEngineBaselineRule(),
+            new Canon028DualDoctrineConnectionRule(),
             new CanonRuleMirrorRule(),
             new ProfileContractRule(),
             new ForbiddenArchitectureRule(),
@@ -152,6 +164,12 @@ final readonly class RuleRegistry
             ['id' => 'canon.020.typed_symfony_role_root', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks generic source roots that hide explicit Symfony/application technical roles.'],
             ['id' => 'canon.021.cruding_owns_generic_crud', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews component-local generic CRUD machinery while exempting EasyAdmin back-office CRUD.'],
             ['id' => 'canon.022.standalone_application_dependency_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires Cruding, Viewing, Interfacing, Objecting, and EasyAdmin as direct runtime dependencies of standalone Symfony applications.'],
+            ['id' => 'canon.023.development_composer_symlink', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires local sibling Composer path repositories to use symlink=true in development.'],
+            ['id' => 'canon.024.production_composer_bundle', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires composer.prod.json and rejects path/symlink repositories in production.'],
+            ['id' => 'canon.025.component_dual_runtime_mode', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires standalone Symfony boot surfaces and a reusable component bundle surface.'],
+            ['id' => 'canon.026.platform_version_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires PHP 8.4+ and Symfony 8.1+ within the Symfony 8 major line.'],
+            ['id' => 'canon.027.database_engine_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Restricts canonical relational production engines to PostgreSQL and MySQL.'],
+            ['id' => 'canon.028.dual_doctrine_connection', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks canonical Doctrine data/PostgreSQL and infra/MySQL connection roles.'],
             ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],
