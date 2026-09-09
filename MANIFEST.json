@@ -1,8 +1,13 @@
 {
-  "name": "canonization-owner-gate-pack-v1",
+  "name": "gating-gate-pack-v1",
   "generatedAt": "2026-01-26T01:55:24.668892Z",
   "flatRoot": true,
   "paths": [
+    ".gating/gate.sh",
+    ".gating/gate.ps1",
+    ".gating/README.md",
+    "bin/gating",
+    "composer.json",
     ".github/workflows/gate.yml",
     "README.md",
     "gate.ps1",
