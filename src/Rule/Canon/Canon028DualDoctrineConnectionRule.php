@@ -39,21 +39,21 @@ final class Canon028DualDoctrineConnectionRule extends AbstractCanonRule
         }
 
         $hasPg = str_contains($text, 'pdo_pgsql');
-        $hasMysql = str_contains($text, 'pdo_mysql');
-        if (!$hasPg && !$hasMysql) {
-            return $this->result('skipped', 'No canonical PostgreSQL/MySQL Doctrine drivers are declared.');
+        $hasSqlite = str_contains($text, 'pdo_sqlite');
+        if (!$hasPg && !$hasSqlite) {
+            return $this->result('skipped', 'No canonical PostgreSQL/SQLite Doctrine drivers are declared.');
         }
 
         $hits = [];
         if ($hasPg && !preg_match('/\bdata\s*:/', $text)) {
             $hits[] = 'PostgreSQL persistence requires canonical data connection role.';
         }
-        if ($hasMysql && !preg_match('/\binfra\s*:/', $text)) {
-            $hits[] = 'MySQL persistence requires canonical infra connection role.';
+        if ($hasSqlite && !preg_match('/\binfra\s*:/', $text)) {
+            $hits[] = 'SQLite persistence requires canonical infra connection role.';
         }
 
         return [] === $hits
-            ? $this->result('passed', 'Doctrine connection roles match data/PostgreSQL and infra/MySQL topology.')
+            ? $this->result('passed', 'Doctrine connection roles match data/PostgreSQL and infra/SQLite topology.')
             : $this->result('failed', 'Doctrine connection topology violations found.', $hits);
     }
 }

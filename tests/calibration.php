@@ -8,6 +8,8 @@ require dirname(__DIR__).'/vendor/autoload.php';
 
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Inventory\InventoryScanner;
+use Gating\Gate\Rule\Canon\Canon027DatabaseEngineBaselineRule;
+use Gating\Gate\Rule\Canon\Canon028DualDoctrineConnectionRule;
 use Gating\Gate\Rule\Canon\Canon036DocumentationProducerOwnershipRule;
 use Gating\Gate\Rule\Documentation\DocblockPreservationRule;
 use Gating\Gate\Rule\Mirror\ServiceInterfaceMirrorRule;
@@ -65,6 +67,29 @@ YAML);
 
     mkdir($root.'/config/packages', 0777, true);
     file_put_contents($root.'/config/packages/framework.yaml', "framework:\n  secret: '%env(APP_SECRET)%'\n");
+
+    mkdir($root.'/bin', 0777, true);
+    file_put_contents($root.'/bin/console', "#!/usr/bin/env php\n");
+    file_put_contents($root.'/config/bundles.php', "<?php return [];\n");
+    file_put_contents($root.'/config/packages/doctrine.yaml', <<<'YAML'
+doctrine:
+  dbal:
+    connections:
+      data:
+        driver: pdo_pgsql
+      infra:
+        driver: pdo_sqlite
+YAML);
+    $databaseEngines = (new Canon027DatabaseEngineBaselineRule())->check(new RuleContext($root));
+    $assert('passed' === $databaseEngines->status, 'PostgreSQL and SQLite must pass the canonical engine baseline.');
+    $databaseConnections = (new Canon028DualDoctrineConnectionRule())->check(new RuleContext($root));
+    $assert('passed' === $databaseConnections->status, 'data/PostgreSQL and infra/SQLite must pass connection topology.');
+
+    file_put_contents($root.'/config/packages/doctrine.yaml', str_replace('pdo_sqlite', 'pdo_mysql', (string) file_get_contents($root.'/config/packages/doctrine.yaml')));
+    $databaseEngines = (new Canon027DatabaseEngineBaselineRule())->check(new RuleContext($root));
+    $assert('failed' === $databaseEngines->status, 'MySQL must fail the PostgreSQL and SQLite engine baseline.');
+    unlink($root.'/bin/console');
+    unlink($root.'/config/bundles.php');
     mkdir($root.'/public/bundles/vendor', 0777, true);
     $generatedBundleProbe = sprintf("const %s = '%s';\n", implode('', ['api', '_key']), 'abcdefghijklmnopqrstuvwxyz');
     file_put_contents($root.'/public/bundles/vendor/generated.js', $generatedBundleProbe);

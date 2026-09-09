@@ -39,14 +39,14 @@ final class Canon027DatabaseEngineBaselineRule extends AbstractCanonRule
         }
 
         $hits = [];
-        foreach (['pdo_sqlite', 'pdo_oci', 'pdo_sqlsrv'] as $driver) {
+        foreach (['pdo_mysql', 'pdo_oci', 'pdo_sqlsrv'] as $driver) {
             if (str_contains($text, $driver)) {
                 $hits[] = 'Non-canonical relational driver found: '.$driver;
             }
         }
 
         return [] === $hits
-            ? $this->result('passed', 'No non-canonical relational database engine was declared.')
+            ? $this->result('passed', 'Doctrine database engines are restricted to PostgreSQL and SQLite.')
             : $this->result('failed', 'Database engine baseline violations found.', $hits);
     }
 }
