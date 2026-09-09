@@ -8,6 +8,7 @@ require dirname(__DIR__).'/vendor/autoload.php';
 
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Inventory\InventoryScanner;
+use Gating\Gate\Rule\Canon\Canon036DocumentationProducerOwnershipRule;
 use Gating\Gate\Rule\Documentation\DocblockPreservationRule;
 use Gating\Gate\Rule\Mirror\ServiceInterfaceMirrorRule;
 use Gating\Gate\Rule\Mutation\MutationSafetyRule;
@@ -129,6 +130,27 @@ interface DemoContract { public function run(): void; }
 PHPFILE);
     $mirror = (new ServiceInterfaceMirrorRule())->check(new RuleContext($root, ['component' => ['namespace' => 'App']]));
     $assert('failed' === $mirror->status, 'Interfaces under ServiceInterface must use mirrored ServiceInterface naming.');
+
+    $componentDocs = $root.'/component-docs';
+    mkdir($componentDocs.'/docs/modules/ROOT/pages', 0777, true);
+    file_put_contents($componentDocs.'/docs/antora.yml', "name: component-docs\nversion: true\n");
+    $documentationOwnership = (new Canon036DocumentationProducerOwnershipRule())->check(new RuleContext($componentDocs));
+    $assert('passed' === $documentationOwnership->status, 'docs/antora.yml producer surface must pass for an ordinary component.');
+
+    file_put_contents($componentDocs.'/antora-playbook.yml', "site:\n  title: Component Portal\n");
+    $documentationOwnership = (new Canon036DocumentationProducerOwnershipRule())->check(new RuleContext($componentDocs));
+    $assert('failed' === $documentationOwnership->status, 'Root Antora playbook must fail for an ordinary component.');
+    unlink($componentDocs.'/antora-playbook.yml');
+
+    file_put_contents($componentDocs.'/antora.yml', "name: misplaced\nversion: true\n");
+    $documentationOwnership = (new Canon036DocumentationProducerOwnershipRule())->check(new RuleContext($componentDocs));
+    $assert('failed' === $documentationOwnership->status, 'Root antora.yml must fail for an ordinary component producer.');
+
+    $documentating = $root.'/Documentating';
+    mkdir($documentating, 0777, true);
+    file_put_contents($documentating.'/antora-playbook.yml', "site:\n  title: SmartResponsor\n");
+    $documentationOwnership = (new Canon036DocumentationProducerOwnershipRule())->check(new RuleContext($documentating));
+    $assert('passed' === $documentationOwnership->status, 'Documentating must be explicitly exempt from the component site-owner prohibition.');
 
     mkdir($root.'/vendor/package', 0777, true);
     mkdir($root.'/var/cache', 0777, true);
