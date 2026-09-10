@@ -6,6 +6,7 @@ namespace Gating\Gate\Rule\Canon;
 
 use Gating\Gate\Contract\RuleContext;
 use Gating\Gate\Contract\RuleResult;
+use Gating\Gate\Service\GitTrackingService;
 
 /**
  * Enforces Canon037 generated reference artifacts staying outside repository source history.
@@ -32,7 +33,7 @@ final class Canon037GeneratedReferenceArtifactRule extends AbstractCanonRule
             return $this->result('passed', 'No generated config/reference.php source artifact is present.');
         }
 
-        $trackingState = $this->gitTrackingState($context->targetPath, $relativePath);
+        $trackingState = (new GitTrackingService())->isTracked($context->targetPath, $relativePath);
 
         if (true === $trackingState) {
             return $this->result(
@@ -52,36 +53,5 @@ final class Canon037GeneratedReferenceArtifactRule extends AbstractCanonRule
             ['Verify that config/reference.php is untracked/ignored and is not committed repository source.'],
             'warning',
         );
-    }
-
-    /**
-     * Returns true when Git tracks the path, false when it does not, and null when Git state cannot be resolved.
-     */
-    private function gitTrackingState(string $repositoryPath, string $relativePath): ?bool
-    {
-        if (!is_dir($repositoryPath.'/.git')) {
-            return null;
-        }
-
-        $command = sprintf(
-            'git -C %s ls-files --error-unmatch -- %s 2>%s',
-            escapeshellarg($repositoryPath),
-            escapeshellarg($relativePath),
-            DIRECTORY_SEPARATOR === '\\' ? 'NUL' : '/dev/null',
-        );
-
-        $output = [];
-        $exitCode = 0;
-        exec($command, $output, $exitCode);
-
-        if (0 === $exitCode) {
-            return true;
-        }
-
-        if (1 === $exitCode) {
-            return false;
-        }
-
-        return null;
     }
 }
