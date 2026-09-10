@@ -57,6 +57,16 @@ final class Canon026PlatformVersionBaselineRule extends AbstractCanonRule
             }
         }
 
+        $extraSymfony = $composer['extra']['symfony']['require'] ?? null;
+        if (is_string($extraSymfony)) {
+            if (preg_match('/(?:^|[^0-9])(?:[0-7]\\.|8\\.0)/', $extraSymfony)) {
+                $hits[] = 'extra.symfony.require permits Symfony below 8.1: '.$extraSymfony;
+            }
+            if (preg_match('/(?:^|[^0-9])9\\./', $extraSymfony)) {
+                $hits[] = 'extra.symfony.require permits Symfony 9.x; platform baseline is Symfony 8.x.';
+            }
+        }
+
         return [] === $hits
             ? $this->result('passed', 'Composer constraints match PHP 8.4+ and Symfony 8.1+ baseline.')
             : $this->result('failed', 'Platform version baseline violations found.', $hits);

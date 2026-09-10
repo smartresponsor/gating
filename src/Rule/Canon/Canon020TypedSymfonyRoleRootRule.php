@@ -13,6 +13,17 @@ use Gating\Gate\Contract\RuleResult;
 final class Canon020TypedSymfonyRoleRootRule extends AbstractCanonRule
 {
     private const array GENERIC_ROOTS = ['Common', 'Core', 'Support', 'Runtime', 'Infrastructure', 'Utility', 'Helper'];
+    private const array SUFFIX_ROOTS = [
+        'Controller' => 'Controller',
+        'Command' => 'Command',
+        'Factory' => 'Factory',
+        'Handler' => 'Handler',
+        'Listener' => 'Listener',
+        'Normalizer' => 'Normalizer',
+        'Provider' => 'Provider',
+        'Resolver' => 'Resolver',
+        'Subscriber' => 'EventSubscriber',
+    ];
 
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -34,8 +45,19 @@ final class Canon020TypedSymfonyRoleRootRule extends AbstractCanonRule
             }
         }
 
+        foreach ($this->phpFiles($context) as $file) {
+            $relative = $this->relative($context, $file->getPathname());
+            $root = explode('/', $relative)[1] ?? '';
+            $name = $file->getBasename('.php');
+            foreach (self::SUFFIX_ROOTS as $suffix => $expectedRoot) {
+                if (str_ends_with($name, $suffix) && $root !== $expectedRoot) {
+                    $hits[] = $relative.' ends with '.$suffix.' but is under '.$root.'/; expected '.$expectedRoot.'/.';
+                }
+            }
+        }
+
         return [] === $hits
-            ? $this->result('passed', 'No known generic responsibility roots were found.')
-            : $this->result('failed', 'Symfony/application types must live in explicit technical-role roots.', $hits);
+            ? $this->result('passed', 'No generic roots or typed-role placement violations were found.')
+            : $this->result('failed', 'Symfony/application types must live in explicit technical-role roots.', array_values(array_unique($hits)));
     }
 }
