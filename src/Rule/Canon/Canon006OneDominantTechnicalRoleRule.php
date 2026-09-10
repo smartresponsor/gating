@@ -12,7 +12,7 @@ use Gating\Gate\Contract\RuleResult;
  */
 final class Canon006OneDominantTechnicalRoleRule extends AbstractCanonRule
 {
-    private const array ROLE_SUFFIXES = ['Builder' => 'Builder', 'Responder' => 'Responder', 'Policy' => 'Policy', 'Repository' => 'Repository', 'Service' => 'Service', 'Controller' => 'Controller', 'Handler' => 'Handler', 'Provider' => 'Provider', 'Resolver' => 'Resolver', 'Factory' => 'Factory', 'Guard' => 'Guard', 'Invoker' => 'Invoker', 'Parser' => 'Parser', 'Runner' => 'Runner'];
+    private const array ROLE_SUFFIXES = ['Builder' => 'Builder', 'Responder' => 'Responder', 'Policy' => 'Policy', 'Repository' => 'Repository', 'Service' => 'Service', 'Controller' => 'Controller'];
 
     /**
      * Returns the stable identifier used to register and report this Gating rule.

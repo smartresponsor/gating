@@ -31,6 +31,11 @@ final class Canon000ComponentPrefixRule extends AbstractCanonRule
         }
         $hits = [];
         foreach ($this->phpFiles($context) as $file) {
+            $relative = $this->relative($context, $file->getPathname());
+            if ('src/Kernel.php' === $relative || (str_starts_with($relative, 'src/') && !str_contains(substr($relative, 4), '/') && str_ends_with($relative, 'Bundle.php'))) {
+                continue;
+            }
+
             $contents = file_get_contents($file->getPathname());
             if (false === $contents || 1 !== preg_match('/\b(?:class|interface)\s+([A-Za-z_][A-Za-z0-9_]*)\b/', $contents, $m)) {
                 continue;

@@ -46,6 +46,9 @@ final class Canon026PlatformVersionBaselineRule extends AbstractCanonRule
             if (!is_string($package) || !str_starts_with($package, 'symfony/') || !is_string($constraint)) {
                 continue;
             }
+            if ('symfony/flex' === $package) {
+                continue;
+            }
             if (preg_match('/(?:^|[^0-9])(?:[0-7]\.|8\.0)/', $constraint)) {
                 $hits[] = $package.' permits Symfony below 8.1: '.$constraint;
             }

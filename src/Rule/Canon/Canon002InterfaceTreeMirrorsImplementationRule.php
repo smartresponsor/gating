@@ -49,8 +49,22 @@ final class Canon002InterfaceTreeMirrorsImplementationRule extends AbstractCanon
                 $dir = dirname($rel);
                 $impl = substr($name, 0, -9).'.php';
                 $implRel = ('.' === $dir ? '' : $dir.'/').$impl;
-                if (!is_file($context->targetPath.'/src/'.$implementationRoot.'/'.$implRel)) {
-                    $hits[] = $this->relative($context, $file->getPathname()).' has no mirrored '.$implementationRoot.'/'.$implRel;
+                $expectedPath = $context->targetPath.'/src/'.$implementationRoot.'/'.$implRel;
+                if (is_file($expectedPath)) {
+                    continue;
+                }
+
+                $implementationRootPath = $context->targetPath.'/src/'.$implementationRoot;
+                if (!is_dir($implementationRootPath)) {
+                    continue;
+                }
+
+                $implementation = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($implementationRootPath, \FilesystemIterator::SKIP_DOTS));
+                foreach ($implementation as $candidate) {
+                    if ($candidate instanceof \SplFileInfo && $candidate->isFile() && $candidate->getBasename() === $impl) {
+                        $hits[] = $this->relative($context, $file->getPathname()).' mirrors '.$implementationRoot.'/'.$impl.' but the implementation is not in '.$implementationRoot.'/'.$implRel;
+                        break;
+                    }
                 }
             }
         }
