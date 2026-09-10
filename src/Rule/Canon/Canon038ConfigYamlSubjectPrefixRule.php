@@ -13,12 +13,15 @@ use Gating\Gate\Contract\RuleResult;
 final class Canon038ConfigYamlSubjectPrefixRule extends AbstractCanonRule
 {
     private const array CONVENTIONAL_BOOTSTRAP_FILES = [
+        'annotations.yaml',
         'api_platform.yaml',
         'asset_mapper.yaml',
+        'controllers.yaml',
         'cache.yaml',
         'csrf.yaml',
         'doctrine.yaml',
         'doctrine_migrations.yaml',
+        'easyadmin.yaml',
         'framework.yaml',
         'lock.yaml',
         'mailer.yaml',
@@ -40,6 +43,7 @@ final class Canon038ConfigYamlSubjectPrefixRule extends AbstractCanonRule
         'ux_turbo.yaml',
         'validator.yaml',
         'verify_email.yaml',
+        'web_profiler.yaml',
     ];
 
     public function id(): string

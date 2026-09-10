@@ -11,6 +11,7 @@ use Gating\Gate\Inventory\InventoryScanner;
 use Gating\Gate\Rule\Canon\Canon027DatabaseEngineBaselineRule;
 use Gating\Gate\Rule\Canon\Canon028DualDoctrineConnectionRule;
 use Gating\Gate\Rule\Canon\Canon036DocumentationProducerOwnershipRule;
+use Gating\Gate\Rule\Canon\Canon037GeneratedReferenceArtifactRule;
 use Gating\Gate\Rule\Canon\Canon038ConfigYamlSubjectPrefixRule;
 use Gating\Gate\Rule\Documentation\DocblockPreservationRule;
 use Gating\Gate\Rule\Mirror\ServiceInterfaceMirrorRule;
@@ -27,6 +28,22 @@ $assert = static function (bool $condition, string $message) use (&$failures): v
     if (!$condition) {
         $failures[] = $message;
     }
+};
+
+/** @param list<string> $command */
+$runCommand = static function (array $command): int {
+    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    if (!is_resource($process)) {
+        return 127;
+    }
+    foreach ($pipes as $pipe) {
+        if (is_resource($pipe)) {
+            stream_get_contents($pipe);
+            fclose($pipe);
+        }
+    }
+
+    return proc_close($process);
 };
 
 try {
@@ -101,6 +118,8 @@ YAML);
 JSON);
     file_put_contents($yamlRoot.'/config/packages/catalog_cache_policy.yaml', "framework: {}\n");
     file_put_contents($yamlRoot.'/config/packages/security.yml', "security: {}\n");
+    file_put_contents($yamlRoot.'/config/packages/web_profiler.yaml', "web_profiler: {}\n");
+    file_put_contents($yamlRoot.'/config/routes/easyadmin.yaml', "easyadmin: {}\n");
     file_put_contents($yamlRoot.'/config/routes/catalog_admin.yaml', "catalog_admin: { path: /catalog }\n");
     $yamlPrefix = (new Canon038ConfigYamlSubjectPrefixRule())->check(new RuleContext($yamlRoot));
     $assert('passed' === $yamlPrefix->status, 'Subject-prefixed component YAML and conventional bootstrap YAML must pass Canon038.');
@@ -181,6 +200,30 @@ interface DemoContract { public function run(): void; }
 PHPFILE);
     $mirror = (new ServiceInterfaceMirrorRule())->check(new RuleContext($root, ['component' => ['namespace' => 'App']]));
     $assert('failed' === $mirror->status, 'Interfaces under ServiceInterface must use mirrored ServiceInterface naming.');
+
+    $generatedReference = new Canon037GeneratedReferenceArtifactRule();
+    $generatedReferenceRoot = $root.'/generated-reference';
+    mkdir($generatedReferenceRoot.'/config', 0777, true);
+
+    $generatedReferenceResult = $generatedReference->check(new RuleContext($generatedReferenceRoot));
+    $assert('passed' === $generatedReferenceResult->status, 'Absent config/reference.php must pass Canon037.');
+
+    file_put_contents($generatedReferenceRoot.'/config/reference.php', "<?php return [];\n");
+    $generatedReferenceResult = $generatedReference->check(new RuleContext($generatedReferenceRoot));
+    $assert('warning' === $generatedReferenceResult->status, 'Non-Git directory with config/reference.php must warn under Canon037.');
+
+    $assert(0 === $runCommand(['git', '-C', $generatedReferenceRoot, 'init', '--quiet']), 'Canon037 calibration Git repository must initialize.');
+    $generatedReferenceResult = $generatedReference->check(new RuleContext($generatedReferenceRoot));
+    $assert('passed' === $generatedReferenceResult->status, 'Untracked config/reference.php must pass Canon037.');
+
+    file_put_contents($generatedReferenceRoot.'/config/other-generated.php', "<?php return [];\n");
+    $assert(0 === $runCommand(['git', '-C', $generatedReferenceRoot, 'add', '--', 'config/other-generated.php']), 'Unrelated generated calibration file must be trackable.');
+    $generatedReferenceResult = $generatedReference->check(new RuleContext($generatedReferenceRoot));
+    $assert('passed' === $generatedReferenceResult->status, 'Tracked unrelated generated file must not trigger Canon037.');
+
+    $assert(0 === $runCommand(['git', '-C', $generatedReferenceRoot, 'add', '--', 'config/reference.php']), 'Canon037 calibration artifact must be trackable.');
+    $generatedReferenceResult = $generatedReference->check(new RuleContext($generatedReferenceRoot));
+    $assert('failed' === $generatedReferenceResult->status, 'Tracked config/reference.php must fail Canon037.');
 
     $componentDocs = $root.'/component-docs';
     mkdir($componentDocs.'/docs/modules/ROOT/pages', 0777, true);
