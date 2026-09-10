@@ -47,22 +47,39 @@ abstract class AbstractCanonRule implements RuleInterface
     {
         $tokens = token_get_all($contents);
         $expectName = false;
+        $previousSignificant = null;
+
         foreach ($tokens as $token) {
             if (!is_array($token)) {
                 if ($expectName && '{' === $token) {
                     $expectName = false;
                 }
+                if (!ctype_space($token)) {
+                    $previousSignificant = $token;
+                }
+                continue;
+            }
+
+            if (in_array($token[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
                 continue;
             }
 
             if (in_array($token[0], [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true)) {
+                if (T_CLASS === $token[0] && T_DOUBLE_COLON === $previousSignificant) {
+                    $previousSignificant = $token[0];
+                    continue;
+                }
+
                 $expectName = true;
+                $previousSignificant = $token[0];
                 continue;
             }
 
             if ($expectName && T_STRING === $token[0]) {
                 return $token[1];
             }
+
+            $previousSignificant = $token[0];
         }
 
         return null;

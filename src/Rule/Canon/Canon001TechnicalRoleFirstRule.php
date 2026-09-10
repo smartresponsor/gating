@@ -12,7 +12,7 @@ use Gating\Gate\Contract\RuleResult;
  */
 final class Canon001TechnicalRoleFirstRule extends AbstractCanonRule
 {
-    private const array ROOTS = ['Controller', 'Service', 'ServiceInterface', 'Repository', 'RepositoryInterface', 'Entity', 'DTO', 'Form', 'FormInterface', 'Policy', 'Builder', 'BuilderInterface', 'Responder', 'Command', 'Enum', 'Event', 'ValueObject', 'Exception', 'Message', 'Handler', 'Provider', 'Resolver', 'Factory', 'Guard', 'Invoker', 'Parser', 'Runner', 'Contract', 'Kernel', 'Registry', 'Rule', 'Console', 'Inventory', 'Profile', 'Reporter', 'Target'];
+    private const array ROOTS = ['Controller', 'Service', 'ServiceInterface', 'Repository', 'RepositoryInterface', 'Entity', 'DTO', 'Form', 'FormInterface', 'Policy', 'Builder', 'BuilderInterface', 'Responder', 'Command', 'Enum', 'Event', 'ValueObject', 'Exception', 'Message', 'Handler', 'Provider', 'Resolver', 'Factory', 'Guard', 'Invoker', 'Parser', 'Runner', 'Contract', 'Kernel', 'Registry', 'Rule', 'Console', 'Inventory', 'Profile', 'Reporter', 'Target', 'DataFixtures', 'Validator'];
 
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -31,7 +31,15 @@ final class Canon001TechnicalRoleFirstRule extends AbstractCanonRule
         foreach ($this->phpFiles($context) as $file) {
             $parts = explode('/', $this->relative($context, $file->getPathname()));
             $root = $parts[1] ?? null;
-            if ('src' === $parts[0] && (null === $root || str_ends_with($root, '.php') || !in_array($root, self::ROOTS, true))) {
+            if ('src' !== $parts[0]) {
+                continue;
+            }
+
+            if (2 === count($parts) && ('Kernel.php' === $root || (is_string($root) && str_ends_with($root, 'Bundle.php')))) {
+                continue;
+            }
+
+            if (null === $root || str_ends_with($root, '.php') || !in_array($root, self::ROOTS, true)) {
                 $hits[] = implode('/', $parts);
             }
         }

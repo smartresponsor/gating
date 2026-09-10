@@ -442,6 +442,12 @@ final readonly class GatingRunner
         }
 
         $ruleSet = $this->loadRuleSet($options['rule-set']);
+        if ([] === $ruleSet) {
+            $profileRuleSet = $profile['component']['enabled_rules'] ?? [];
+            if (is_array($profileRuleSet)) {
+                $ruleSet = array_values(array_filter($profileRuleSet, is_string(...)));
+            }
+        }
         $rules = $this->registry->only($ruleSet);
         if ([] === $rules) {
             fwrite(STDERR, '[gating] selected rule set did not match any registered rule.'.PHP_EOL);
