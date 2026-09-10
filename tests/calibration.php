@@ -11,6 +11,7 @@ use Gating\Gate\Inventory\InventoryScanner;
 use Gating\Gate\Rule\Canon\Canon027DatabaseEngineBaselineRule;
 use Gating\Gate\Rule\Canon\Canon028DualDoctrineConnectionRule;
 use Gating\Gate\Rule\Canon\Canon036DocumentationProducerOwnershipRule;
+use Gating\Gate\Rule\Canon\Canon038ConfigYamlSubjectPrefixRule;
 use Gating\Gate\Rule\Documentation\DocblockPreservationRule;
 use Gating\Gate\Rule\Mirror\ServiceInterfaceMirrorRule;
 use Gating\Gate\Rule\Mutation\MutationSafetyRule;
@@ -88,6 +89,31 @@ YAML);
     file_put_contents($root.'/config/packages/doctrine.yaml', str_replace('pdo_sqlite', 'pdo_mysql', (string) file_get_contents($root.'/config/packages/doctrine.yaml')));
     $databaseEngines = (new Canon027DatabaseEngineBaselineRule())->check(new RuleContext($root));
     $assert('failed' === $databaseEngines->status, 'MySQL must fail the PostgreSQL and SQLite engine baseline.');
+
+    $yamlRoot = $root.'/yaml-prefix';
+    mkdir($yamlRoot.'/config/packages', 0777, true);
+    mkdir($yamlRoot.'/config/routes', 0777, true);
+    file_put_contents($yamlRoot.'/composer.json', <<<'JSON'
+{
+  "name": "cataloging/catalog",
+  "autoload": {"psr-4": {"App\\Cataloging\\": "src/"}}
+}
+JSON);
+    file_put_contents($yamlRoot.'/config/packages/catalog_cache_policy.yaml', "framework: {}\n");
+    file_put_contents($yamlRoot.'/config/packages/security.yml', "security: {}\n");
+    file_put_contents($yamlRoot.'/config/routes/catalog_admin.yaml', "catalog_admin: { path: /catalog }\n");
+    $yamlPrefix = (new Canon038ConfigYamlSubjectPrefixRule())->check(new RuleContext($yamlRoot));
+    $assert('passed' === $yamlPrefix->status, 'Subject-prefixed component YAML and conventional bootstrap YAML must pass Canon038.');
+
+    file_put_contents($yamlRoot.'/config/packages/faceting_security.yaml', "security: {}\n");
+    $yamlPrefix = (new Canon038ConfigYamlSubjectPrefixRule())->check(new RuleContext($yamlRoot));
+    $assert('failed' === $yamlPrefix->status, 'A component-token or foreign-prefix YAML filename must fail Canon038.');
+    unlink($yamlRoot.'/config/packages/faceting_security.yaml');
+
+    file_put_contents($yamlRoot.'/config/packages/doctrine_catalog.yaml', "doctrine: {}\n");
+    $yamlPrefix = (new Canon038ConfigYamlSubjectPrefixRule())->check(new RuleContext($yamlRoot));
+    $assert('failed' === $yamlPrefix->status, 'Subject vocabulary after the semantic filename must fail the left-edge Canon038 prefix contract.');
+    unlink($yamlRoot.'/config/packages/doctrine_catalog.yaml');
     unlink($root.'/bin/console');
     unlink($root.'/config/bundles.php');
     mkdir($root.'/public/bundles/vendor', 0777, true);
