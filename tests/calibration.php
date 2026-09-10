@@ -84,7 +84,7 @@ YAML);
     $assert('failed' === $docblock->status, 'Enabled phpdoc_to_comment must fail.');
 
     mkdir($root.'/config/packages', 0777, true);
-    file_put_contents($root.'/config/packages/framework.yaml', "framework:\n  secret: '%env(APP_SECRET)%'\n");
+    file_put_contents($root.'/config/packages/framework.yaml', "parameters:\n  app_password: '%app_password%'\nframework:\n  secret: '%env(APP_SECRET)%'\n");
 
     mkdir($root.'/bin', 0777, true);
     file_put_contents($root.'/bin/console', "#!/usr/bin/env php\n");
@@ -139,7 +139,7 @@ JSON);
     $generatedBundleProbe = sprintf("const %s = '%s';\n", implode('', ['api', '_key']), 'abcdefghijklmnopqrstuvwxyz');
     file_put_contents($root.'/public/bundles/vendor/generated.js', $generatedBundleProbe);
     $secret = (new SecretLeakRule())->check(new RuleContext($root));
-    $assert('passed' === $secret->status, 'Environment references and public bundles must not trigger.');
+    $assert('passed' === $secret->status, 'Environment references, Symfony parameter references, and public bundles must not trigger.');
     $probeToken = implode('', ['sk-proj-', 'abcdefghijklmnopqrstuvwxyz1234567890']);
     $secretAssignment = sprintf("%s = '%s'\n", implode('', ['api', '_key']), $probeToken);
     file_put_contents($root.'/leak.txt', $secretAssignment);
@@ -208,22 +208,29 @@ PHPFILE);
     $generatedReferenceResult = $generatedReference->check(new RuleContext($generatedReferenceRoot));
     $assert('passed' === $generatedReferenceResult->status, 'Absent config/reference.php must pass Canon037.');
 
-    file_put_contents($generatedReferenceRoot.'/config/reference.php', "<?php return [];\n");
-    $generatedReferenceResult = $generatedReference->check(new RuleContext($generatedReferenceRoot));
-    $assert('warning' === $generatedReferenceResult->status, 'Non-Git directory with config/reference.php must warn under Canon037.');
+    $nonGitReferenceRoot = $root.'/non-git-reference';
+    mkdir($nonGitReferenceRoot.'/config', 0777, true);
+    file_put_contents($nonGitReferenceRoot.'/.git', "gitdir: missing-git-directory\n");
+    file_put_contents($nonGitReferenceRoot.'/config/reference.php', "<?php return [];\n");
+    $generatedReferenceResult = $generatedReference->check(new RuleContext($nonGitReferenceRoot));
+    $assert('warning' === $generatedReferenceResult->status, 'Non-Git directory with config/reference.php must warn under Canon037; got '.$generatedReferenceResult->status.'.');
+    unlink($nonGitReferenceRoot.'/config/reference.php');
 
     $assert(0 === $runCommand(['git', '-C', $generatedReferenceRoot, 'init', '--quiet']), 'Canon037 calibration Git repository must initialize.');
+    file_put_contents($generatedReferenceRoot.'/config/reference.php', "<?php return [];\n");
     $generatedReferenceResult = $generatedReference->check(new RuleContext($generatedReferenceRoot));
     $assert('passed' === $generatedReferenceResult->status, 'Untracked config/reference.php must pass Canon037.');
 
     file_put_contents($generatedReferenceRoot.'/config/other-generated.php', "<?php return [];\n");
-    $assert(0 === $runCommand(['git', '-C', $generatedReferenceRoot, 'add', '--', 'config/other-generated.php']), 'Unrelated generated calibration file must be trackable.');
+    $assert(0 === $runCommand(['git', '-C', $generatedReferenceRoot, 'add', '-N', '--', 'config/other-generated.php']), 'Unrelated generated calibration file must be trackable.');
     $generatedReferenceResult = $generatedReference->check(new RuleContext($generatedReferenceRoot));
     $assert('passed' === $generatedReferenceResult->status, 'Tracked unrelated generated file must not trigger Canon037.');
 
-    $assert(0 === $runCommand(['git', '-C', $generatedReferenceRoot, 'add', '--', 'config/reference.php']), 'Canon037 calibration artifact must be trackable.');
+    $assert(0 === $runCommand(['git', '-C', $generatedReferenceRoot, 'add', '-N', '--', 'config/reference.php']), 'Canon037 calibration artifact must be trackable.');
     $generatedReferenceResult = $generatedReference->check(new RuleContext($generatedReferenceRoot));
     $assert('failed' === $generatedReferenceResult->status, 'Tracked config/reference.php must fail Canon037.');
+    unlink($generatedReferenceRoot.'/config/reference.php');
+    unlink($generatedReferenceRoot.'/config/other-generated.php');
 
     $componentDocs = $root.'/component-docs';
     mkdir($componentDocs.'/docs/modules/ROOT/pages', 0777, true);
@@ -260,7 +267,14 @@ PHPFILE);
         RecursiveIteratorIterator::CHILD_FIRST,
     );
     foreach ($iterator as $item) {
-        $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+        if ($item->isDir()) {
+            @chmod($item->getPathname(), 0777);
+            @rmdir($item->getPathname());
+            continue;
+        }
+
+        @chmod($item->getPathname(), 0666);
+        @unlink($item->getPathname());
     }
     @rmdir($root);
 }

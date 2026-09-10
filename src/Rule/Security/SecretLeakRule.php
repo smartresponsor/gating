@@ -158,7 +158,7 @@ final class SecretLeakRule implements RuleInterface
     {
         $value = trim($value);
 
-        return 1 === preg_match('/^(?:%env\([^)]*\)%|\$\{[^}]+\}|\$env:[A-Za-z_][A-Za-z0-9_]*|getenv\s*\(|env\s*\()/i', $value);
+        return 1 === preg_match('/^(?:%env\([^)]*\)%|%[A-Za-z_][A-Za-z0-9_.]*%|\$\{[^}]+\}|\$env:[A-Za-z_][A-Za-z0-9_]*|getenv\s*\(|env\s*\()/i', $value);
     }
 
     /**
