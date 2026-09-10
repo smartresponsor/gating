@@ -12,7 +12,7 @@ use Gating\Gate\Contract\RuleResult;
  */
 final class Canon002InterfaceTreeMirrorsImplementationRule extends AbstractCanonRule
 {
-    private const array PAIRS = ['ServiceInterface' => 'Service', 'RepositoryInterface' => 'Repository', 'BuilderInterface' => 'Builder', 'FormInterface' => 'Form'];
+    private const array PAIRS = ['ServiceInterface' => 'Service', 'RepositoryInterface' => 'Repository', 'BuilderInterface' => 'Builder', 'FormInterface' => 'Form', 'ProviderInterface' => 'Provider', 'FactoryInterface' => 'Factory', 'ResponderInterface' => 'Responder', 'RecorderInterface' => 'Recorder', 'VerifierInterface' => 'Verifier'];
 
     /**
      * Returns the stable identifier used to register and report this Gating rule.
