@@ -12,7 +12,7 @@ use Gating\Gate\Contract\RuleResult;
  */
 final class Canon006OneDominantTechnicalRoleRule extends AbstractCanonRule
 {
-    private const array ROLE_SUFFIXES = ['Builder' => 'Builder', 'Responder' => 'Responder', 'Policy' => 'Policy', 'Repository' => 'Repository', 'Service' => 'Service', 'Controller' => 'Controller'];
+    private const array ROLE_SUFFIXES = ['Builder' => 'Builder', 'Responder' => 'Responder', 'Policy' => 'Policy', 'Repository' => 'Repository', 'Service' => 'Service', 'Controller' => 'Controller', 'Provider' => 'Provider', 'Factory' => 'Factory', 'Recorder' => 'Recorder', 'Verifier' => 'Verifier', 'Authenticator' => 'Authenticator', 'Codec' => 'Codec', 'Resolver' => 'Resolver', 'Command' => 'Command'];
 
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -37,7 +37,7 @@ final class Canon006OneDominantTechnicalRoleRule extends AbstractCanonRule
                     $hits[] = $relative.' ends with '.$suffix.' but is under '.$root.'/';
                 }
             }
-            foreach (['BuilderService', 'ResponderService', 'PolicyService'] as $mixed) {
+            foreach (['BuilderService', 'ResponderService', 'PolicyService', 'ProviderService', 'FactoryService', 'RecorderService', 'VerifierService', 'AuthenticatorService', 'CodecService', 'ResolverService'] as $mixed) {
                 if (str_ends_with($name, $mixed)) {
                     $hits[] = $relative.' uses mixed role suffix '.$mixed;
                 }
