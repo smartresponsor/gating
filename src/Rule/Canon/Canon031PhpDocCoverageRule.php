@@ -38,7 +38,7 @@ final class Canon031PhpDocCoverageRule extends AbstractCanonRule
             $relative = $this->relative($context, $file->getPathname());
             $contents = (string) file_get_contents($file->getPathname());
 
-            if (preg_match_all('/(?:(\/\*\*.*?\*\/)\s*)?(?:final\s+|abstract\s+|readonly\s+)*(?:class|interface|trait|enum)\s+([A-Za-z_][A-Za-z0-9_]*)/s', $contents, $classes, PREG_SET_ORDER)) {
+            if (preg_match_all('/(?:(\/\*\*.*?\*\/)\s*)?(?:#\[[^\r\n]*\]\s*)*(?:final\s+|abstract\s+|readonly\s+)*(?:class|interface|trait|enum)\s+([A-Za-z_][A-Za-z0-9_]*)/s', $contents, $classes, PREG_SET_ORDER)) {
                 foreach ($classes as $match) {
                     ++$classTotal;
                     $status = $this->classify($match[1]);
@@ -50,7 +50,7 @@ final class Canon031PhpDocCoverageRule extends AbstractCanonRule
                 }
             }
 
-            if (preg_match_all('/(?:(\/\*\*.*?\*\/)\s*)?(?:(?:public|protected|private|static|final|abstract)\s+)*function\s+&?\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/s', $contents, $methods, PREG_SET_ORDER)) {
+            if (preg_match_all('/(?:(\/\*\*.*?\*\/)\s*)?(?:#\[[^\r\n]*\]\s*)*(?:(?:public|protected|private|static|final|abstract)\s+)*function\s+&?\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/s', $contents, $methods, PREG_SET_ORDER)) {
                 foreach ($methods as $match) {
                     ++$methodTotal;
                     $status = $this->classify($match[1]);
