@@ -46,14 +46,24 @@ final class Canon026PlatformVersionBaselineRule extends AbstractCanonRule
             if (!is_string($package) || !str_starts_with($package, 'symfony/') || !is_string($constraint)) {
                 continue;
             }
-            if ('symfony/flex' === $package) {
+            if (in_array($package, ['symfony/flex', 'symfony/monolog-bundle'], true)) {
                 continue;
             }
-            if (preg_match('/(?:^|[^0-9])(?:[0-7]\.|8\.0)/', $constraint)) {
+            if (preg_match('/^\\s*(?:[~^]|>=?|<=?)?\\s*(?:[0-7](?:\\.|$)|8\\.0(?:\\.|$))/', $constraint)) {
                 $hits[] = $package.' permits Symfony below 8.1: '.$constraint;
             }
             if (preg_match('/(?:^|[^0-9])9\./', $constraint)) {
                 $hits[] = $package.' permits Symfony 9.x; platform baseline is Symfony 8.x.';
+            }
+        }
+
+        $extraSymfony = $composer['extra']['symfony']['require'] ?? null;
+        if (is_string($extraSymfony)) {
+            if (preg_match('/^\\s*(?:[~^]|>=?|<=?)?\\s*(?:[0-7](?:\\.|$)|8\\.0(?:\\.|$))/', $extraSymfony)) {
+                $hits[] = 'extra.symfony.require permits Symfony below 8.1: '.$extraSymfony;
+            }
+            if (preg_match('/^\\s*(?:[~^]|>=?|<=?)?\\s*9\\./', $extraSymfony)) {
+                $hits[] = 'extra.symfony.require permits Symfony 9.x; platform baseline is Symfony 8.x.';
             }
         }
 

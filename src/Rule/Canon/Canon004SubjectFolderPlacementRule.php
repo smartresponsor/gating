@@ -27,12 +27,22 @@ final class Canon004SubjectFolderPlacementRule extends AbstractCanonRule
     {
         $tokens = $this->profileList($context, 'subject_tokens');
         $prefix = $this->profileString($context, 'subject_prefix');
+        if (null === $prefix && is_file($context->targetPath.'/composer.json')) {
+            $composer = json_decode((string) file_get_contents($context->targetPath.'/composer.json'), true);
+            $packageName = is_array($composer) ? ($composer['name'] ?? null) : null;
+            if (is_string($packageName)) {
+                $packageTokens = explode('/', $packageName, 2);
+                if (2 === count($packageTokens) && '' !== trim($packageTokens[1])) {
+                    $prefix = str_replace(' ', '', ucwords(str_replace(['-', '_'], ' ', $packageTokens[1])));
+                }
+            }
+        }
         if (null !== $prefix) {
             $tokens[] = $prefix;
         }
         $tokens = array_values(array_unique($tokens));
         if ([] === $tokens) {
-            return $this->result('skipped', 'No subject_tokens or subject_prefix declared.');
+            return $this->result('skipped', 'No subject identity could be derived from profile or Composer package identity.');
         }
         $hits = [];
         foreach ($this->phpFiles($context) as $file) {

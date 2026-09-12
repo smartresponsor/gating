@@ -25,7 +25,7 @@ final class Canon007Psr4IdentityRule extends AbstractCanonRule
      */
     public function check(RuleContext $context): RuleResult
     {
-        $base = $this->profileString($context, 'namespace') ?? 'App';
+        $base = $this->profileString($context, 'namespace') ?? $this->composerNamespace($context) ?? 'App';
         $hits = [];
         foreach ($this->phpFiles($context) as $file) {
             $contents = file_get_contents($file->getPathname());
@@ -51,5 +51,31 @@ final class Canon007Psr4IdentityRule extends AbstractCanonRule
         }
 
         return [] === $hits ? $this->result('passed', 'PSR-4 path, namespace, filename and declaration identities match.') : $this->result('failed', 'PSR-4 identity violations found.', $hits);
+    }
+
+    private function composerNamespace(RuleContext $context): ?string
+    {
+        $composerPath = $context->targetPath.DIRECTORY_SEPARATOR.'composer.json';
+        if (!is_file($composerPath)) {
+            return null;
+        }
+
+        $raw = file_get_contents($composerPath);
+        $composer = false === $raw ? null : json_decode($raw, true);
+        $psr4 = is_array($composer) ? ($composer['autoload']['psr-4'] ?? []) : [];
+        if (!is_array($psr4)) {
+            return null;
+        }
+
+        foreach ($psr4 as $namespace => $path) {
+            $paths = is_array($path) ? $path : [$path];
+            foreach ($paths as $candidate) {
+                if (is_string($candidate) && 'src/' === str_replace('\\', '/', rtrim($candidate, '/\\').'/')) {
+                    return rtrim((string) $namespace, '\\');
+                }
+            }
+        }
+
+        return null;
     }
 }
