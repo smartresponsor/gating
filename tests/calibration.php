@@ -17,6 +17,8 @@ use Gating\Gate\Rule\Canon\Canon037GeneratedReferenceArtifactRule;
 use Gating\Gate\Rule\Canon\Canon038ConfigYamlSubjectPrefixRule;
 use Gating\Gate\Rule\Canon\Canon039PhpTestToolingRule;
 use Gating\Gate\Rule\Canon\Canon040PhpTestCoverageRule;
+use Gating\Gate\Rule\Canon\Canon041BehavioralUiTestToolingRule;
+use Gating\Gate\Rule\Canon\Canon042BehavioralUiCoverageRule;
 use Gating\Gate\Rule\Documentation\DocblockPreservationRule;
 use Gating\Gate\Rule\Mirror\ServiceInterfaceMirrorRule;
 use Gating\Gate\Rule\Mutation\MutationSafetyRule;
@@ -221,6 +223,58 @@ COVERAGE);
     touch($testingRoot.'/var/coverage/summary.txt', time() + 5);
     $testCoverage = (new Canon040PhpTestCoverageRule())->check(new RuleContext($testingRoot));
     $assert('warning' === $testCoverage->status && str_contains(implode(' | ', $testCoverage->evidence), 'Missing Branches metric'), 'Missing branch instrumentation must warn instead of being treated as full branch coverage.');
+
+    $uiTestingRoot = $root.'/behavioral-ui-testing';
+    mkdir($uiTestingRoot.'/src', 0777, true);
+    mkdir($uiTestingRoot.'/var/coverage', 0777, true);
+    file_put_contents($uiTestingRoot.'/src/Kernel.php', "<?php namespace App; final class Kernel {}\n");
+    file_put_contents($uiTestingRoot.'/composer.json', json_encode([
+        'require' => ['symfony/framework-bundle' => '^8.1'],
+        'require-dev' => [
+            'phpunit/phpunit' => '^13.3',
+            'symfony/test-pack' => '^2.0',
+            'symfony/panther' => '^2.3',
+        ],
+        'scripts' => ['test' => 'phpunit'],
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    file_put_contents($uiTestingRoot.'/package.json', json_encode([
+        'devDependencies' => ['@playwright/test' => '^1.0'],
+        'scripts' => ['test:ui' => 'playwright test'],
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    file_put_contents($uiTestingRoot.'/playwright.config.ts', "export default {};\n");
+
+    $behavioralTooling = (new Canon041BehavioralUiTestToolingRule())->check(new RuleContext($uiTestingRoot));
+    $assert('passed' === $behavioralTooling->status, 'Canonical Symfony Test Pack, Panther, and Playwright tooling must pass Canon041; got '.$behavioralTooling->status.': '.$behavioralTooling->message.' '.implode(' | ', $behavioralTooling->evidence));
+
+    file_put_contents($uiTestingRoot.'/var/coverage/behavioral-ui.json', json_encode([
+        'functional' => ['covered' => 8, 'total' => 10],
+        'behavioral' => ['covered' => 8, 'total' => 10],
+        'ui' => ['covered' => 7, 'total' => 10],
+        'critical' => ['covered' => 3, 'total' => 3],
+    ], JSON_PRETTY_PRINT));
+    touch($uiTestingRoot.'/var/coverage/behavioral-ui.json', time() + 5);
+    $behavioralCoverage = (new Canon042BehavioralUiCoverageRule())->check(new RuleContext($uiTestingRoot));
+    $assert('passed' === $behavioralCoverage->status, 'Exactly 80/80/70/100 behavioral/UI coverage must pass Canon042; got '.$behavioralCoverage->status.': '.$behavioralCoverage->message.' '.implode(' | ', $behavioralCoverage->evidence));
+
+    file_put_contents($uiTestingRoot.'/var/coverage/behavioral-ui.json', json_encode([
+        'functional' => ['covered' => 4, 'total' => 10],
+        'behavioral' => ['covered' => 4, 'total' => 10],
+        'ui' => ['covered' => 3, 'total' => 10],
+        'critical' => ['covered' => 2, 'total' => 3],
+    ], JSON_PRETTY_PRINT));
+    touch($uiTestingRoot.'/var/coverage/behavioral-ui.json', time() + 5);
+    $behavioralCoverage = (new Canon042BehavioralUiCoverageRule())->check(new RuleContext($uiTestingRoot));
+    $assert('warning' === $behavioralCoverage->status && str_contains($behavioralCoverage->message, 'HIGH_BEHAVIORAL_TEST_DEBT'), '40/40/30/66.7 behavioral/UI coverage must warn and classify HIGH_BEHAVIORAL_TEST_DEBT.');
+
+    unlink($uiTestingRoot.'/var/coverage/behavioral-ui.json');
+    unlink($uiTestingRoot.'/playwright.config.ts');
+    unlink($uiTestingRoot.'/package.json');
+    unlink($uiTestingRoot.'/composer.json');
+    unlink($uiTestingRoot.'/src/Kernel.php');
+    rmdir($uiTestingRoot.'/var/coverage');
+    rmdir($uiTestingRoot.'/var');
+    rmdir($uiTestingRoot.'/src');
+    rmdir($uiTestingRoot);
 
     unlink($testingRoot.'/var/coverage/summary.txt');
     unlink($testingRoot.'/phpunit.xml.dist');
