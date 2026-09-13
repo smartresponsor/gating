@@ -19,6 +19,7 @@ use Gating\Gate\Rule\Canon\Canon039PhpTestToolingRule;
 use Gating\Gate\Rule\Canon\Canon040PhpTestCoverageRule;
 use Gating\Gate\Rule\Canon\Canon041BehavioralUiTestToolingRule;
 use Gating\Gate\Rule\Canon\Canon042BehavioralUiCoverageRule;
+use Gating\Gate\Rule\Canon\Canon043DevelopmentComposerDependencyVersionRule;
 use Gating\Gate\Rule\Documentation\DocblockPreservationRule;
 use Gating\Gate\Rule\Mirror\ServiceInterfaceMirrorRule;
 use Gating\Gate\Rule\Mutation\MutationSafetyRule;
@@ -81,6 +82,25 @@ YAML);
     $assert('passed' === $owner->status, 'Excluded vendor route name must not affect owner policy.');
     $segments = (new RoutePathSegmentSeparationRule())->check(new RuleContext($root, $excludedProfile));
     $assert('failed' === $segments->status && 1 === count($segments->evidence), 'Excluded vendor route name must not add path-segment findings.');
+
+    $composerPolicyRoot = $root.'/composer-policy';
+    $composerPolicySibling = $root.'/Objecting';
+    mkdir($composerPolicyRoot, 0777, true);
+    mkdir($composerPolicySibling, 0777, true);
+    file_put_contents($composerPolicySibling.'/composer.json', '{"name":"objecting/object"}');
+    file_put_contents($composerPolicyRoot.'/composer.json', json_encode([
+        'require' => ['objecting/object' => 'dev-master'],
+        'repositories' => [[
+            'type' => 'path',
+            'url' => '../Objecting',
+            'options' => ['symlink' => true],
+        ]],
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $composerVersion = (new Canon043DevelopmentComposerDependencyVersionRule())->check(new RuleContext($composerPolicyRoot));
+    $assert('passed' === $composerVersion->status, 'Local sibling dependency using dev-master must pass Canon043.');
+    file_put_contents($composerPolicyRoot.'/composer.json', str_replace('dev-master', '*@dev', (string) file_get_contents($composerPolicyRoot.'/composer.json')));
+    $composerVersion = (new Canon043DevelopmentComposerDependencyVersionRule())->check(new RuleContext($composerPolicyRoot));
+    $assert('failed' === $composerVersion->status, 'Local sibling dependency using *@dev must fail Canon043.');
 
     file_put_contents($root.'/.php-cs-fixer.dist.php', "<?php return (new PhpCsFixer\\Config())->setRules(['phpdoc_to_comment' => false]);\n");
     $docblock = (new DocblockPreservationRule())->check(new RuleContext($root));
