@@ -20,6 +20,7 @@ use Gating\Gate\Rule\Canon\Canon040PhpTestCoverageRule;
 use Gating\Gate\Rule\Canon\Canon041BehavioralUiTestToolingRule;
 use Gating\Gate\Rule\Canon\Canon042BehavioralUiCoverageRule;
 use Gating\Gate\Rule\Canon\Canon043DevelopmentComposerDependencyVersionRule;
+use Gating\Gate\Rule\Canon\CanonRuleMirrorRule;
 use Gating\Gate\Rule\Documentation\DocblockPreservationRule;
 use Gating\Gate\Rule\Mirror\ServiceInterfaceMirrorRule;
 use Gating\Gate\Rule\Mutation\MutationSafetyRule;
@@ -54,6 +55,49 @@ $runCommand = static function (array $command): int {
 };
 
 try {
+    $mirrorRoot = $root.'/mirror';
+    $mirrorGating = $mirrorRoot.'/Gating';
+    $mirrorCanonization = $mirrorRoot.'/Canonization/.canonization/Governance/Architecture/Rule';
+    mkdir($mirrorGating.'/src/Rule/Canon', 0777, true);
+    mkdir($mirrorCanonization, 0777, true);
+    file_put_contents($mirrorGating.'/src/Rule/Canon/Canon999EvidenceProbeRule.php', "<?php\n");
+    file_put_contents($mirrorCanonization.'/Canon999EvidenceProbeRule.md', <<<'MARKDOWN'
+# Canon999EvidenceProbeRule — Calibration Probe
+
+## Evidence Contract
+```yaml
+evidence_contract:
+  coverage: "probe population"
+  extraction: [relative_path]
+  body_read: prohibited
+  reasoning: none
+  escalation: [parse_failure]
+  executable_evidence: ["probe gate"]
+```
+MARKDOWN);
+    $mirror = (new CanonRuleMirrorRule())->check(new RuleContext($mirrorGating));
+    $assert('passed' === $mirror->status, 'A mirrored Canon rule with a complete Evidence Contract must pass the mirror contract.');
+
+    file_put_contents(
+        $mirrorCanonization.'/Canon999EvidenceProbeRule.md',
+        str_replace("  reasoning: none\n", '', (string) file_get_contents($mirrorCanonization.'/Canon999EvidenceProbeRule.md')),
+    );
+    $mirror = (new CanonRuleMirrorRule())->check(new RuleContext($mirrorGating));
+    $assert('failed' === $mirror->status && str_contains(implode(' | ', $mirror->evidence), 'missing reasoning'), 'A Canon rule missing an Evidence Contract field must fail the mirror contract.');
+
+    unlink($mirrorCanonization.'/Canon999EvidenceProbeRule.md');
+    unlink($mirrorGating.'/src/Rule/Canon/Canon999EvidenceProbeRule.php');
+    rmdir($mirrorCanonization);
+    rmdir(dirname($mirrorCanonization));
+    rmdir(dirname($mirrorCanonization, 2));
+    rmdir(dirname($mirrorCanonization, 3));
+    rmdir(dirname($mirrorCanonization, 4));
+    rmdir($mirrorGating.'/src/Rule/Canon');
+    rmdir($mirrorGating.'/src/Rule');
+    rmdir($mirrorGating.'/src');
+    rmdir($mirrorGating);
+    rmdir($mirrorRoot);
+
     mkdir($root.'/config/routes', 0777, true);
     file_put_contents($root.'/config/routes/test.yaml', <<<'YAML'
 real_route:
