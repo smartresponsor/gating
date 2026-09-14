@@ -22,6 +22,7 @@ use Gating\Gate\Rule\Canon\Canon041BehavioralUiTestToolingRule;
 use Gating\Gate\Rule\Canon\Canon042BehavioralUiCoverageRule;
 use Gating\Gate\Rule\Canon\Canon043DevelopmentComposerDependencyVersionRule;
 use Gating\Gate\Rule\Canon\Canon044ObjectingSystemFieldNamingRule;
+use Gating\Gate\Rule\Canon\Canon045DevelopmentComposerRepositoryClosureRule;
 use Gating\Gate\Rule\Canon\CanonRuleMirrorRule;
 use Gating\Gate\Rule\Documentation\DocblockPreservationRule;
 use Gating\Gate\Rule\Mirror\ServiceInterfaceMirrorRule;
@@ -135,11 +136,13 @@ YAML);
     mkdir($composerPolicySibling, 0777, true);
     file_put_contents($composerPolicySibling.'/composer.json', '{"name":"objecting/object"}');
     file_put_contents($composerPolicyRoot.'/composer.json', json_encode([
+        'minimum-stability' => 'dev',
+        'prefer-stable' => true,
         'require' => ['objecting/object' => 'dev-master'],
         'repositories' => [[
             'type' => 'path',
             'url' => '../Objecting',
-            'options' => ['symlink' => true],
+            'options' => ['symlink' => true, 'versions' => ['objecting/object' => 'dev-master']],
         ]],
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     $composerVersion = (new Canon043DevelopmentComposerDependencyVersionRule())->check(new RuleContext($composerPolicyRoot));
@@ -147,6 +150,34 @@ YAML);
     file_put_contents($composerPolicyRoot.'/composer.json', str_replace('dev-master', '*@dev', (string) file_get_contents($composerPolicyRoot.'/composer.json')));
     $composerVersion = (new Canon043DevelopmentComposerDependencyVersionRule())->check(new RuleContext($composerPolicyRoot));
     $assert('failed' === $composerVersion->status, 'Local sibling dependency using *@dev must fail Canon043.');
+
+    $composerClosureRoot = $root.'/composer-closure';
+    $composerClosureCruding = $root.'/Cruding';
+    $composerClosureCollectioning = $root.'/Collectioning';
+    mkdir($composerClosureRoot, 0777, true);
+    mkdir($composerClosureCruding, 0777, true);
+    mkdir($composerClosureCollectioning, 0777, true);
+    file_put_contents($composerClosureCollectioning.'/composer.json', '{"name":"collectioning/collection"}');
+    file_put_contents($composerClosureCruding.'/composer.json', json_encode([
+        'name' => 'cruding/crud',
+        'require' => ['collectioning/collection' => 'dev-master'],
+        'repositories' => [['type' => 'path', 'url' => '../Collectioning']],
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    file_put_contents($composerClosureRoot.'/composer.json', json_encode([
+        'require' => ['cruding/crud' => 'dev-master'],
+        'repositories' => [['type' => 'path', 'url' => '../Cruding']],
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $composerClosure = (new Canon045DevelopmentComposerRepositoryClosureRule())->check(new RuleContext($composerClosureRoot));
+    $assert('failed' === $composerClosure->status, 'Missing root path visibility for a transitive first-party dependency must fail Canon045.');
+    file_put_contents($composerClosureRoot.'/composer.json', json_encode([
+        'require' => ['cruding/crud' => 'dev-master'],
+        'repositories' => [
+            ['type' => 'path', 'url' => '../Cruding'],
+            ['type' => 'path', 'url' => '../Collectioning'],
+        ],
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $composerClosure = (new Canon045DevelopmentComposerRepositoryClosureRule())->check(new RuleContext($composerClosureRoot));
+    $assert('passed' === $composerClosure->status, 'Complete root local repository closure must pass Canon045.');
 
     $objectingNamingRoot = $root.'/objecting-field-naming';
     mkdir($objectingNamingRoot.'/src/Entity', 0777, true);
