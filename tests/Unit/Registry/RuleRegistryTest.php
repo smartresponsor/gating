@@ -19,5 +19,9 @@ final class RuleRegistryTest extends TestCase
         self::assertContains('canon.039.php_test_tooling', $ids);
         self::assertContains('canon.040.php_test_coverage', $ids);
         self::assertContains('canon.045.repository_owns_doctrine_manager', $ids);
+        self::assertContains('canon.046.entity_does_not_cross_async_boundary', $ids);
+        self::assertContains('canon.047.entity_has_no_orchestration_dependency', $ids);
+        self::assertContains('canon.048.no_runtime_container_access', $ids);
+        self::assertContains('canon.049.repository_has_no_orchestration_dependency', $ids);
     }
 }
