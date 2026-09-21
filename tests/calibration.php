@@ -80,6 +80,14 @@ MARKDOWN);
     $mirror = (new GateCanonRuleMirrorRule())->check(new GateRuleContext($mirrorGating));
     $assert('passed' === $mirror->status, 'A mirrored Canon rule with a complete Evidence Contract must pass the mirror contract.');
 
+    file_put_contents($mirrorGating.'/src/Rule/Canon/Canon998ExecutableOnlyRule.php', "<?php\n");
+    $mirror = (new GateCanonRuleMirrorRule())->check(new GateRuleContext($mirrorGating));
+    $assert(
+        'failed' === $mirror->status && str_contains(implode(' | ', $mirror->evidence), 'claims Canon998 without a normative Canonization rule document'),
+        'An executable-only CanonNNN rule must fail the bidirectional mirror contract.',
+    );
+    unlink($mirrorGating.'/src/Rule/Canon/Canon998ExecutableOnlyRule.php');
+
     file_put_contents(
         $mirrorCanonization.'/Canon999EvidenceProbeRule.md',
         preg_replace('/^  reasoning: none\R/m', '', (string) file_get_contents($mirrorCanonization.'/Canon999EvidenceProbeRule.md')) ?? '',

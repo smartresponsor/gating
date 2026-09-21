@@ -33,6 +33,7 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
         }
         $hits = [];
         $count = 0;
+        $documentCanonIds = [];
         foreach (glob($canonRoot.'/Canon*Rule.md') ?: [] as $document) {
             ++$count;
             $base = basename($document, '.md');
@@ -40,6 +41,7 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
                 $hits[] = basename($document).' violates CanonNNN<SemanticName>Rule naming.';
                 continue;
             }
+            $documentCanonIds[substr($base, 0, 8)] = true;
             if (!is_file($gatingRoot.'/'.$base.'.php')) {
                 $hits[] = $base.'.md has no mirrored '.$base.'.php';
             }
@@ -89,6 +91,18 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
                 }
             }
         }
+        foreach (glob($gatingRoot.'/Canon*Rule.php') ?: [] as $executableRule) {
+            $base = basename($executableRule, '.php');
+            if (1 !== preg_match('/^(Canon\\d{3})[A-Z][A-Za-z0-9]*Rule$/', $base, $matches)) {
+                $hits[] = basename($executableRule).' violates CanonNNN<SemanticName>Rule naming.';
+                continue;
+            }
+
+            if (!isset($documentCanonIds[$matches[1]])) {
+                $hits[] = $base.'.php claims '.$matches[1].' without a normative Canonization rule document.';
+            }
+        }
+
         if ([] !== $hits) {
             return $this->result('failed', 'Canonization/Gating mirror contract is incomplete.', $hits);
         }
