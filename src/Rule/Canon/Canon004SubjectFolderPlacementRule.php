@@ -41,12 +41,12 @@ final class Canon004SubjectFolderPlacementRule extends AbstractCanonRule
             $tokens[] = $prefix;
         }
         $tokens = array_values(array_unique($tokens));
-        if ([] === $tokens) {
-            return $this->result('skipped', 'No subject identity could be derived from profile or Composer package identity.');
-        }
         $hits = [];
         foreach ($this->phpFiles($context) as $file) {
             $parts = explode('/', $this->relative($context, $file->getPathname()));
+            if ('Entity' === ($parts[1] ?? null) && count($parts) > 4) {
+                $hits[] = implode('/', $parts).' exceeds the canonical Entity/<DomainToken>/<EntityClass> depth.';
+            }
             foreach ($tokens as $token) {
                 $position = array_search($token, $parts, true);
                 if (false === $position || $position >= 3) {
@@ -59,6 +59,10 @@ final class Canon004SubjectFolderPlacementRule extends AbstractCanonRule
             }
         }
 
-        return [] === $hits ? $this->result('passed', 'Subject folder placement is canonical.') : $this->result('failed', 'Premature subject folders found.', array_values(array_unique($hits)));
+        if ([] === $tokens && [] === $hits) {
+            return $this->result('skipped', 'No subject identity could be derived from profile or Composer package identity; Entity depth is canonical.');
+        }
+
+        return [] === $hits ? $this->result('passed', 'Subject folder placement is canonical.') : $this->result('failed', 'Premature subject folders or excessive Entity depth found.', array_values(array_unique($hits)));
     }
 }

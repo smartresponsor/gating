@@ -1,3 +1,6 @@
+# Local orchestration runtime
+/.console-mcp/
+
 # gate reports
 .report/
 report/
