@@ -44,8 +44,13 @@ final class Canon004SubjectFolderPlacementRule extends AbstractCanonRule
         $hits = [];
         foreach ($this->phpFiles($context) as $file) {
             $parts = explode('/', $this->relative($context, $file->getPathname()));
-            if ('Entity' === ($parts[1] ?? null) && count($parts) > 4) {
-                $hits[] = implode('/', $parts).' exceeds the canonical Entity/<DomainToken>/<EntityClass> depth.';
+            if ('Entity' === ($parts[1] ?? null)) {
+                if (count($parts) > 4) {
+                    $hits[] = implode('/', $parts).' exceeds the canonical Entity/<DomainToken>/<EntityClass> depth.';
+                }
+                if (!str_ends_with((string) end($parts), 'Entity.php')) {
+                    $hits[] = implode('/', $parts).' must use the Entity suffix for its terminal persistence class.';
+                }
             }
             foreach ($tokens as $token) {
                 $position = array_search($token, $parts, true);
