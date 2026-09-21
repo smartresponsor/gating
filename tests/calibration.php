@@ -364,6 +364,31 @@ COVERAGE);
     $behavioralTooling = (new Canon041BehavioralUiTestToolingRule())->check(new GateRuleContext($uiTestingRoot));
     $assert('passed' === $behavioralTooling->status, 'Canonical Symfony Test Pack, Panther, and Playwright tooling must pass Canon041; got '.$behavioralTooling->status.': '.$behavioralTooling->message.' '.implode(' | ', $behavioralTooling->evidence));
 
+    file_put_contents($uiTestingRoot.'/composer.json', json_encode([
+        'require' => ['symfony/framework-bundle' => '^8.1'],
+        'require-dev' => [
+            'phpunit/phpunit' => '^13.3',
+            'symfony/browser-kit' => '^8.1',
+            'symfony/css-selector' => '^8.1',
+            'symfony/panther' => '^2.3',
+        ],
+        'scripts' => [
+            'test' => 'phpunit',
+            'test:behavioral-coverage' => 'php tool/behavioral-coverage.php',
+        ],
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $behavioralTooling = (new Canon041BehavioralUiTestToolingRule())->check(new GateRuleContext($uiTestingRoot));
+    $assert('passed' === $behavioralTooling->status, 'Symfony Flex-unpacked Test Pack dependencies must pass Canon041.');
+
+    $incompleteComposer = json_decode((string) file_get_contents($uiTestingRoot.'/composer.json'), true);
+    unset($incompleteComposer['require-dev']['symfony/css-selector']);
+    file_put_contents($uiTestingRoot.'/composer.json', json_encode($incompleteComposer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $behavioralTooling = (new Canon041BehavioralUiTestToolingRule())->check(new GateRuleContext($uiTestingRoot));
+    $assert('failed' === $behavioralTooling->status, 'Incomplete Flex-unpacked Test Pack dependencies must fail Canon041.');
+
+    $incompleteComposer['require-dev']['symfony/css-selector'] = '^8.1';
+    file_put_contents($uiTestingRoot.'/composer.json', json_encode($incompleteComposer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
     file_put_contents($uiTestingRoot.'/var/coverage/behavioral-ui.json', json_encode([
         'functional' => ['covered' => 8, 'total' => 10],
         'behavioral' => ['covered' => 8, 'total' => 10],
