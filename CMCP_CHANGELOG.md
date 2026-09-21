@@ -91,3 +91,11 @@ Migrate the executable Gating package from legacy `Gating\\Gate\\...` to canonic
 ### RC conclusion
 
 The canonical `App\\Gating\\` namespace migration and owner-side consumer-policy resolution are materially complete and verified. Final RC integration remains blocked by the active Canonization branch omitting normative `Canon046` through `Canon052`; Canon040 coverage remains explicit non-blocking test debt.
+
+## 2026-09-21 — Generic guard/canon alignment
+
+- Re-read authoritative Canon002 and the agent-facing route grammar before changing enforcement.
+- Corrected `GateServiceInterfaceMirrorRule` so hard enforcement applies only to discoverable `*ServiceInterface <-> *Service` pairs; standalone `*Interface` contracts are no longer forced into synthetic service pairs.
+- Corrected `GateRoutePathSegmentSeparationRule` so only literal `{id}` / `{slug}` placeholders are constrained to the final segment; domain-specific dynamic placeholders are not prohibited by the generic guard.
+- Updated calibration for the standalone-interface exception.
+- `composer quality`: GREEN; calibration, PHPStan, Rector, CS and self-gate all pass with 0 failures and the existing non-blocking Canon040 warning.
