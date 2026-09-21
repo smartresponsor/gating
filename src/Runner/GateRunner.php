@@ -244,7 +244,7 @@ final readonly class GateRunner
 
         $defaults = [
             'target' => $policyRoot,
-            'profile' => $this->optionString($input, 'profile') ?? $policyRoot.'/profile/component/gating.yaml',
+            'profile' => $this->optionString($input, 'profile') ?? $this->repoRoot.'/config/gate_gating_profile.yaml',
             'rule-set' => $this->optionString($input, 'rule-set') ?? $policyRoot.'/profile/rule-set/local-dev.yaml',
             'report-file' => $this->optionString($input, 'report-file') ?? $policyRoot.'/report/gating-self-report-w11.json',
             'severity-config' => $this->optionString($input, 'severity-config') ?? $policyRoot.'/config/severity.yaml',
@@ -309,36 +309,6 @@ final readonly class GateRunner
         return GateExitCode::PASSED;
     }
 
-    /**
-     * Finds policy root from the repository state available to Gating.
-     */
-    private function findPolicyRoot(string $startPath): ?string
-    {
-        $current = realpath($startPath) ?: $startPath;
-        if (is_file($current)) {
-            $current = dirname($current);
-        }
-
-        while (true) {
-            $candidate = $current.DIRECTORY_SEPARATOR.'.gating';
-            if (
-                is_dir($candidate)
-                && is_file($candidate.DIRECTORY_SEPARATOR.'config'.DIRECTORY_SEPARATOR.'severity.yaml')
-            ) {
-                return $candidate;
-            }
-
-            $parent = dirname($current);
-            if ($parent === $current) {
-                break;
-            }
-
-            $current = $parent;
-        }
-
-        return null;
-    }
-
     /** @return list<string> */
     private function loadRuleSet(?string $ruleSetPath): array
     {
@@ -360,18 +330,20 @@ final readonly class GateRunner
      */
     private function discoverProfileCandidate(string $targetPath): ?string
     {
-        $baseName = basename($targetPath);
-        $localProfile = $targetPath.DIRECTORY_SEPARATOR.'.gating'.DIRECTORY_SEPARATOR.'profile'.DIRECTORY_SEPARATOR.'component'.DIRECTORY_SEPARATOR.strtolower($baseName).'.yaml';
-        if (is_file($localProfile)) {
-            return $localProfile;
+        $composerPath = $targetPath.DIRECTORY_SEPARATOR.'composer.json';
+        if (is_file($composerPath)) {
+            $composer = json_decode((string) file_get_contents($composerPath), true);
+            if (is_array($composer) && 'gating/gate' === ($composer['name'] ?? null)) {
+                $ownerProfile = $targetPath.DIRECTORY_SEPARATOR.'config'.DIRECTORY_SEPARATOR.'gate_gating_profile.yaml';
+
+                return is_file($ownerProfile) ? $ownerProfile : null;
+            }
         }
 
-        $template = $targetPath.DIRECTORY_SEPARATOR.'.gating'.DIRECTORY_SEPARATOR.'profile'.DIRECTORY_SEPARATOR.'component'.DIRECTORY_SEPARATOR.'_template.yaml';
-        if (is_file($template)) {
-            return $template;
-        }
+        $matches = glob($targetPath.DIRECTORY_SEPARATOR.'config'.DIRECTORY_SEPARATOR.'*_gating_profile.yaml') ?: [];
+        sort($matches);
 
-        return null;
+        return 1 === count($matches) ? $matches[0] : null;
     }
 
     /**
@@ -423,7 +395,7 @@ final readonly class GateRunner
     private function runCheckWithOptions(array $options, string $commandName): int
     {
         $repoPolicyRoot = $this->repoRoot.'/.gating';
-        $policyRoot = $options['policy-root'] ?: $this->findPolicyRoot($options['target']) ?: $this->findPolicyRoot($options['root']) ?: $repoPolicyRoot;
+        $policyRoot = $options['policy-root'] ?: $repoPolicyRoot;
         $severityConfigPath = $options['severity-config'] ?: $policyRoot.'/config/severity.yaml';
 
         $targetReal = realpath($options['target']);
@@ -445,12 +417,6 @@ final readonly class GateRunner
         }
 
         $ruleSet = $this->loadRuleSet($options['rule-set']);
-        if ([] === $ruleSet) {
-            $profileRuleSet = $profile['component']['enabled_rules'] ?? [];
-            if (is_array($profileRuleSet)) {
-                $ruleSet = array_values(array_filter($profileRuleSet, is_string(...)));
-            }
-        }
         $rules = $this->registry->only($ruleSet);
         if ([] === $rules) {
             fwrite(STDERR, '[gating] selected rule set did not match any registered rule.'.PHP_EOL);

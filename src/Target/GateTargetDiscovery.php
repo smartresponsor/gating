@@ -119,16 +119,19 @@ final readonly class GateTargetDiscovery
      */
     private function profileCandidate(string $targetPath): ?string
     {
-        $localProfile = $targetPath.DIRECTORY_SEPARATOR.'.gating'.DIRECTORY_SEPARATOR.'profile'.DIRECTORY_SEPARATOR.'component'.DIRECTORY_SEPARATOR.strtolower(basename($targetPath)).'.yaml';
-        if (is_file($localProfile)) {
-            return $localProfile;
+        $composerPath = $targetPath.DIRECTORY_SEPARATOR.'composer.json';
+        if (is_file($composerPath)) {
+            $composer = json_decode((string) file_get_contents($composerPath), true);
+            if (is_array($composer) && 'gating/gate' === ($composer['name'] ?? null)) {
+                $ownerProfile = $targetPath.DIRECTORY_SEPARATOR.'config'.DIRECTORY_SEPARATOR.'gate_gating_profile.yaml';
+
+                return is_file($ownerProfile) ? $ownerProfile : null;
+            }
         }
 
-        $template = $targetPath.DIRECTORY_SEPARATOR.'.gating'.DIRECTORY_SEPARATOR.'profile'.DIRECTORY_SEPARATOR.'component'.DIRECTORY_SEPARATOR.'_template.yaml';
-        if (is_file($template)) {
-            return $template;
-        }
+        $matches = glob($targetPath.DIRECTORY_SEPARATOR.'config'.DIRECTORY_SEPARATOR.'*_gating_profile.yaml') ?: [];
+        sort($matches);
 
-        return null;
+        return 1 === count($matches) ? $matches[0] : null;
     }
 }

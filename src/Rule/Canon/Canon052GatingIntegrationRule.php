@@ -94,11 +94,14 @@ final class Canon052GatingIntegrationRule extends GateAbstractCanonRule
 
         $artifactRoot = $context->targetPath.'/.gating';
         if (is_dir($artifactRoot)) {
-            $allowedTop = ['report', 'evidence', 'cache', 'checksum', 'checksums'];
+            $allowedTop = ['report', 'reports', 'evidence', 'cache', 'checksum', 'checksums', 'artifact', 'artifacts'];
             $finder = new Finder()->files()->in($artifactRoot);
             foreach ($finder as $file) {
                 $relative = ltrim(str_replace('\\', '/', substr($file->getPathname(), strlen($artifactRoot))), '/');
                 $top = explode('/', $relative, 2)[0];
+                if ('README.md' === $relative) {
+                    continue;
+                }
                 if (!in_array($top, $allowedTop, true)) {
                     $hits[] = '.gating/'.$relative.' is not generated artifact state; consumer .gating/ is artifact-only.';
                 }
