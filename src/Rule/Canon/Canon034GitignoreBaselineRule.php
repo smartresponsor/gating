@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon034 gitignore baseline rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon034GitignoreBaselineRule extends AbstractCanonRule
+final class Canon034GitignoreBaselineRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon034GitignoreBaselineRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $path = $context->targetPath.'/.gitignore';
         if (!is_file($path)) {
@@ -58,12 +58,6 @@ final class Canon034GitignoreBaselineRule extends AbstractCanonRule
     /** @param list<string> $patterns */
     private function containsAny(string $text, array $patterns): bool
     {
-        foreach ($patterns as $pattern) {
-            if (str_contains($text, strtolower($pattern))) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($patterns, fn ($pattern) => str_contains($text, strtolower($pattern)));
     }
 }

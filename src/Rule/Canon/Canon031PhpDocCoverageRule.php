@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon031 php doc coverage rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon031PhpDocCoverageRule extends AbstractCanonRule
+final class Canon031PhpDocCoverageRule extends GateAbstractCanonRule
 {
     private const float THRESHOLD = 70.0;
     private const int MAX_EVIDENCE = 25;
@@ -26,7 +26,7 @@ final class Canon031PhpDocCoverageRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $classTotal = 0;
         $classCovered = 0;

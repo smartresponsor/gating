@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
-use Gating\Gate\Service\GitTrackingService;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
+use App\Gating\Service\GateGitTrackingService;
 
 /**
  * Enforces Canon037 generated reference artifacts staying outside repository source history.
  */
-final class Canon037GeneratedReferenceArtifactRule extends AbstractCanonRule
+final class Canon037GeneratedReferenceArtifactRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -24,7 +24,7 @@ final class Canon037GeneratedReferenceArtifactRule extends AbstractCanonRule
     /**
      * Checks whether config/reference.php is tracked as repository source.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $relativePath = 'config/reference.php';
         $artifactPath = $context->targetPath.'/'.$relativePath;
@@ -33,7 +33,7 @@ final class Canon037GeneratedReferenceArtifactRule extends AbstractCanonRule
             return $this->result('passed', 'No generated config/reference.php source artifact is present.');
         }
 
-        $trackingState = (new GitTrackingService())->isTracked($context->targetPath, $relativePath);
+        $trackingState = new GateGitTrackingService()->isTracked($context->targetPath, $relativePath);
 
         if (true === $trackingState) {
             return $this->result(

@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Enforces the Canon039 PHPUnit tooling and stable coverage-summary execution contract.
  */
-final class Canon039PhpTestToolingRule extends AbstractCanonRule
+final class Canon039PhpTestToolingRule extends GateAbstractCanonRule
 {
     public function id(): string
     {
         return 'canon.039.php_test_tooling';
     }
 
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         if ([] === $this->phpFiles($context)) {
             return $this->result('skipped', 'No executable production PHP source was discovered under src/.');

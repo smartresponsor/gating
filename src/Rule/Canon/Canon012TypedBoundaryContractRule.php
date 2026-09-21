@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon012 typed boundary contract rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon012TypedBoundaryContractRule extends AbstractCanonRule
+final class Canon012TypedBoundaryContractRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon012TypedBoundaryContractRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $roots = $this->profileList($context, 'typed_boundary_internal_roots');
         if ([] === $roots) {

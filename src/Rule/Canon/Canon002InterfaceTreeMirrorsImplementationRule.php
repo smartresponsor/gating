@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon002 interface tree mirrors implementation rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon002InterfaceTreeMirrorsImplementationRule extends AbstractCanonRule
+final class Canon002InterfaceTreeMirrorsImplementationRule extends GateAbstractCanonRule
 {
     private const array PAIRS = ['ServiceInterface' => 'Service', 'RepositoryInterface' => 'Repository', 'BuilderInterface' => 'Builder', 'FormInterface' => 'Form', 'ProviderInterface' => 'Provider', 'FactoryInterface' => 'Factory', 'ResponderInterface' => 'Responder', 'RecorderInterface' => 'Recorder', 'VerifierInterface' => 'Verifier'];
 
@@ -25,7 +25,7 @@ final class Canon002InterfaceTreeMirrorsImplementationRule extends AbstractCanon
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $hits = [];
         $count = 0;

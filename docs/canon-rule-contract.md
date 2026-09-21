@@ -34,11 +34,11 @@ Canon010ArchitectureMigrationTestRule.php
 
 The family is discoverable by `Canon010*Rule.php`.
 
-Generic rules such as `ServiceInterfaceMirrorRule` may be reused internally but
+Generic rules such as `GateServiceInterfaceMirrorRule` may be reused internally but
 do not acquire a `CanonNNN` identity until their declared enforcement coverage
 matches the canon projection they claim to implement.
 
-Executable canon-linked PHP rules live under `src/Rule/Canon/` and implement `RuleInterface` directly or through shared canon-rule infrastructure.
+Executable canon-linked PHP rules live under `src/Rule/Canon/` and implement `GateRuleInterface` directly or through shared canon-rule infrastructure.
 
 ## Admission boundary
 

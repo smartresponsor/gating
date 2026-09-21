@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Enforces the Canon041 Symfony functional/browser/UI testing tooling contract.
  */
-final class Canon041BehavioralUiTestToolingRule extends AbstractCanonRule
+final class Canon041BehavioralUiTestToolingRule extends GateAbstractCanonRule
 {
     public function id(): string
     {
         return 'canon.041.behavioral_ui_test_tooling';
     }
 
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         if (!$this->isSymfonyApplication($context)) {
             return $this->result('skipped', 'No standalone Symfony application runtime was detected.');
@@ -57,14 +57,7 @@ final class Canon041BehavioralUiTestToolingRule extends AbstractCanonRule
                 $hits[] = 'package.json scripts do not expose Playwright test execution.';
             }
         }
-
-        $playwrightConfig = false;
-        foreach (['playwright.config.ts', 'playwright.config.js', 'playwright.config.mts', 'playwright.config.mjs', 'playwright.config.cts', 'playwright.config.cjs'] as $candidate) {
-            if (is_file($context->targetPath.'/'.$candidate)) {
-                $playwrightConfig = true;
-                break;
-            }
-        }
+        $playwrightConfig = array_any(['playwright.config.ts', 'playwright.config.js', 'playwright.config.mts', 'playwright.config.mjs', 'playwright.config.cts', 'playwright.config.cjs'], fn ($candidate) => is_file($context->targetPath.'/'.$candidate));
         if (!$playwrightConfig) {
             $hits[] = 'Missing repository-owned Playwright configuration.';
         }
@@ -74,7 +67,7 @@ final class Canon041BehavioralUiTestToolingRule extends AbstractCanonRule
             : $this->result('failed', 'Canonical behavioral/UI testing tooling contract is incomplete.', $hits);
     }
 
-    private function isSymfonyApplication(RuleContext $context): bool
+    private function isSymfonyApplication(GateRuleContext $context): bool
     {
         $composerPath = $context->targetPath.'/composer.json';
         if (is_file($composerPath)) {
@@ -117,12 +110,6 @@ final class Canon041BehavioralUiTestToolingRule extends AbstractCanonRule
     /** @param list<string> $commands */
     private function containsCommand(array $commands, string $needle): bool
     {
-        foreach ($commands as $command) {
-            if (str_contains($command, $needle)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($commands, fn ($command) => str_contains($command, $needle));
     }
 }

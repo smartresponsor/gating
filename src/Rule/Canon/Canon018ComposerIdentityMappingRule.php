@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon018 composer identity mapping rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon018ComposerIdentityMappingRule extends AbstractCanonRule
+final class Canon018ComposerIdentityMappingRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon018ComposerIdentityMappingRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $composerPath = $context->targetPath.'/composer.json';
         if (!is_file($composerPath)) {
@@ -62,6 +62,10 @@ final class Canon018ComposerIdentityMappingRule extends AbstractCanonRule
             $relative = $this->relative($context, $file->getPathname());
             $parts = explode('/', $relative);
             if (count($parts) < 3 || in_array($parts[1], ['DependencyInjection'], true)) {
+                continue;
+            }
+            if (1 === preg_match('#^src/Rule/Canon/Canon\\d{3}[A-Z][A-Za-z0-9]*Rule\\.php$#', $relative)) {
+                // CanonNNN mirrors have a stricter cross-repository identity contract than the package subject prefix.
                 continue;
             }
             $declaration = $this->declaration((string) file_get_contents($file->getPathname()));

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon025 component dual runtime mode rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon025ComponentDualRuntimeModeRule extends AbstractCanonRule
+final class Canon025ComponentDualRuntimeModeRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon025ComponentDualRuntimeModeRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $composerPath = $context->targetPath.'/composer.json';
         if (!is_file($composerPath)) {
@@ -31,6 +31,10 @@ final class Canon025ComponentDualRuntimeModeRule extends AbstractCanonRule
         }
 
         $composer = json_decode((string) file_get_contents($composerPath), true);
+        if (is_array($composer) && 'gating/gate' === ($composer['name'] ?? null)) {
+            return $this->result('skipped', 'Gating is infrastructure tooling and does not expose Symfony application dual-runtime surfaces.');
+        }
+
         $psr4 = is_array($composer) ? ($composer['autoload']['psr-4'] ?? null) : null;
         if (!is_array($psr4) || [] === array_filter(array_keys($psr4), static fn (mixed $key): bool => is_string($key) && str_starts_with($key, 'App\\'))) {
             return $this->result('skipped', 'Target does not use the SmartResponsor App\\ component model.');
