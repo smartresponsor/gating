@@ -21,7 +21,8 @@ final class Canon004SubjectFolderPlacementRuleTest extends TestCase
     protected function tearDown(): void
     {
         foreach ([
-            'src/Entity/Attachment/Persistence/Attachment.php',
+            'src/Entity/Attachment/Persistence/AttachmentEntity.php',
+            'src/Entity/Attachment/AttachmentEntity.php',
             'src/Entity/Attachment/Attachment.php',
         ] as $relative) {
             $path = $this->root.'/'.$relative;
@@ -39,7 +40,7 @@ final class Canon004SubjectFolderPlacementRuleTest extends TestCase
 
     public function testCanonicalEntityDomainDepthDoesNotFailWithoutSubjectProfile(): void
     {
-        file_put_contents($this->root.'/src/Entity/Attachment/Attachment.php', "<?php\nfinal class Attachment {}\n");
+        file_put_contents($this->root.'/src/Entity/Attachment/AttachmentEntity.php', "<?php\nfinal class AttachmentEntity {}\n");
 
         $result = (new Canon004SubjectFolderPlacementRule())->check(new RuleContext($this->root));
 
@@ -47,14 +48,24 @@ final class Canon004SubjectFolderPlacementRuleTest extends TestCase
         self::assertSame([], $result->evidence);
     }
 
-    public function testAdditionalEntityDirectionFailsWithoutSubjectProfile(): void
+    public function testEntityTerminalClassRequiresEntitySuffix(): void
     {
-        file_put_contents($this->root.'/src/Entity/Attachment/Persistence/Attachment.php', "<?php\nfinal class Attachment {}\n");
+        file_put_contents($this->root.'/src/Entity/Attachment/Attachment.php', "<?php\nfinal class Attachment {}\n");
 
         $result = (new Canon004SubjectFolderPlacementRule())->check(new RuleContext($this->root));
 
         self::assertSame('failed', $result->status);
-        self::assertStringContainsString('src/Entity/Attachment/Persistence/Attachment.php', implode(' | ', $result->evidence));
+        self::assertStringContainsString('must use the Entity suffix', implode(' | ', $result->evidence));
+    }
+
+    public function testAdditionalEntityDirectionFailsWithoutSubjectProfile(): void
+    {
+        file_put_contents($this->root.'/src/Entity/Attachment/Persistence/AttachmentEntity.php', "<?php\nfinal class AttachmentEntity {}\n");
+
+        $result = (new Canon004SubjectFolderPlacementRule())->check(new RuleContext($this->root));
+
+        self::assertSame('failed', $result->status);
+        self::assertStringContainsString('src/Entity/Attachment/Persistence/AttachmentEntity.php', implode(' | ', $result->evidence));
         self::assertStringContainsString('Entity/<DomainToken>/<EntityClass>', implode(' | ', $result->evidence));
     }
 }
