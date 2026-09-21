@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Tests\Unit\Rule;
+namespace App\Gating\Tests\Unit\Rule;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Rule\Canon\Canon046EntityDoesNotCrossAsyncBoundaryRule;
-use Gating\Gate\Rule\Canon\Canon047EntityHasNoOrchestrationDependencyRule;
-use Gating\Gate\Rule\Canon\Canon048NoRuntimeContainerAccessRule;
-use Gating\Gate\Rule\Canon\Canon049RepositoryHasNoOrchestrationDependencyRule;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Rule\Canon\Canon048EntityDoesNotCrossAsyncBoundaryRule;
+use App\Gating\Rule\Canon\Canon049EntityHasNoOrchestrationDependencyRule;
+use App\Gating\Rule\Canon\Canon050NoRuntimeContainerAccessRule;
+use App\Gating\Rule\Canon\Canon051RepositoryHasNoOrchestrationDependencyRule;
 use PHPUnit\Framework\TestCase;
 
 final class ArchitectureBoundaryCanonTest extends TestCase
@@ -45,22 +45,22 @@ final class ArchitectureBoundaryCanonTest extends TestCase
         file_put_contents($this->root.'/src/Entity/Order.php', "<?php\nnamespace App\\Entity;\nfinal class Order {}\n");
         file_put_contents($this->root.'/src/Message/ShipOrder.php', "<?php\nnamespace App\\Message;\nfinal readonly class ShipOrder { public function __construct(public string \$orderId) {} }\n");
 
-        $rule = new Canon046EntityDoesNotCrossAsyncBoundaryRule();
-        self::assertSame('passed', $rule->check(new RuleContext($this->root))->status);
+        $rule = new Canon048EntityDoesNotCrossAsyncBoundaryRule();
+        self::assertSame('passed', $rule->check(new GateRuleContext($this->root))->status);
 
         file_put_contents($this->root.'/src/Message/ShipOrder.php', "<?php\nnamespace App\\Message;\nuse App\\Entity\\Order;\nfinal readonly class ShipOrder { public function __construct(public Order \$order) {} }\n");
-        self::assertSame('failed', $rule->check(new RuleContext($this->root))->status);
+        self::assertSame('failed', $rule->check(new GateRuleContext($this->root))->status);
     }
 
     public function testEntityCannotDependOnOrchestrationService(): void
     {
         mkdir($this->root.'/src/Entity', 0777, true);
         file_put_contents($this->root.'/src/Entity/Order.php', "<?php\nnamespace App\\Entity;\nfinal class Order {}\n");
-        $rule = new Canon047EntityHasNoOrchestrationDependencyRule();
-        self::assertSame('passed', $rule->check(new RuleContext($this->root))->status);
+        $rule = new Canon049EntityHasNoOrchestrationDependencyRule();
+        self::assertSame('passed', $rule->check(new GateRuleContext($this->root))->status);
 
         file_put_contents($this->root.'/src/Entity/Order.php', "<?php\nnamespace App\\Entity;\nuse App\\Service\\PricingService;\nfinal class Order { public function __construct(private PricingService \$pricing) {} }\n");
-        self::assertSame('failed', $rule->check(new RuleContext($this->root))->status);
+        self::assertSame('failed', $rule->check(new GateRuleContext($this->root))->status);
     }
 
     public function testRuntimeContainerAccessIsRestrictedToBootstrapIntegration(): void
@@ -68,21 +68,21 @@ final class ArchitectureBoundaryCanonTest extends TestCase
         mkdir($this->root.'/src/DependencyInjection', 0777, true);
         mkdir($this->root.'/src/Service', 0777, true);
         file_put_contents($this->root.'/src/DependencyInjection/Extension.php', "<?php\nnamespace App\\DependencyInjection;\nuse Psr\\Container\\ContainerInterface;\nfinal class Extension { public function __construct(private ContainerInterface \$container) {} }\n");
-        $rule = new Canon048NoRuntimeContainerAccessRule();
-        self::assertSame('passed', $rule->check(new RuleContext($this->root))->status);
+        $rule = new Canon050NoRuntimeContainerAccessRule();
+        self::assertSame('passed', $rule->check(new GateRuleContext($this->root))->status);
 
         file_put_contents($this->root.'/src/Service/RuntimeService.php', "<?php\nnamespace App\\Service;\nuse Psr\\Container\\ContainerInterface;\nfinal class RuntimeService { public function __construct(private ContainerInterface \$container) {} }\n");
-        self::assertSame('failed', $rule->check(new RuleContext($this->root))->status);
+        self::assertSame('failed', $rule->check(new GateRuleContext($this->root))->status);
     }
 
     public function testRepositoryCannotDependOnOrchestrationService(): void
     {
         mkdir($this->root.'/src/Repository', 0777, true);
         file_put_contents($this->root.'/src/Repository/OrderRepository.php', "<?php\nnamespace App\\Repository;\nfinal class OrderRepository {}\n");
-        $rule = new Canon049RepositoryHasNoOrchestrationDependencyRule();
-        self::assertSame('passed', $rule->check(new RuleContext($this->root))->status);
+        $rule = new Canon051RepositoryHasNoOrchestrationDependencyRule();
+        self::assertSame('passed', $rule->check(new GateRuleContext($this->root))->status);
 
         file_put_contents($this->root.'/src/Repository/OrderRepository.php', "<?php\nnamespace App\\Repository;\nuse App\\Service\\BillingService;\nfinal class OrderRepository { public function __construct(private BillingService \$billing) {} }\n");
-        self::assertSame('failed', $rule->check(new RuleContext($this->root))->status);
+        self::assertSame('failed', $rule->check(new GateRuleContext($this->root))->status);
     }
 }

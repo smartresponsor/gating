@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Enforces Canon036 documentation producer ownership for ordinary component repositories.
  */
-final class Canon036DocumentationProducerOwnershipRule extends AbstractCanonRule
+final class Canon036DocumentationProducerOwnershipRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon036DocumentationProducerOwnershipRule extends AbstractCanonRule
     /**
      * Evaluates deterministic Antora ownership topology and leaves narrative duplication to semantic review.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         if ($this->isDocumentating($context)) {
             return $this->result('passed', 'Documentating is the explicit Antora site-owner exception.');
@@ -54,7 +54,7 @@ final class Canon036DocumentationProducerOwnershipRule extends AbstractCanonRule
     /**
      * Resolves the explicit Documentating exception from repository or Composer component identity.
      */
-    private function isDocumentating(RuleContext $context): bool
+    private function isDocumentating(GateRuleContext $context): bool
     {
         if ('documentating' === strtolower(basename(str_replace('\\', '/', $context->targetPath)))) {
             return true;

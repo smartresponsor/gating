@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Enforces Canon038 collision-safe subject prefixes for component-owned YAML configuration filenames.
  */
-final class Canon038ConfigYamlSubjectPrefixRule extends AbstractCanonRule
+final class Canon038ConfigYamlSubjectPrefixRule extends GateAbstractCanonRule
 {
     private const array CONVENTIONAL_BOOTSTRAP_FILES = [
         'annotations.yaml',
@@ -51,7 +51,7 @@ final class Canon038ConfigYamlSubjectPrefixRule extends AbstractCanonRule
         return 'canon.038.config_yaml_subject_prefix';
     }
 
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $composerPath = $context->targetPath.'/composer.json';
         if (!is_file($composerPath)) {

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon024 production composer bundle rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon024ProductionComposerBundleRule extends AbstractCanonRule
+final class Canon024ProductionComposerBundleRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon024ProductionComposerBundleRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $devPath = $context->targetPath.'/composer.json';
         if (!is_file($devPath)) {
@@ -31,6 +31,10 @@ final class Canon024ProductionComposerBundleRule extends AbstractCanonRule
         }
 
         $dev = json_decode((string) file_get_contents($devPath), true);
+        if (is_array($dev) && 'gating/gate' === ($dev['name'] ?? null)) {
+            return $this->result('skipped', 'Gating is an infrastructure tooling package, not a production application component.');
+        }
+
         $psr4 = is_array($dev) ? ($dev['autoload']['psr-4'] ?? null) : null;
         if (!is_array($psr4) || [] === array_filter(array_keys($psr4), static fn (mixed $key): bool => is_string($key) && str_starts_with($key, 'App\\'))) {
             return $this->result('skipped', 'Target is not a canonical App\\ component package.');

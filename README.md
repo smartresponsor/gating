@@ -6,7 +6,7 @@ Canonical naming:
 
 - repository: `Gating`
 - component runtime: `src/`
-- consumer config surface: `.gating/`
+- consumer artifact surface: `.gating/`
 - Composer package: `gating/gate`
 - Symfony Console CLI entrypoint: `bin/gating`
 
@@ -20,7 +20,7 @@ The package is Symfony-oriented and starts as a standalone Symfony Console tooli
 - `report/` and `evidence/` store generated output.
 - `gate.sh` and `gate.ps1` preserve the existing shell gate.
 - `bin/gating` is the package-level CLI entrypoint.
-- `.gating/` remains the consumer-facing configuration surface for repository-specific policy data.
+- Consumer `.gating/` is generated artifact state only (reports, evidence, cache, checksums); normative configuration and executable policy stay in Gating/Symfony-owned configuration surfaces.
 
 ## Responsibility
 

@@ -1,10 +1,12 @@
 # Gating Consumer Surface
 
-`.gating/` is the repository-specific configuration surface for the executable Gating component.
+Inside the Gating owner repository, `.gating/` contains owner-maintained compatibility policy/profile/schema material plus generated artifacts. This owner layout must not be copied into consumers.
 
 It is intentionally not the runtime. Runtime code now lives in `src/`, and the Symfony Console application lives in `bin/gating`.
 
-## Boundary
+Consumer repositories use `.gating/` only for generated reports, evidence, cache data, checksums, or equivalent verification artifacts. Normative consumer configuration belongs in canonical Symfony/application configuration surfaces.
+
+## Owner boundary
 
 - `policy/` describes what is accepted.
 - `profile/` provides component-specific values.

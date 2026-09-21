@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon035 symfony container reuse rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon035SymfonyContainerReuseRule extends AbstractCanonRule
+final class Canon035SymfonyContainerReuseRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon035SymfonyContainerReuseRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $composerPath = $context->targetPath.'/composer.json';
         $kernelPath = is_file($context->targetPath.'/app/Kernel.php')
@@ -73,7 +73,7 @@ final class Canon035SymfonyContainerReuseRule extends AbstractCanonRule
     }
 
     /** @return list<\SplFileInfo> */
-    private function runtimePhpFiles(RuleContext $context): array
+    private function runtimePhpFiles(GateRuleContext $context): array
     {
         $files = $this->phpFiles($context);
         $public = $context->targetPath.'/public';

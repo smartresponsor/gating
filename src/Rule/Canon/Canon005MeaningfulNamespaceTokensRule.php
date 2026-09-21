@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon005 meaningful namespace tokens rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon005MeaningfulNamespaceTokensRule extends AbstractCanonRule
+final class Canon005MeaningfulNamespaceTokensRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon005MeaningfulNamespaceTokensRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $patterns = ['/Service/Domain/Application/Data/', '/Event/Domain/', '/Service/Application/Data/'];
         $hits = [];
