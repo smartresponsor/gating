@@ -39,7 +39,7 @@ final class GateServiceInterfaceMirrorRule implements GateRuleInterface
             return new GateRuleResult($this->id(), 'skipped', 'No mirrored ServiceInterface contracts were discovered.');
         }
 
-        $baseNamespace = trim((string) ($context->profile['component']['namespace'] ?? $context->profile['namespace'] ?? 'App'), '\\');
+        $baseNamespace = $this->baseNamespace($context);
         $hits = [];
         $candidateCount = 0;
         $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($interfaceRoot, \FilesystemIterator::SKIP_DOTS));
@@ -166,6 +166,25 @@ final class GateServiceInterfaceMirrorRule implements GateRuleInterface
         preg_match_all('/\bpublic\s+function\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/', $contents, $matches);
 
         return array_values(array_unique($matches[1]));
+    }
+
+    private function baseNamespace(GateRuleContext $context): string
+    {
+        $configured = $context->profile['component']['namespace'] ?? $context->profile['namespace'] ?? null;
+        if (is_string($configured) && '' !== trim($configured)) {
+            return trim($configured, '\\');
+        }
+
+        $composerPath = $context->targetPath.'/composer.json';
+        $composer = is_file($composerPath) ? json_decode((string) file_get_contents($composerPath), true) : null;
+        $psr4 = is_array($composer) && is_array($composer['autoload']['psr-4'] ?? null) ? $composer['autoload']['psr-4'] : [];
+        foreach ($psr4 as $namespace => $path) {
+            if (is_string($namespace) && ('src/' === $path || 'src' === $path)) {
+                return trim($namespace, '\\');
+            }
+        }
+
+        return 'App';
     }
 
     /**
