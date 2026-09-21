@@ -44,7 +44,7 @@ final class Canon049RepositoryHasNoOrchestrationDependencyRule extends AbstractC
             }
 
             preg_match_all('/^use\s+([^;]+);/mi', $contents, $imports);
-            foreach ($imports[1] ?? [] as $import) {
+            foreach ($imports[1] as $import) {
                 $import = preg_replace('/\s+as\s+\w+$/i', '', trim((string) $import));
                 if (!$this->isProjectType($import, $prefixes)) {
                     continue;

@@ -82,7 +82,7 @@ MARKDOWN);
 
     file_put_contents(
         $mirrorCanonization.'/Canon999EvidenceProbeRule.md',
-        str_replace("  reasoning: none\n", '', (string) file_get_contents($mirrorCanonization.'/Canon999EvidenceProbeRule.md')),
+        preg_replace('/^  reasoning: none\R/m', '', (string) file_get_contents($mirrorCanonization.'/Canon999EvidenceProbeRule.md')) ?? '',
     );
     $mirror = (new CanonRuleMirrorRule())->check(new RuleContext($mirrorGating));
     $assert('failed' === $mirror->status && str_contains(implode(' | ', $mirror->evidence), 'missing reasoning'), 'A Canon rule missing an Evidence Contract field must fail the mirror contract.');
