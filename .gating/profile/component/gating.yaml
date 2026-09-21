@@ -1,7 +1,7 @@
 component:
   name: Gating
   nameEntity: gating
-  namespace: Gating\Gate
+  namespace: App\Gating
   business_prefix: Gate
   database_prefix: gate_
   route_owner_root: gate

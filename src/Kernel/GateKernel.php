@@ -4,24 +4,24 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Kernel;
+namespace App\Gating\Kernel;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleInterface;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleInterface;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the gate kernel implementation used by the Gating runtime and rule execution flow.
  */
 final readonly class GateKernel
 {
-    /** @param list<RuleInterface> $rules */
+    /** @param list<GateRuleInterface> $rules */
     public function __construct(private array $rules)
     {
     }
 
-    /** @return list<RuleResult> */
-    public function check(RuleContext $context): array
+    /** @return list<GateRuleResult> */
+    public function check(GateRuleContext $context): array
     {
         $results = [];
         foreach ($this->rules as $rule) {

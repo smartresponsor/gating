@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon020 typed symfony role root rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon020TypedSymfonyRoleRootRule extends AbstractCanonRule
+final class Canon020TypedSymfonyRoleRootRule extends GateAbstractCanonRule
 {
     private const array GENERIC_ROOTS = ['Common', 'Core', 'Support', 'Runtime', 'Infrastructure', 'Utility', 'Helper'];
     private const array SUFFIX_ROOTS = [
@@ -36,7 +36,7 @@ final class Canon020TypedSymfonyRoleRootRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $hits = [];
         foreach (self::GENERIC_ROOTS as $root) {

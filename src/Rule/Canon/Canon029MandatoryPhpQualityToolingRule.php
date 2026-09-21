@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon029 mandatory php quality tooling rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon029MandatoryPhpQualityToolingRule extends AbstractCanonRule
+final class Canon029MandatoryPhpQualityToolingRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon029MandatoryPhpQualityToolingRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $path = $context->targetPath.'/composer.json';
         if (!is_file($path)) {
@@ -54,14 +54,7 @@ final class Canon029MandatoryPhpQualityToolingRule extends AbstractCanonRule
         if (!is_file($context->targetPath.'/.php-cs-fixer.dist.php') && !is_file($context->targetPath.'/.php-cs-fixer.php')) {
             $hits[] = 'Missing PHP-CS-Fixer config.';
         }
-
-        $phpStanConfig = false;
-        foreach (['phpstan.neon', 'phpstan.neon.dist', 'phpstan.dist.neon'] as $file) {
-            if (is_file($context->targetPath.'/'.$file)) {
-                $phpStanConfig = true;
-                break;
-            }
-        }
+        $phpStanConfig = array_any(['phpstan.neon', 'phpstan.neon.dist', 'phpstan.dist.neon'], fn ($file) => is_file($context->targetPath.'/'.$file));
         if (!$phpStanConfig && [] !== (glob($context->targetPath.'/.gating/quality/*/php/phpstan.neon') ?: [])) {
             $phpStanConfig = true;
         }

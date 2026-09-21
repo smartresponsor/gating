@@ -2,19 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
-final class Canon044ObjectingSystemFieldNamingRule extends AbstractCanonRule
+final class Canon044ObjectingSystemFieldNamingRule extends GateAbstractCanonRule
 {
     public function id(): string
     {
         return 'canon.044.objecting_system_field_naming';
     }
 
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $composerPath = $context->targetPath.'/composer.json';
         if (!is_file($composerPath)) {

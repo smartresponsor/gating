@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Tests\Unit\Rule\Canon;
+namespace App\Gating\Tests\Unit\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Rule\Canon\Canon004SubjectFolderPlacementRule;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Rule\Canon\Canon004SubjectFolderPlacementRule;
 use PHPUnit\Framework\TestCase;
 
 final class Canon004SubjectFolderPlacementRuleTest extends TestCase
@@ -41,7 +41,7 @@ final class Canon004SubjectFolderPlacementRuleTest extends TestCase
     {
         file_put_contents($this->root.'/src/Entity/Attachment/Attachment.php', "<?php\nfinal class Attachment {}\n");
 
-        $result = (new Canon004SubjectFolderPlacementRule())->check(new RuleContext($this->root));
+        $result = (new Canon004SubjectFolderPlacementRule())->check(new GateRuleContext($this->root));
 
         self::assertSame('skipped', $result->status);
         self::assertSame([], $result->evidence);
@@ -51,7 +51,7 @@ final class Canon004SubjectFolderPlacementRuleTest extends TestCase
     {
         file_put_contents($this->root.'/src/Entity/Attachment/Persistence/Attachment.php', "<?php\nfinal class Attachment {}\n");
 
-        $result = (new Canon004SubjectFolderPlacementRule())->check(new RuleContext($this->root));
+        $result = (new Canon004SubjectFolderPlacementRule())->check(new GateRuleContext($this->root));
 
         self::assertSame('failed', $result->status);
         self::assertStringContainsString('src/Entity/Attachment/Persistence/Attachment.php', implode(' | ', $result->evidence));

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon033 composer manifest identity parity rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon033ComposerManifestIdentityParityRule extends AbstractCanonRule
+final class Canon033ComposerManifestIdentityParityRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon033ComposerManifestIdentityParityRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $devPath = $context->targetPath.'/composer.json';
         $prodPath = $context->targetPath.'/composer.prod.json';
@@ -73,13 +73,8 @@ final class Canon033ComposerManifestIdentityParityRule extends AbstractCanonRule
         if (!is_array($psr4)) {
             return false;
         }
-        foreach ($psr4 as $namespace => $_path) {
-            if (is_string($namespace) && str_starts_with($namespace, 'App\\')) {
-                return true;
-            }
-        }
 
-        return false;
+        return array_any($psr4, fn ($_path, $namespace) => is_string($namespace) && str_starts_with($namespace, 'App\\'));
     }
 
     /**

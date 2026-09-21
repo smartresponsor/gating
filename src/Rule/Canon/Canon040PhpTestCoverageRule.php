@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Evaluates Canon040 executable coverage thresholds from the stable PHPUnit text summary.
  */
-final class Canon040PhpTestCoverageRule extends AbstractCanonRule
+final class Canon040PhpTestCoverageRule extends GateAbstractCanonRule
 {
     private const float LINE_THRESHOLD = 80.0;
     private const float METHOD_THRESHOLD = 80.0;
@@ -24,7 +24,7 @@ final class Canon040PhpTestCoverageRule extends AbstractCanonRule
         return 'canon.040.php_test_coverage';
     }
 
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $phpFiles = $this->phpFiles($context);
         if ([] === $phpFiles) {
@@ -139,7 +139,7 @@ final class Canon040PhpTestCoverageRule extends AbstractCanonRule
         return [$executed, $total];
     }
 
-    private function coverageSummaryPath(RuleContext $context): ?string
+    private function coverageSummaryPath(GateRuleContext $context): ?string
     {
         $config = '';
         foreach (['phpunit.xml', 'phpunit.xml.dist'] as $candidate) {
@@ -171,7 +171,7 @@ final class Canon040PhpTestCoverageRule extends AbstractCanonRule
         return null;
     }
 
-    private function absoluteCoveragePath(RuleContext $context, string $path): string
+    private function absoluteCoveragePath(GateRuleContext $context, string $path): string
     {
         $path = trim($path);
         if (1 === preg_match('#^(?:[A-Za-z]:[\\\\/]|/)#', $path)) {
@@ -181,7 +181,7 @@ final class Canon040PhpTestCoverageRule extends AbstractCanonRule
         return rtrim(str_replace('\\', '/', $context->targetPath.'/'.$path), '/');
     }
 
-    private function relativeCoveragePath(RuleContext $context, string $path): string
+    private function relativeCoveragePath(GateRuleContext $context, string $path): string
     {
         $normalizedTarget = rtrim(str_replace('\\', '/', $context->targetPath), '/').'/';
         $normalizedPath = str_replace('\\', '/', $path);

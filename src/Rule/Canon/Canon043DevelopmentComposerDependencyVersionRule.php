@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Enforces the canonical dev-master constraint for locally linked first-party Composer packages.
  */
-final class Canon043DevelopmentComposerDependencyVersionRule extends AbstractCanonRule
+final class Canon043DevelopmentComposerDependencyVersionRule extends GateAbstractCanonRule
 {
     public function id(): string
     {
         return 'canon.043.development_composer_dependency_version';
     }
 
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $composerPath = $context->targetPath.'/composer.json';
         if (!is_file($composerPath)) {

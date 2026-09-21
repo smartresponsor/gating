@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Evaluates Canon042 functional/behavioral/UI coverage evidence.
  */
-final class Canon042BehavioralUiCoverageRule extends AbstractCanonRule
+final class Canon042BehavioralUiCoverageRule extends GateAbstractCanonRule
 {
     private const string SCHEMA = 'behavioral-ui-coverage-v2';
 
@@ -33,7 +33,7 @@ final class Canon042BehavioralUiCoverageRule extends AbstractCanonRule
         return 'canon.042.behavioral_ui_coverage';
     }
 
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         if (!$this->isSymfonyApplication($context)) {
             return $this->result('skipped', 'No standalone Symfony application runtime was detected.');
@@ -134,7 +134,7 @@ final class Canon042BehavioralUiCoverageRule extends AbstractCanonRule
         return $this->result('warning', $summary, $details, 'warning');
     }
 
-    private function invalid(string $message): RuleResult
+    private function invalid(string $message): GateRuleResult
     {
         return $this->result('warning', $message, [], 'warning');
     }
@@ -142,7 +142,7 @@ final class Canon042BehavioralUiCoverageRule extends AbstractCanonRule
     /**
      * Confirms that the declared evidence producer is executable through a repository-owned package script.
      */
-    private function isDeclaredProducerScript(RuleContext $context, string $script): bool
+    private function isDeclaredProducerScript(GateRuleContext $context, string $script): bool
     {
         foreach (['composer.json', 'package.json'] as $manifest) {
             $path = $context->targetPath.'/'.$manifest;
@@ -170,7 +170,7 @@ final class Canon042BehavioralUiCoverageRule extends AbstractCanonRule
         return array_all($value, fn ($identifier): bool => is_string($identifier) && '' !== trim($identifier));
     }
 
-    private function isSymfonyApplication(RuleContext $context): bool
+    private function isSymfonyApplication(GateRuleContext $context): bool
     {
         $composerPath = $context->targetPath.'/composer.json';
         if (is_file($composerPath)) {
@@ -188,7 +188,7 @@ final class Canon042BehavioralUiCoverageRule extends AbstractCanonRule
             && (is_file($context->targetPath.'/app/Kernel.php') || is_file($context->targetPath.'/src/Kernel.php'));
     }
 
-    private function isStale(RuleContext $context, int $generatedAtTime): bool
+    private function isStale(GateRuleContext $context, int $generatedAtTime): bool
     {
         foreach (['src', 'templates', 'assets'] as $directory) {
             $root = $context->targetPath.'/'.$directory;

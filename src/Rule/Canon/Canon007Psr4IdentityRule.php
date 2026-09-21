@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon007 psr4 identity rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon007Psr4IdentityRule extends AbstractCanonRule
+final class Canon007Psr4IdentityRule extends GateAbstractCanonRule
 {
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -23,7 +23,7 @@ final class Canon007Psr4IdentityRule extends AbstractCanonRule
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         $base = $this->profileString($context, 'namespace') ?? $this->composerNamespace($context) ?? 'App';
         $hits = [];
@@ -53,7 +53,7 @@ final class Canon007Psr4IdentityRule extends AbstractCanonRule
         return [] === $hits ? $this->result('passed', 'PSR-4 path, namespace, filename and declaration identities match.') : $this->result('failed', 'PSR-4 identity violations found.', $hits);
     }
 
-    private function composerNamespace(RuleContext $context): ?string
+    private function composerNamespace(GateRuleContext $context): ?string
     {
         $composerPath = $context->targetPath.DIRECTORY_SEPARATOR.'composer.json';
         if (!is_file($composerPath)) {

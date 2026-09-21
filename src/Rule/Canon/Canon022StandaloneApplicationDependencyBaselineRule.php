@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Gating\Gate\Rule\Canon;
+namespace App\Gating\Rule\Canon;
 
-use Gating\Gate\Contract\RuleContext;
-use Gating\Gate\Contract\RuleResult;
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
 
 /**
  * Provides the canon022 standalone application dependency baseline rule implementation used by the Gating runtime and rule execution flow.
  */
-final class Canon022StandaloneApplicationDependencyBaselineRule extends AbstractCanonRule
+final class Canon022StandaloneApplicationDependencyBaselineRule extends GateAbstractCanonRule
 {
     private const array REQUIRED = [
         'cruding/crud',
@@ -33,7 +33,7 @@ final class Canon022StandaloneApplicationDependencyBaselineRule extends Abstract
     /**
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
-    public function check(RuleContext $context): RuleResult
+    public function check(GateRuleContext $context): GateRuleResult
     {
         if (!is_file($context->targetPath.'/bin/console') || !is_file($context->targetPath.'/config/bundles.php')) {
             return $this->result('skipped', 'Target does not expose both bin/console and config/bundles.php standalone Symfony boot surfaces.');
