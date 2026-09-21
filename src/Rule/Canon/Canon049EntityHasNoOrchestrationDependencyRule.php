@@ -51,10 +51,14 @@ final class Canon049EntityHasNoOrchestrationDependencyRule extends GateAbstractC
                     continue;
                 }
                 foreach (self::PROJECT_ROLE_TOKENS as $token) {
-                    if (str_contains('\\'.$import.'\\', $token)) {
-                        $hits[] = sprintf('%s: Entity directly references project orchestration role %s.', $relative, $import);
-                        break;
+                    if (!str_contains('\\'.$import.'\\', $token)) {
+                        continue;
                     }
+                    if ('\\Repository\\' === $token && $this->isDoctrineRepositoryClassMetadata($contents, $import)) {
+                        continue;
+                    }
+                    $hits[] = sprintf('%s: Entity directly references project orchestration role %s.', $relative, $import);
+                    break;
                 }
             }
         }
@@ -62,6 +66,13 @@ final class Canon049EntityHasNoOrchestrationDependencyRule extends GateAbstractC
         return [] === $hits
             ? $this->result('passed', 'Entity classes have no prohibited orchestration dependencies.')
             : $this->result('failed', 'Prohibited orchestration dependency found in Entity.', array_values(array_unique($hits)));
+    }
+
+    private function isDoctrineRepositoryClassMetadata(string $contents, string $import): bool
+    {
+        $class = basename(str_replace('\\', '/', $import));
+
+        return 1 === preg_match('/repositoryClass\\s*:\\s*'.preg_quote($class, '/').'::class/', $contents);
     }
 
     /** @return list<string> */
