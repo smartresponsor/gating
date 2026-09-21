@@ -62,7 +62,7 @@ final class Canon004SubjectFolderPlacementRuleTest extends TestCase
     {
         file_put_contents($this->root.'/src/Entity/Attachment/Persistence/AttachmentEntity.php', "<?php\nfinal class AttachmentEntity {}\n");
 
-        $result = (new Canon004SubjectFolderPlacementRule())->check(new RuleContext($this->root));
+        $result = (new Canon004SubjectFolderPlacementRule())->check(new GateRuleContext($this->root));
 
         self::assertSame('failed', $result->status);
         self::assertStringContainsString('src/Entity/Attachment/Persistence/AttachmentEntity.php', implode(' | ', $result->evidence));

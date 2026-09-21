@@ -46,6 +46,8 @@
           "enum": [
             "forbidden",
             "plan",
+            "explicit",
+            "guarded",
             "allowed"
           ]
         },

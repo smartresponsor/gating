@@ -83,8 +83,8 @@ final class GateProfileContractRule implements GateRuleInterface
         }
 
         $mutationMode = $component['mutation_mode'] ?? null;
-        if (null !== $mutationMode && !in_array($mutationMode, ['forbidden', 'plan', 'explicit'], true)) {
-            $errors[] = 'component.mutation_mode must be one of: forbidden, plan, explicit.';
+        if (null !== $mutationMode && !in_array($mutationMode, ['forbidden', 'plan', 'explicit', 'guarded', 'allowed'], true)) {
+            $errors[] = 'component.mutation_mode must be one of: forbidden, plan, explicit, guarded, allowed.';
         }
 
         $routeOwnerRoots = $component['route_owner_roots'] ?? [];
