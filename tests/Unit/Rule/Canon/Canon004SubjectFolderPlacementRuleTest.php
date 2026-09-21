@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Gating\Gate\Tests\Unit\Rule\Canon;
+
+use Gating\Gate\Contract\RuleContext;
+use Gating\Gate\Rule\Canon\Canon004SubjectFolderPlacementRule;
+use PHPUnit\Framework\TestCase;
+
+final class Canon004SubjectFolderPlacementRuleTest extends TestCase
+{
+    private string $root;
+
+    protected function setUp(): void
+    {
+        $this->root = sys_get_temp_dir().'/gating-canon004-'.bin2hex(random_bytes(4));
+        mkdir($this->root.'/src/Entity/Attachment/Persistence', 0777, true);
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ([
+            'src/Entity/Attachment/Persistence/Attachment.php',
+            'src/Entity/Attachment/Attachment.php',
+        ] as $relative) {
+            $path = $this->root.'/'.$relative;
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+
+        @rmdir($this->root.'/src/Entity/Attachment/Persistence');
+        @rmdir($this->root.'/src/Entity/Attachment');
+        @rmdir($this->root.'/src/Entity');
+        @rmdir($this->root.'/src');
+        @rmdir($this->root);
+    }
+
+    public function testCanonicalEntityDomainDepthDoesNotFailWithoutSubjectProfile(): void
+    {
+        file_put_contents($this->root.'/src/Entity/Attachment/Attachment.php', "<?php\nfinal class Attachment {}\n");
+
+        $result = (new Canon004SubjectFolderPlacementRule())->check(new RuleContext($this->root));
+
+        self::assertSame('skipped', $result->status);
+        self::assertSame([], $result->evidence);
+    }
+
+    public function testAdditionalEntityDirectionFailsWithoutSubjectProfile(): void
+    {
+        file_put_contents($this->root.'/src/Entity/Attachment/Persistence/Attachment.php', "<?php\nfinal class Attachment {}\n");
+
+        $result = (new Canon004SubjectFolderPlacementRule())->check(new RuleContext($this->root));
+
+        self::assertSame('failed', $result->status);
+        self::assertStringContainsString('src/Entity/Attachment/Persistence/Attachment.php', implode(' | ', $result->evidence));
+        self::assertStringContainsString('Entity/<DomainToken>/<EntityClass>', implode(' | ', $result->evidence));
+    }
+}
