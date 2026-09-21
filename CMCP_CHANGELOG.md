@@ -65,4 +65,29 @@ Migrate the executable Gating package from legacy `Gating\\Gate\\...` to canonic
 
 ### RC conclusion
 
-The canonical `App\\Gating\\` namespace migration and owner-side consumer-policy resolution are materially complete and verified. The remaining Canon040 coverage warning is explicit test debt, not an RC execution blocker.
+> Follow-up note: the conclusion below predates the bidirectional mirror hardening pass. The active Canonization branch currently omits Canon046-Canon052, so final RC integration is blocked until that canonical branch divergence is resolved.
+
+## 2026-09-21 — Bidirectional canon mirror hardening
+
+### Reconnaissance
+
+- Verified that the active Canonization branch does not currently materialize `Canon046` through `Canon052`, while committed Canonization history at `677ff37` / `755fd17` contains those normative rule documents.
+- Confirmed that `GateCanonRuleMirrorRule` validated only `Canonization -> Gating`, allowing executable-only `CanonNNN` identities to remain falsely green when the active Canonization branch diverged.
+
+### RC-critical repair
+
+- Extended the mirror contract to validate `Gating -> Canonization` by stable `CanonNNN` identity as well as the existing direct document-to-executable mirror checks.
+- Added calibration coverage proving an executable-only `CanonNNN` rule fails the mirror contract.
+- Canonization remains read-only for this Gating task; branch divergence is surfaced rather than hidden.
+
+### Verification
+
+- Calibration: GREEN.
+- PHPStan: GREEN.
+- PHP-CS-Fixer dry run: GREEN.
+- Rector dry run: GREEN.
+- Gating self-check: correctly BLOCKED on missing active Canonization documents for `Canon046` through `Canon052`; this is now observable instead of false-green.
+
+### RC conclusion
+
+The canonical `App\\Gating\\` namespace migration and owner-side consumer-policy resolution are materially complete and verified. Final RC integration remains blocked by the active Canonization branch omitting normative `Canon046` through `Canon052`; Canon040 coverage remains explicit non-blocking test debt.
