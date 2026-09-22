@@ -489,13 +489,13 @@ PHPFILE);
     $assert('failed' === $mirror->status, 'Service not implementing an existing mirror interface must fail.');
 
     unlink($root.'/src/ServiceInterface/Example/DemoServiceInterface.php');
-    file_put_contents($root.'/src/ServiceInterface/Example/DemoContract.php', <<<'PHPFILE'
+    file_put_contents($root.'/src/ServiceInterface/Example/DemoInvariantInterface.php', <<<'PHPFILE'
 <?php
 namespace App\ServiceInterface\Example;
-interface DemoContract { public function run(): void; }
+interface DemoInvariantInterface { public function run(): void; }
 PHPFILE);
     $mirror = (new GateServiceInterfaceMirrorRule())->check(new GateRuleContext($root, ['component' => ['namespace' => 'App']]));
-    $assert('failed' === $mirror->status, 'Interfaces under ServiceInterface must use mirrored ServiceInterface naming.');
+    $assert('skipped' === $mirror->status, 'Standalone interfaces under ServiceInterface must not be forced into a synthetic Service pair by the generic mirror rule.');
 
     $generatedReference = new Canon037GeneratedReferenceArtifactRule();
     $generatedReferenceRoot = $root.'/generated-reference';
