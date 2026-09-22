@@ -31,10 +31,14 @@ final class Canon041BehavioralUiTestToolingRule extends GateAbstractCanonRule
         }
 
         $requireDev = is_array($composer['require-dev'] ?? null) ? $composer['require-dev'] : [];
-        foreach (['symfony/test-pack', 'symfony/panther'] as $package) {
-            if (!array_key_exists($package, $requireDev)) {
-                $hits[] = 'composer.json:require-dev is missing '.$package.'.';
-            }
+        $hasSymfonyTestPack = array_key_exists('symfony/test-pack', $requireDev);
+        $hasUnpackedSymfonyTestPack = array_key_exists('symfony/browser-kit', $requireDev)
+            && array_key_exists('symfony/css-selector', $requireDev);
+        if (!$hasSymfonyTestPack && !$hasUnpackedSymfonyTestPack) {
+            $hits[] = 'composer.json:require-dev must provide symfony/test-pack or its unpacked browser-kit/css-selector capabilities.';
+        }
+        if (!array_key_exists('symfony/panther', $requireDev)) {
+            $hits[] = 'composer.json:require-dev is missing symfony/panther.';
         }
 
         $composerScripts = $this->flattenScripts(is_array($composer['scripts'] ?? null) ? $composer['scripts'] : []);
@@ -63,7 +67,7 @@ final class Canon041BehavioralUiTestToolingRule extends GateAbstractCanonRule
         }
 
         return [] === $hits
-            ? $this->result('passed', 'Symfony Test Pack, Panther, and Playwright tooling are configured.')
+            ? $this->result('passed', 'Symfony testing capabilities, Panther, and Playwright tooling are configured.')
             : $this->result('failed', 'Canonical behavioral/UI testing tooling contract is incomplete.', $hits);
     }
 

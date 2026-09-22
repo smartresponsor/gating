@@ -364,6 +364,14 @@ COVERAGE);
     $behavioralTooling = (new Canon041BehavioralUiTestToolingRule())->check(new GateRuleContext($uiTestingRoot));
     $assert('passed' === $behavioralTooling->status, 'Canonical Symfony Test Pack, Panther, and Playwright tooling must pass Canon041; got '.$behavioralTooling->status.': '.$behavioralTooling->message.' '.implode(' | ', $behavioralTooling->evidence));
 
+    $unpackedComposer = json_decode((string) file_get_contents($uiTestingRoot.'/composer.json'), true);
+    unset($unpackedComposer['require-dev']['symfony/test-pack']);
+    $unpackedComposer['require-dev']['symfony/browser-kit'] = '^8.1';
+    $unpackedComposer['require-dev']['symfony/css-selector'] = '^8.1';
+    file_put_contents($uiTestingRoot.'/composer.json', json_encode($unpackedComposer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    $unpackedBehavioralTooling = (new Canon041BehavioralUiTestToolingRule())->check(new GateRuleContext($uiTestingRoot));
+    $assert('passed' === $unpackedBehavioralTooling->status, 'Symfony Flex-unpacked Test Pack capabilities must pass Canon041; got '.$unpackedBehavioralTooling->status.': '.$unpackedBehavioralTooling->message.' '.implode(' | ', $unpackedBehavioralTooling->evidence));
+
     file_put_contents($uiTestingRoot.'/var/coverage/behavioral-ui.json', json_encode([
         'functional' => ['covered' => 8, 'total' => 10],
         'behavioral' => ['covered' => 8, 'total' => 10],
