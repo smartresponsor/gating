@@ -99,3 +99,10 @@ The canonical `App\\Gating\\` namespace migration and owner-side consumer-policy
 - Domain-specific route placeholders are accepted; only literal `{id}` and `{slug}` retain terminal-segment placement constraints.
 - Calibration was updated for the standalone-interface case.
 - Full `composer quality`: GREEN with 0 failures; Canon mirror contract reports 53 matched rules. Canon040 remains warning-only test debt.
+
+## 2026-09-22 — Canon001 Voter role-root consistency
+
+- Found an executable canon contradiction while canonicalizing Attaching: Canon001 rejected `src/Voter/`, while the generic typed-layer rule and Canon020 require `*Voter` under `src/Voter/`.
+- Canonization AGENTS also defines `*Voter -> src/Voter/` and `*VoterInterface -> src/VoterInterface/`.
+- Added `Voter` and `VoterInterface` to Canon001 approved technical roots; no consumer-specific exception was introduced.
+- Verification gate: full `composer quality` for Gating before commit.
