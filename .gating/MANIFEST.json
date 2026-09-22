@@ -15,7 +15,7 @@
     ".gating/composer.json",
     ".gating/config/gate.yaml",
     ".gating/config/output.yaml",
-    ".gating/config/severity.yaml",
+
     ".gating/contract/README.md",
     ".gating/contract/contract.json",
     ".gating/contract/industrial/README.md",

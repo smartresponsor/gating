@@ -16,7 +16,7 @@ Supported severity values:
 Default policy file:
 
 ```text
-.gating/config/severity.yaml
+config/gate_severity.yaml
 ```
 
 Example:

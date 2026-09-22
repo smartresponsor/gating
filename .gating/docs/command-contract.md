@@ -50,7 +50,7 @@ Runs the local `.gating/` package against its own profile and local-dev rule set
 ## W11 policy options
 
 ```bash
---severity-config=.gating/config/severity.yaml
+--severity-config=config/gate_severity.yaml
 ```
 
 The severity config is read-only policy input. It lets the same raw rule become blocking or report-only in different automation scenarios without changing rule code.

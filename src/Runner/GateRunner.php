@@ -247,7 +247,7 @@ final readonly class GateRunner
             'profile' => $this->optionString($input, 'profile') ?? $this->repoRoot.'/config/gate_gating_profile.yaml',
             'rule-set' => $this->optionString($input, 'rule-set') ?? $policyRoot.'/profile/rule-set/local-dev.yaml',
             'report-file' => $this->optionString($input, 'report-file') ?? $policyRoot.'/report/gating-self-report-w11.json',
-            'severity-config' => $this->optionString($input, 'severity-config') ?? $policyRoot.'/config/severity.yaml',
+            'severity-config' => $this->optionString($input, 'severity-config') ?? $this->repoRoot.'/config/gate_severity.yaml',
             'policy-root' => $policyRoot,
             'root' => $this->optionString($input, 'root') ?? $this->repoRoot,
             'max-depth' => $this->optionInt($input, 'max-depth', 2),
@@ -394,9 +394,7 @@ final readonly class GateRunner
      */
     private function runCheckWithOptions(array $options, string $commandName): int
     {
-        $repoPolicyRoot = $this->repoRoot.'/.gating';
-        $policyRoot = $options['policy-root'] ?: $repoPolicyRoot;
-        $severityConfigPath = $options['severity-config'] ?: $policyRoot.'/config/severity.yaml';
+        $severityConfigPath = $options['severity-config'] ?: $this->repoRoot.'/config/gate_severity.yaml';
 
         $targetReal = realpath($options['target']);
         if (false === $targetReal || !is_dir($targetReal)) {

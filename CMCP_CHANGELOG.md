@@ -92,6 +92,19 @@ Migrate the executable Gating package from legacy `Gating\\Gate\\...` to canonic
 
 The canonical `App\\Gating\\` namespace migration and owner-side consumer-policy resolution are materially complete and verified. Final RC integration remains blocked by the active Canonization branch omitting normative `Canon046` through `Canon052`; Canon040 coverage remains explicit non-blocking test debt.
 
+## 2026-09-21 — Canon052 owner-config regression repair
+
+- Re-read authoritative `Canon052GatingIntegrationRule.md`: consumer `.gating/` is artifact-only and cannot own normative policy/configuration.
+- Confirmed a runtime regression: `GateRunner` defaulted severity policy to `<policy-root>/config/severity.yaml`, causing a normal consumer `vendor/bin/gating check --target=.` to demand prohibited `.gating/config/severity.yaml` state.
+- Moved the owner severity policy to canonical `config/gate_severity.yaml` and changed default check/self-check resolution to the Gating owner config surface.
+- Updated owner helper/docs references and removed the moved severity file from the legacy `.gating/MANIFEST.json` path list.
+- Consumer `.gating/` remains artifact-only; no Facting-side policy workaround is required or allowed.
+- `composer validate --strict --check-lock`: PASS.
+- `composer quality`: PASS; 68 Gating rules, 0 failures, 1 non-blocking Canon040 warning.
+- Facting consumer acceptance: `composer gate` PASS with Canon052 PASS and 0 failures; full `composer quality` PASS (66 tests / 284 assertions / 1 skipped) with only existing Canon040/Canon042 warnings.
+
+
+
 ## 2026-09-21 — Generic guard/canon alignment
 
 - Re-read authoritative Canon002 and the agent-facing route grammar before changing enforcement.
