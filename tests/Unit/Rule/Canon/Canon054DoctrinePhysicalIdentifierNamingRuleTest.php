@@ -106,6 +106,46 @@ PHP);
         self::assertStringContainsString('implicit Doctrine unique:true', implode(' | ', $result->evidence));
     }
 
+    public function testStandaloneObjectIdentityConsumerRequiresObjectBundle(): void
+    {
+        $this->writeDoctrineConfig(true);
+        file_put_contents($this->root.'/config/bundles.php', "<?php\nreturn [];\n");
+        file_put_contents($this->root.'/src/Entity/ExampleEntity.php', <<<'PHP'
+<?php
+use App\Objecting\EntityInterface\ObjectIdentifiedInterface;
+use Doctrine\ORM\Mapping as ORM;
+#[ORM\Entity]
+#[ORM\Table(name: 'example_record')]
+final class ExampleEntity implements ObjectIdentifiedInterface {}
+PHP);
+
+        $result = (new Canon054DoctrinePhysicalIdentifierNamingRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('failed', $result->status);
+        self::assertStringContainsString('must register App\\Objecting\\ObjectBundle', implode(' | ', $result->evidence));
+    }
+
+    public function testDynamicObjectBundleRegistrationIsAccepted(): void
+    {
+        $this->writeDoctrineConfig(true);
+        file_put_contents(
+            $this->root.'/config/bundles.php',
+            "<?php\nreturn ['App\\Objecting\\ObjectBundle' => ['all' => true]];\n",
+        );
+        file_put_contents($this->root.'/src/Entity/ExampleEntity.php', <<<'PHP'
+<?php
+use App\Objecting\EntityInterface\ObjectIdentifiedInterface;
+use Doctrine\ORM\Mapping as ORM;
+#[ORM\Entity]
+#[ORM\Table(name: 'example_record')]
+final class ExampleEntity implements ObjectIdentifiedInterface {}
+PHP);
+
+        $result = (new Canon054DoctrinePhysicalIdentifierNamingRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('passed', $result->status);
+    }
+
     public function testStandaloneOrmWithoutUnderscoreStrategyFails(): void
     {
         $this->writeDoctrineConfig(false);

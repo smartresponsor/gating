@@ -35,6 +35,7 @@ final class Canon054DoctrinePhysicalIdentifierNamingRule extends GateAbstractCan
         }
 
         $hits = [];
+        $objectIdentityConsumer = false;
         $doctrineConfig = $context->targetPath.'/config/packages/doctrine.yaml';
         if (is_file($context->targetPath.'/bin/console') && is_file($doctrineConfig)) {
             $config = (string) file_get_contents($doctrineConfig);
@@ -46,6 +47,9 @@ final class Canon054DoctrinePhysicalIdentifierNamingRule extends GateAbstractCan
         foreach ($this->phpFiles($context) as $file) {
             $contents = (string) file_get_contents($file->getPathname());
             $relative = $this->relative($context, $file->getPathname());
+            if (str_contains($contents, 'ObjectIdentityEmbeddableTrait') || str_contains($contents, 'ObjectIdentifiedInterface')) {
+                $objectIdentityConsumer = true;
+            }
             preg_match_all(
                 '/#\\[ORM\\\\(Table|Column|JoinColumn|JoinTable|Index|UniqueConstraint)\\s*\\([^]]*?\\bname\\s*:\\s*[\'\"]([^\'\"]+)[\'\"]/s',
                 $contents,
@@ -64,6 +68,17 @@ final class Canon054DoctrinePhysicalIdentifierNamingRule extends GateAbstractCan
                     '%s: implicit Doctrine unique:true delegates the physical unique-constraint name; use an explicitly named constraint or owner metadata policy.',
                     $relative,
                 );
+            }
+        }
+
+        $bundlesPath = $context->targetPath.'/config/bundles.php';
+        if ($objectIdentityConsumer && is_file($bundlesPath)) {
+            $bundles = (string) file_get_contents($bundlesPath);
+            $objectBundleRegistered = str_contains($bundles, 'App\\Objecting\\ObjectBundle::class')
+                || str_contains($bundles, "'App\\Objecting\\ObjectBundle'")
+                || str_contains($bundles, '"App\\Objecting\\ObjectBundle"');
+            if (!$objectBundleRegistered) {
+                $hits[] = 'config/bundles.php: standalone Objecting identity consumers must register App\\Objecting\\ObjectBundle so owner Doctrine metadata policy is active.';
             }
         }
 
