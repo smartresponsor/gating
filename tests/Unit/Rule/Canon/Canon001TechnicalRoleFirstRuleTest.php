@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Gating\Tests\Unit\Rule\Canon;
+
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Rule\Canon\Canon001TechnicalRoleFirstRule;
+use PHPUnit\Framework\TestCase;
+
+final class Canon001TechnicalRoleFirstRuleTest extends TestCase
+{
+    private string $root;
+
+    protected function setUp(): void
+    {
+        $this->root = sys_get_temp_dir().'/gating-canon001-'.bin2hex(random_bytes(4));
+        mkdir($this->root.'/src/Accessor/Crud', 0777, true);
+        mkdir($this->root.'/src/Writer/Admin', 0777, true);
+        mkdir($this->root.'/src/Invoice/Service', 0777, true);
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ([
+            'src/Accessor/Crud/ManageEntityFieldAccessor.php',
+            'src/Writer/Admin/ManageGeneratedCrudControllerWriter.php',
+            'src/Invoice/Service/InvoiceCalculator.php',
+        ] as $relative) {
+            @unlink($this->root.'/'.$relative);
+        }
+
+        @rmdir($this->root.'/src/Accessor/Crud');
+        @rmdir($this->root.'/src/Accessor');
+        @rmdir($this->root.'/src/Writer/Admin');
+        @rmdir($this->root.'/src/Writer');
+        @rmdir($this->root.'/src/Invoice/Service');
+        @rmdir($this->root.'/src/Invoice');
+        @rmdir($this->root.'/src');
+        @rmdir($this->root);
+    }
+
+    public function testLegitimateTechnicalRoleRootsPass(): void
+    {
+        file_put_contents($this->root.'/src/Accessor/Crud/ManageEntityFieldAccessor.php', "<?php\nfinal class ManageEntityFieldAccessor {}\n");
+        file_put_contents($this->root.'/src/Writer/Admin/ManageGeneratedCrudControllerWriter.php', "<?php\nfinal class ManageGeneratedCrudControllerWriter {}\n");
+
+        self::assertSame('passed', (new Canon001TechnicalRoleFirstRule())->check(new GateRuleContext($this->root))->status);
+    }
+
+    public function testBusinessSubjectFirstRootStillFails(): void
+    {
+        file_put_contents($this->root.'/src/Invoice/Service/InvoiceCalculator.php', "<?php\nfinal class InvoiceCalculator {}\n");
+
+        self::assertSame('failed', (new Canon001TechnicalRoleFirstRule())->check(new GateRuleContext($this->root))->status);
+    }
+}
