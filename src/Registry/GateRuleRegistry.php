@@ -60,6 +60,7 @@ use App\Gating\Rule\Canon\Canon049EntityHasNoOrchestrationDependencyRule;
 use App\Gating\Rule\Canon\Canon050NoRuntimeContainerAccessRule;
 use App\Gating\Rule\Canon\Canon051RepositoryHasNoOrchestrationDependencyRule;
 use App\Gating\Rule\Canon\Canon052GatingIntegrationRule;
+use App\Gating\Rule\Canon\Canon053SiblingComposerSymlinkIsolationRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
@@ -138,6 +139,7 @@ final readonly class GateRuleRegistry
             new Canon050NoRuntimeContainerAccessRule(),
             new Canon051RepositoryHasNoOrchestrationDependencyRule(),
             new Canon052GatingIntegrationRule(),
+            new Canon053SiblingComposerSymlinkIsolationRule(),
             new GateCanonRuleMirrorRule(),
             new GateProfileContractRule(),
             new GateForbiddenArchitectureRule(),
@@ -245,6 +247,7 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.050.no_runtime_container_access', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Restricts container/service-locator dependencies to framework/bootstrap integration.'],
             ['id' => 'canon.051.repository_has_no_orchestration_dependency', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Prevents Repository classes from depending on application orchestration roles and listed side-effect services.'],
             ['id' => 'canon.052.gating_integration', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires canonical consumers to install, symlink, package, and execute Gating through Composer quality verification.'],
+            ['id' => 'canon.053.sibling_composer_symlink_isolation', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Rejects sibling Composer symlinks except Gating, Cruding, Viewing, and Interfacing.'],
             ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],
