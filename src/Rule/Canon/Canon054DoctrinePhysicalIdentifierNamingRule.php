@@ -58,6 +58,13 @@ final class Canon054DoctrinePhysicalIdentifierNamingRule extends GateAbstractCan
                 $name = (string) $match[2];
                 $this->inspectIdentifier($hits, $relative, $kind, $name);
             }
+
+            if (1 === preg_match('/#\\[ORM\\\\(?:Column|JoinColumn)\\s*\\([^]]*?\\bunique\\s*:\\s*true\\b/s', $contents)) {
+                $hits[] = sprintf(
+                    '%s: implicit Doctrine unique:true delegates the physical unique-constraint name; use an explicitly named constraint or owner metadata policy.',
+                    $relative,
+                );
+            }
         }
 
         foreach ($this->xmlMappingFiles($context) as $path) {
@@ -74,6 +81,13 @@ final class Canon054DoctrinePhysicalIdentifierNamingRule extends GateAbstractCan
                 foreach ($matches[1] as $name) {
                     $this->inspectIdentifier($hits, $relative, $kind, (string) $name);
                 }
+            }
+
+            if (1 === preg_match('/<(?:field|join-column)\\b[^>]*\\bunique=[\'\"]true[\'\"]/i', $contents)) {
+                $hits[] = sprintf(
+                    '%s: implicit Doctrine XML unique=true delegates the physical unique-constraint name; use an explicitly named constraint or owner metadata policy.',
+                    $relative,
+                );
             }
         }
 
