@@ -85,7 +85,7 @@ PHP);
         self::assertStringContainsString('prohibited historical sr_', implode(' | ', $result->evidence));
     }
 
-    public function testImplicitUniqueAttributeFails(): void
+    public function testDoctrineGeneratedUniqueNameIsAllowed(): void
     {
         $this->writeDoctrineConfig(true);
         file_put_contents($this->root.'/src/Entity/ExampleEntity.php', <<<'PHP'
@@ -102,8 +102,7 @@ PHP);
 
         $result = (new Canon054DoctrinePhysicalIdentifierNamingRule())->check(new GateRuleContext($this->root));
 
-        self::assertSame('failed', $result->status);
-        self::assertStringContainsString('implicit Doctrine unique:true', implode(' | ', $result->evidence));
+        self::assertSame('passed', $result->status);
     }
 
     public function testStandaloneOrmWithoutUnderscoreStrategyFails(): void
