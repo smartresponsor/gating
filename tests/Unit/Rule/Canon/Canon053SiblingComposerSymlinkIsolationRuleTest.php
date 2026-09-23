@@ -35,6 +35,8 @@ final class Canon053SiblingComposerSymlinkIsolationRuleTest extends TestCase
                 ['type' => 'path', 'url' => '../Collectioning', 'options' => ['symlink' => true]],
                 ['type' => 'path', 'url' => '../Objecting', 'options' => ['symlink' => true]],
                 ['type' => 'path', 'url' => '../Tabling', 'options' => ['symlink' => true]],
+                ['type' => 'path', 'url' => '../Runtime', 'options' => ['symlink' => true]],
+                ['type' => 'path', 'url' => '../Indexing', 'options' => ['symlink' => true]],
             ],
         ]);
 
