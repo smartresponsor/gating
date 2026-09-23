@@ -75,19 +75,19 @@ final class GateDatabaseTablePrefixRule implements GateRuleInterface
     {
         $names = [];
 
-        if (preg_match_all('/#\[ORM\\\\Table\s*\([^\)]*nameEntity\s*:\s*[\'\"]([^\'\"]+)[\'\"]/m', $contents, $matches)) {
+        if (preg_match_all('/#\[ORM\\\\Table\s*\([^\)]*name\s*:\s*[\'\"]([^\'\"]+)[\'\"]/m', $contents, $matches)) {
             foreach ($matches[1] as $nameEntity) {
                 $names[] = $nameEntity;
             }
         }
 
-        if (preg_match_all('/#\[Table\s*\([^\)]*nameEntity\s*:\s*[\'\"]([^\'\"]+)[\'\"]/m', $contents, $matches)) {
+        if (preg_match_all('/#\[Table\s*\([^\)]*name\s*:\s*[\'\"]([^\'\"]+)[\'\"]/m', $contents, $matches)) {
             foreach ($matches[1] as $nameEntity) {
                 $names[] = $nameEntity;
             }
         }
 
-        if (preg_match_all('/@ORM\\\\Table\s*\([^\)]*nameEntity\s*=\s*[\'\"]([^\'\"]+)[\'\"]/m', $contents, $matches)) {
+        if (preg_match_all('/@ORM\\\\Table\s*\([^\)]*name\s*=\s*[\'\"]([^\'\"]+)[\'\"]/m', $contents, $matches)) {
             foreach ($matches[1] as $nameEntity) {
                 $names[] = $nameEntity;
             }
