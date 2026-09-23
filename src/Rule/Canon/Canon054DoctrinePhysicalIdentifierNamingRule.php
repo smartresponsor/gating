@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Gating\Rule\Canon;
+
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Contract\GateRuleResult;
+
+final class Canon054DoctrinePhysicalIdentifierNamingRule extends GateAbstractCanonRule
+{
+    private const string UNDERSCORE_STRATEGY = 'doctrine.orm.naming_strategy.underscore_number_aware';
+
+    public function id(): string
+    {
+        return 'canon.054.doctrine_physical_identifier_naming';
+    }
+
+    public function check(GateRuleContext $context): GateRuleResult
+    {
+        $composerPath = $context->targetPath.'/composer.json';
+        if (!is_file($composerPath)) {
+            return $this->result('skipped', 'Target has no composer.json.');
+        }
+
+        $composer = json_decode((string) file_get_contents($composerPath), true);
+        if (!is_array($composer)) {
+            return $this->result('failed', 'composer.json is invalid.');
+        }
+
+        $require = is_array($composer['require'] ?? null) ? $composer['require'] : [];
+        $hasOrm = array_key_exists('doctrine/orm', $require) || array_key_exists('doctrine/doctrine-bundle', $require);
+        if (!$hasOrm) {
+            return $this->result('skipped', 'Target does not own Doctrine ORM persistence.');
+        }
+
+        $hits = [];
+        $doctrineConfig = $context->targetPath.'/config/packages/doctrine.yaml';
+        if (is_file($context->targetPath.'/bin/console') && is_file($doctrineConfig)) {
+            $config = (string) file_get_contents($doctrineConfig);
+            if (str_contains($config, 'mappings:') && !str_contains($config, self::UNDERSCORE_STRATEGY)) {
+                $hits[] = 'config/packages/doctrine.yaml: standalone ORM mappings must use '.self::UNDERSCORE_STRATEGY.'.';
+            }
+        }
+
+        foreach ($this->phpFiles($context) as $file) {
+            $contents = (string) file_get_contents($file->getPathname());
+            $relative = $this->relative($context, $file->getPathname());
+            preg_match_all(
+                '/#\\[ORM\\\\(Table|Column|JoinColumn|JoinTable|Index|UniqueConstraint)\\s*\\([^]]*?\\bname\\s*:\\s*[\'\"]([^\'\"]+)[\'\"]/s',
+                $contents,
+                $matches,
+                PREG_SET_ORDER,
+            );
+
+            foreach ($matches as $match) {
+                $kind = (string) $match[1];
+                $name = (string) $match[2];
+                $this->inspectIdentifier($hits, $relative, $kind, $name);
+            }
+        }
+
+        foreach ($this->xmlMappingFiles($context) as $path) {
+            $contents = (string) file_get_contents($path);
+            $relative = $this->relative($context, $path);
+            foreach ([
+                'Table' => '/<entity\\b[^>]*\\btable=[\'\"]([^\'\"]+)[\'\"]/i',
+                'Column' => '/<field\\b[^>]*\\bcolumn=[\'\"]([^\'\"]+)[\'\"]/i',
+                'JoinColumn' => '/<join-column\\b[^>]*\\bname=[\'\"]([^\'\"]+)[\'\"]/i',
+                'Index' => '/<index\\b[^>]*\\bname=[\'\"]([^\'\"]+)[\'\"]/i',
+                'UniqueConstraint' => '/<unique-constraint\\b[^>]*\\bname=[\'\"]([^\'\"]+)[\'\"]/i',
+            ] as $kind => $pattern) {
+                preg_match_all($pattern, $contents, $matches);
+                foreach ($matches[1] as $name) {
+                    $this->inspectIdentifier($hits, $relative, $kind, (string) $name);
+                }
+            }
+        }
+
+        return [] === $hits
+            ? $this->result('passed', 'Doctrine current metadata uses canonical lower_snake_case physical identifiers.')
+            : $this->result('failed', 'Non-canonical Doctrine physical identifiers found.', array_values(array_unique($hits)));
+    }
+
+    /** @param list<string> $hits */
+    private function inspectIdentifier(array &$hits, string $relative, string $kind, string $name): void
+    {
+        if ('Table' === $kind && str_starts_with(strtolower($name), 'sr_')) {
+            $hits[] = sprintf('%s: Doctrine table "%s" uses prohibited historical sr_ ownership prefix.', $relative, $name);
+        }
+
+        if (1 !== preg_match('/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/', $name)) {
+            $hits[] = sprintf('%s: Doctrine %s physical identifier "%s" must be lower_snake_case.', $relative, $kind, $name);
+        }
+    }
+
+    /** @return list<string> */
+    private function xmlMappingFiles(GateRuleContext $context): array
+    {
+        $src = $context->targetPath.DIRECTORY_SEPARATOR.'src';
+        if (!is_dir($src)) {
+            return [];
+        }
+
+        $paths = [];
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($src, \FilesystemIterator::SKIP_DOTS));
+        foreach ($iterator as $file) {
+            if ($file instanceof \SplFileInfo && $file->isFile() && 'xml' === strtolower($file->getExtension())) {
+                $paths[] = $file->getPathname();
+            }
+        }
+
+        return $paths;
+    }
+}
