@@ -70,4 +70,28 @@ PHP);
         self::assertSame('failed', $result->status);
         self::assertStringContainsString('outbox_message', implode(' | ', $result->evidence));
     }
+
+    public function testNestedUniqueConstraintNameIsNotTreatedAsTableName(): void
+    {
+        file_put_contents($this->root.'/src/Entity/ExampleEntity.php', <<<'PHP'
+<?php
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity]
+#[ORM\Table(
+    name: 'message_outbox_message',
+    uniqueConstraints: [
+        new ORM\UniqueConstraint(name: 'uniq_message_outbox_external_id', columns: ['external_id']),
+    ],
+)]
+final class ExampleEntity {}
+PHP);
+
+        $result = (new GateDatabaseTablePrefixRule())->check(new GateRuleContext(
+            $this->root,
+            ['component' => ['database_prefix' => 'message_']],
+        ));
+
+        self::assertSame('passed', $result->status);
+    }
 }
