@@ -146,6 +146,41 @@ PHP);
         self::assertSame('passed', $result->status);
     }
 
+    public function testCustomKernelMustAlsoRegisterObjectBundle(): void
+    {
+        $this->writeDoctrineConfig(true);
+        file_put_contents(
+            $this->root.'/config/bundles.php',
+            "<?php\nreturn [App\\Objecting\\ObjectBundle::class => ['all' => true]];\n",
+        );
+        mkdir($this->root.'/tests/Support', 0777, true);
+        file_put_contents($this->root.'/tests/Support/TestKernel.php', <<<'PHP'
+<?php
+final class TestKernel
+{
+    public function registerBundles(): iterable
+    {
+        return [
+            new Symfony\Bundle\FrameworkBundle\FrameworkBundle(),
+        ];
+    }
+}
+PHP);
+        file_put_contents($this->root.'/src/Entity/ExampleEntity.php', <<<'PHP'
+<?php
+use App\Objecting\EntityInterface\ObjectIdentifiedInterface;
+use Doctrine\ORM\Mapping as ORM;
+#[ORM\Entity]
+#[ORM\Table(name: 'example_record')]
+final class ExampleEntity implements ObjectIdentifiedInterface {}
+PHP);
+
+        $result = (new Canon054DoctrinePhysicalIdentifierNamingRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('failed', $result->status);
+        self::assertStringContainsString('custom registerBundles()', implode(' | ', $result->evidence));
+    }
+
     public function testStandaloneOrmWithoutUnderscoreStrategyFails(): void
     {
         $this->writeDoctrineConfig(false);

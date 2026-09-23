@@ -82,6 +82,22 @@ final class Canon054DoctrinePhysicalIdentifierNamingRule extends GateAbstractCan
             }
         }
 
+        if ($objectIdentityConsumer) {
+            foreach ($this->customKernelFiles($context) as $path) {
+                $contents = (string) file_get_contents($path);
+                if (!str_contains($contents, 'registerBundles') || !preg_match('/new\\s+[A-Za-z_\\\\][A-Za-z0-9_\\\\]*Bundle\\s*\\(/', $contents)) {
+                    continue;
+                }
+
+                if (!str_contains($contents, 'ObjectBundle')) {
+                    $hits[] = sprintf(
+                        '%s: custom registerBundles() bypasses config/bundles.php and must register App\\Objecting\\ObjectBundle for Objecting identity metadata policy.',
+                        $this->relative($context, $path),
+                    );
+                }
+            }
+        }
+
         foreach ($this->xmlMappingFiles($context) as $path) {
             $contents = (string) file_get_contents($path);
             $relative = $this->relative($context, $path);
@@ -121,6 +137,31 @@ final class Canon054DoctrinePhysicalIdentifierNamingRule extends GateAbstractCan
         if (1 !== preg_match('/^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/', $name)) {
             $hits[] = sprintf('%s: Doctrine %s physical identifier "%s" must be lower_snake_case.', $relative, $kind, $name);
         }
+    }
+
+    /** @return list<string> */
+    private function customKernelFiles(GateRuleContext $context): array
+    {
+        $paths = [];
+        foreach (['src', 'tests'] as $rootName) {
+            $root = $context->targetPath.DIRECTORY_SEPARATOR.$rootName;
+            if (!is_dir($root)) {
+                continue;
+            }
+
+            $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+            foreach ($iterator as $file) {
+                if (!$file instanceof \SplFileInfo || !$file->isFile()) {
+                    continue;
+                }
+
+                if (str_ends_with($file->getFilename(), 'Kernel.php')) {
+                    $paths[] = $file->getPathname();
+                }
+            }
+        }
+
+        return $paths;
     }
 
     /** @return list<string> */
