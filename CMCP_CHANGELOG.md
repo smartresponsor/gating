@@ -106,3 +106,26 @@ The canonical `App\\Gating\\` namespace migration and owner-side consumer-policy
 - Canonization AGENTS also defines `*Voter -> src/Voter/` and `*VoterInterface -> src/VoterInterface/`.
 - Added `Voter` and `VoterInterface` to Canon001 approved technical roots; no consumer-specific exception was introduced.
 - Verification gate: full `composer quality` for Gating before commit.
+
+## 2026-09-22 — Canon053 sibling symlink isolation
+
+### Reconnaissance baseline
+
+- Canonization normative rule consulted: `.canonization/Governance/Architecture/Rule/Canon053SiblingComposerSymlinkIsolationRule.md` plus the architecture guard matrix/journal entry.
+- Canon053 is intentionally atomic and negative: only sibling Composer `path` repositories with `options.symlink=true` are inspected; no dependency presence, PHP reference, container, or role inference is part of this rule.
+- Canonical exceptions are limited to `Gating`, `Cruding`, `Viewing`, and `Interfacing`.
+
+### Target mapping and RC-critical work
+
+- Added the direct executable mirror `Canon053SiblingComposerSymlinkIsolationRule`.
+- Registered the rule in `GateRuleRegistry` and its catalog.
+- Added unit coverage for all four exceptions, a forbidden sibling symlink, and a non-symlink path repository that remains outside this atomic rule.
+- No allowlist of capability repositories was introduced, so newly added components are rejected automatically when symlinked unless Canonization itself changes the four explicit exceptions.
+
+### Verification
+
+- New Canon053 rule and test files: PHP lint GREEN.
+- PHPUnit unit suite: GREEN, 20 tests / 42 assertions.
+- First aggregate `composer quality` run: PHP-CS-Fixer GREEN and PHPStan GREEN; Rector identified only the missing PHP 8.4 `array` type on the new class constant.
+- After that repair, targeted `rector:check`: GREEN.
+- A subsequent aggregate `composer quality` / standalone `gate` invocation did not return a result through Console MCP, so no final aggregate-green claim is recorded.
