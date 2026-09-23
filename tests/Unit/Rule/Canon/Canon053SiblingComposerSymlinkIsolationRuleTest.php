@@ -39,6 +39,8 @@ final class Canon053SiblingComposerSymlinkIsolationRuleTest extends TestCase
                 ['type' => 'path', 'url' => '../Indexing', 'options' => ['symlink' => true]],
                 ['type' => 'path', 'url' => '../Discovering', 'options' => ['symlink' => true]],
                 ['type' => 'path', 'url' => '../Administering', 'options' => ['symlink' => true]],
+                ['type' => 'path', 'url' => '../Accessing', 'options' => ['symlink' => true]],
+                ['type' => 'path', 'url' => '../Configuring', 'options' => ['symlink' => true]],
             ],
         ]);
 
@@ -59,6 +61,21 @@ final class Canon053SiblingComposerSymlinkIsolationRuleTest extends TestCase
 
         self::assertSame('failed', $result->status);
         self::assertStringContainsString('../Faceting', implode(' | ', $result->evidence));
+    }
+
+    public function testAppCompositionHostMaySymlinkProductComponents(): void
+    {
+        $this->writeComposer([
+            'name' => 'smartresponsing/app',
+            'repositories' => [
+                ['type' => 'path', 'url' => '../Faceting', 'options' => ['symlink' => true]],
+                ['type' => 'path', 'url' => '../Billing', 'options' => ['symlink' => true]],
+            ],
+        ]);
+
+        $result = (new Canon053SiblingComposerSymlinkIsolationRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('passed', $result->status);
     }
 
     public function testNonSymlinkPathRepositoryIsOutsideThisAtomicRule(): void

@@ -12,6 +12,8 @@ use App\Gating\Contract\GateRuleResult;
  */
 final class Canon053SiblingComposerSymlinkIsolationRule extends GateAbstractCanonRule
 {
+    private const string APP_HOST_PACKAGE = 'smartresponsing/app';
+
     private const array ALLOWED_SIBLINGS = [
         'gating',
         'cruding',
@@ -24,6 +26,8 @@ final class Canon053SiblingComposerSymlinkIsolationRule extends GateAbstractCano
         'indexing',
         'discovering',
         'administering',
+        'accessing',
+        'configuring',
     ];
 
     public function id(): string
@@ -41,6 +45,11 @@ final class Canon053SiblingComposerSymlinkIsolationRule extends GateAbstractCano
         $composer = json_decode((string) file_get_contents($composerPath), true);
         if (!is_array($composer)) {
             return $this->result('failed', 'composer.json is invalid.');
+        }
+
+        $packageName = $composer['name'] ?? null;
+        if (is_string($packageName) && self::APP_HOST_PACKAGE === strtolower(trim($packageName))) {
+            return $this->result('passed', 'App composition host is exempt from sibling Composer symlink isolation.');
         }
 
         $hits = [];
@@ -68,7 +77,7 @@ final class Canon053SiblingComposerSymlinkIsolationRule extends GateAbstractCano
                 continue;
             }
 
-            $hits[] = 'Forbidden sibling Composer symlink: '.$url.'. Only Gating, Cruding, Viewing, Interfacing, Collectioning, Objecting, Tabling, Runtime, Indexing, Discovering, and Administering are canonical exceptions.';
+            $hits[] = 'Forbidden sibling Composer symlink: '.$url.'. Only Gating, Cruding, Viewing, Interfacing, Collectioning, Objecting, Tabling, Runtime, Indexing, Discovering, Administering, Accessing, and Configuring are canonical exceptions.';
         }
 
         return [] === $hits
