@@ -22,6 +22,7 @@ final class Canon053SiblingComposerSymlinkIsolationRule extends GateAbstractCano
         'tabling',
         'runtime',
         'indexing',
+        'discovering',
     ];
 
     public function id(): string
@@ -66,7 +67,7 @@ final class Canon053SiblingComposerSymlinkIsolationRule extends GateAbstractCano
                 continue;
             }
 
-            $hits[] = 'Forbidden sibling Composer symlink: '.$url.'. Only Gating, Cruding, Viewing, Interfacing, Collectioning, Objecting, Tabling, Runtime, and Indexing are canonical exceptions.';
+            $hits[] = 'Forbidden sibling Composer symlink: '.$url.'. Only Gating, Cruding, Viewing, Interfacing, Collectioning, Objecting, Tabling, Runtime, Indexing, and Discovering are canonical exceptions.';
         }
 
         return [] === $hits
