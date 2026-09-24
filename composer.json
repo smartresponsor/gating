@@ -2,7 +2,7 @@
   "name": "gating/gate",
   "type": "library",
   "description": "Smart Responsor Symfony-oriented executable ecosystem gate.",
-  "license": "proprietary",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "require": {
     "php": "^8.4",
     "symfony/console": "^8.1",
