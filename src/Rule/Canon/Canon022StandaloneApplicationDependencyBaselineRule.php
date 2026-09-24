@@ -12,6 +12,10 @@ use App\Gating\Contract\GateRuleResult;
  */
 final class Canon022StandaloneApplicationDependencyBaselineRule extends GateAbstractCanonRule
 {
+    /**
+     * Enveloping is intentionally absent: it is an optional Host-composition capability,
+     * not a mandatory dependency of standalone consumer applications.
+     */
     private const array REQUIRED = [
         'cruding/crud',
         'collectioning/collection',

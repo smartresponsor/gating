@@ -168,6 +168,8 @@ Cruding, Interfacing и Viewing могут работать:
 - как отдельно установленный component/application;
 - на own site с собственным runtime.
 
+`Enveloping` является optional cross-cutting capability и не входит в обязательный application dependency baseline. Host application может подключать `enveloping/envelope` и применять typed execution context к objects/operations consumer-компонентов, не заставляя сами consumers зависеть от Enveloping. Enveloping не должен хардкодить знания о конкретных consumer repositories.
+
 Связь между соседними репозиториями выражается Composer dependency и публичным контрактом, а не наличием соседней папки.
 
 ## 7. Entity и поток данных

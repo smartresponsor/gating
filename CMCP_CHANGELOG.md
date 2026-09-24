@@ -1,5 +1,14 @@
 # CMCP execution journal
 
+## 2026-09-23 — Canon022 Enveloping exception
+
+- Mirrored Canonization's Enveloping decision in the executable Canon022 surface.
+- `enveloping/envelope` remains intentionally absent from the mandatory standalone dependency baseline.
+- Host applications may compose Enveloping around consumer objects/operations without forcing consumer repositories to depend on it.
+- Added regression coverage proving a complete standalone baseline passes without Enveloping while a genuinely required dependency still fails when absent.
+- Updated the rule registry and agent-facing dependency guidance to keep textual and executable canon aligned.
+- Verification: `composer cs:check` PASS; `composer phpstan` PASS; `composer test:unit` PASS (39 tests, 70 assertions).
+
 ## 2026-09-21 — RC canonical namespace migration
 
 ### Reconnaissance baseline
