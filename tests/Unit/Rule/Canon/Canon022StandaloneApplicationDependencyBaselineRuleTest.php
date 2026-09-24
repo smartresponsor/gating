@@ -50,6 +50,22 @@ final class Canon022StandaloneApplicationDependencyBaselineRuleTest extends Test
         self::assertSame('passed', $result->status);
     }
 
+    public function testEnvelopingPackageItselfIsExemptFromMandatoryBaseline(): void
+    {
+        $this->writeComposer([
+            'name' => 'enveloping/envelope',
+            'require' => [
+                'php' => '^8.4',
+                'symfony/framework-bundle' => '^8.1',
+            ],
+        ]);
+
+        $result = (new Canon022StandaloneApplicationDependencyBaselineRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('skipped', $result->status);
+        self::assertStringContainsString('Enveloping', $result->message);
+    }
+
     public function testMandatoryBaselineStillFailsWhenRequiredPackageIsMissing(): void
     {
         $this->writeComposer([

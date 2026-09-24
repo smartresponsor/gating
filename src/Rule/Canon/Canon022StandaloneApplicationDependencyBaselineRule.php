@@ -49,6 +49,10 @@ final class Canon022StandaloneApplicationDependencyBaselineRule extends GateAbst
             return $this->result('failed', 'Standalone Symfony application has no valid composer.json.');
         }
 
+        if ('enveloping/envelope' === ($composer['name'] ?? null)) {
+            return $this->result('skipped', 'Enveloping is an optional cross-cutting foundation and is exempt from the mandatory standalone application dependency baseline.');
+        }
+
         $require = is_array($composer['require'] ?? null) ? $composer['require'] : [];
         $missing = [];
         foreach (self::REQUIRED as $package) {
