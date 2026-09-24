@@ -39,6 +39,12 @@ final class Canon042BehavioralUiCoverageRule extends GateAbstractCanonRule
             return $this->result('skipped', 'No standalone Symfony application runtime was detected.');
         }
 
+        $composerPath = $context->targetPath.'/composer.json';
+        $composer = is_file($composerPath) ? json_decode((string) file_get_contents($composerPath), true) : null;
+        if (is_array($composer) && 'enveloping/envelope' === ($composer['name'] ?? null)) {
+            return $this->result('skipped', 'Enveloping exposes no user-visible functional/browser/UI surface, so Canon042 does not apply.');
+        }
+
         $path = $context->targetPath.'/var/coverage/behavioral-ui.json';
         if (!is_file($path)) {
             return $this->result(

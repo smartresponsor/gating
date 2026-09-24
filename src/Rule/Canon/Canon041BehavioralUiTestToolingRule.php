@@ -29,6 +29,9 @@ final class Canon041BehavioralUiTestToolingRule extends GateAbstractCanonRule
         if (!is_array($composer)) {
             return $this->result('failed', 'Standalone Symfony applications require composer.json with the canonical behavioral/UI testing contract.');
         }
+        if ('enveloping/envelope' === ($composer['name'] ?? null)) {
+            return $this->result('skipped', 'Enveloping is a headless foundation; its standalone runtime exists for container verification and debugging, not browser/UI behavior.');
+        }
 
         $requireDev = is_array($composer['require-dev'] ?? null) ? $composer['require-dev'] : [];
         $hasSymfonyTestPack = array_key_exists('symfony/test-pack', $requireDev);

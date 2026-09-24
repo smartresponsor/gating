@@ -7,7 +7,9 @@
 - Host applications may compose Enveloping around consumer objects/operations without forcing consumer repositories to depend on it.
 - Added regression coverage proving a complete standalone baseline passes without Enveloping while a genuinely required dependency still fails when absent.
 - Updated the rule registry and agent-facing dependency guidance to keep textual and executable canon aligned.
-- Verification: `composer cs:check` PASS; `composer phpstan` PASS; `composer test:unit` PASS (39 tests, 70 assertions).
+- Verification after initial Canon022 exception: `composer cs:check` PASS; `composer phpstan` PASS; `composer test:unit` PASS.
+- Follow-up: mirrored the package-level Canon022 exemption plus Canon041/042 headless-runtime applicability exceptions for `enveloping/envelope`; regression coverage now proves all three exception boundaries without weakening ordinary application checks.
+- Current verification: `composer cs:check` PASS; `composer phpstan` PASS; `composer test:unit` PASS (42 tests, 76 assertions).
 
 ## 2026-09-21 — RC canonical namespace migration
 
