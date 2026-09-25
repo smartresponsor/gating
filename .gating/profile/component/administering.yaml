@@ -1,0 +1,18 @@
+component:
+  name: Administering
+  nameEntity: administering
+  namespace: App\Administering
+  business_prefix: Administration
+  database_prefix: administration_
+  service_interface_mirror: true
+  route_owner_root: ea
+  route_owner_roots:
+    - ea
+  mutation_mode: guarded
+  secret_scan: enabled
+  docblock_preservation: enabled
+  release:
+    evidence_required: false
+    required_files:
+      - composer.json
+      - composer.prod.json
