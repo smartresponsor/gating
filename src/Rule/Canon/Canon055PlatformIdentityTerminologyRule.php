@@ -122,6 +122,10 @@ final class Canon055PlatformIdentityTerminologyRule extends GateAbstractCanonRul
     private function isExcludedDocumentationPath(string $relative): bool
     {
         $normalized = str_replace('\\\\', '/', $relative);
+        if (str_starts_with($normalized, '.gating/')) {
+            return true;
+        }
+
         $basename = basename($normalized);
 
         if ('Canon055PlatformIdentityTerminologyRule.md' === $basename) {

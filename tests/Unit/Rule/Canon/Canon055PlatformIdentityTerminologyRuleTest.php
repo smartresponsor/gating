@@ -103,6 +103,19 @@ final class Canon055PlatformIdentityTerminologyRuleTest extends TestCase
         self::assertSame('passed', $result->status);
     }
 
+    public function testGeneratedConsumerGatingArtifactDocumentationIsExcluded(): void
+    {
+        mkdir($this->root.'/.gating/docs', 0777, true);
+        file_put_contents(
+            $this->root.'/.gating/docs/generated.md',
+            "SmartResponsor platform wording copied from an installed Gating artifact.\n",
+        );
+
+        $result = (new Canon055PlatformIdentityTerminologyRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('passed', $result->status);
+    }
+
     private function removeTree(string $path): void
     {
         if (!is_dir($path)) {
