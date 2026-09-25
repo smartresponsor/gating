@@ -140,3 +140,11 @@ The canonical `App\\Gating\\` namespace migration and owner-side consumer-policy
 - First aggregate `composer quality` run: PHP-CS-Fixer GREEN and PHPStan GREEN; Rector identified only the missing PHP 8.4 `array` type on the new class constant.
 - After that repair, targeted `rector:check`: GREEN.
 - A subsequent aggregate `composer quality` / standalone `gate` invocation did not return a result through Console MCP, so no final aggregate-green claim is recorded.
+
+## 2026-09-24 — Canon055 generated-artifact exclusion
+
+- Rewarding exposed a Canon055 false positive because the rule recursively scanned ignored generated documentation under `var/embedded-gating-owner-copy` and `var/legacy-gating-embedded`.
+- Compared Canon055 with Gating's standard inventory/security scanners; generated/dependency roots are canonically excluded there.
+- Added Canon055 root exclusions for `.git`, `.idea`, `.gating`, `node_modules`, `public/build`, `public/bundles`, `var`, and `vendor`.
+- Added a regression test proving generated documentation under `var/` does not participate in current human-facing identity enforcement.
+- Verification: unit suite PASS (53 tests / 92 assertions), PHPStan PASS, PHP-CS-Fixer PASS, full `composer quality` PASS with 0 failures/warnings, and Rewarding `composer gate` PASS with 0 failures/warnings.

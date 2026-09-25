@@ -116,6 +116,19 @@ final class Canon055PlatformIdentityTerminologyRuleTest extends TestCase
         self::assertSame('passed', $result->status);
     }
 
+    public function testGeneratedVarDocumentationIsExcluded(): void
+    {
+        mkdir($this->root.'/var/embedded-gating-owner-copy/docs', 0777, true);
+        file_put_contents(
+            $this->root.'/var/embedded-gating-owner-copy/docs/generated.md',
+            "# SmartResponsor Platform\n",
+        );
+
+        $result = (new Canon055PlatformIdentityTerminologyRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('passed', $result->status);
+    }
+
     private function removeTree(string $path): void
     {
         if (!is_dir($path)) {

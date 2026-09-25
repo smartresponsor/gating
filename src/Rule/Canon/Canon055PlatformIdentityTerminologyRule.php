@@ -15,6 +15,18 @@ final class Canon055PlatformIdentityTerminologyRule extends GateAbstractCanonRul
     private const string ALIAS_PATTERN = '/\\bSmart\\s*(?:Responder|Responsor)\\b/i';
 
     /** @var list<string> */
+    private const array EXCLUDED_ROOTS = [
+        '.git',
+        '.idea',
+        '.gating',
+        'node_modules',
+        'public/build',
+        'public/bundles',
+        'var',
+        'vendor',
+    ];
+
+    /** @var list<string> */
     private const array DOCUMENT_EXTENSIONS = ['md', 'adoc', 'rst'];
 
     public function id(): string
@@ -122,8 +134,10 @@ final class Canon055PlatformIdentityTerminologyRule extends GateAbstractCanonRul
     private function isExcludedDocumentationPath(string $relative): bool
     {
         $normalized = str_replace('\\\\', '/', $relative);
-        if (str_starts_with($normalized, '.gating/')) {
-            return true;
+        foreach (self::EXCLUDED_ROOTS as $root) {
+            if ($normalized === $root || str_starts_with($normalized, $root.'/')) {
+                return true;
+            }
         }
 
         $basename = basename($normalized);
