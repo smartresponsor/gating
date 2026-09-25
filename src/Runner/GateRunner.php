@@ -416,7 +416,8 @@ final readonly class GateRunner
             return GateExitCode::USAGE_ERROR;
         }
 
-        $ruleSet = $this->loadRuleSet($options['rule-set']);
+        $ruleSetPath = $options['rule-set'] ?: $policyRoot.'/profile/rule-set/local-dev.yaml';
+        $ruleSet = $this->loadRuleSet($ruleSetPath);
         $rules = $this->registry->only($ruleSet);
         if ([] === $rules) {
             fwrite(STDERR, '[gating] selected rule set did not match any registered rule.'.PHP_EOL);
