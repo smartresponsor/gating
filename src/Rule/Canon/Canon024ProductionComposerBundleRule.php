@@ -42,7 +42,7 @@ final class Canon024ProductionComposerBundleRule extends GateAbstractCanonRule
 
         $prodPath = $context->targetPath.'/composer.prod.json';
         if (!is_file($prodPath)) {
-            return $this->result('failed', 'Canonical SmartResponsor component is missing composer.prod.json.');
+            return $this->result('failed', 'Canonical platform component is missing composer.prod.json.');
         }
 
         $prod = json_decode((string) file_get_contents($prodPath), true);

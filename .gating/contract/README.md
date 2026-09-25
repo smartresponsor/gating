@@ -5,7 +5,7 @@ Scope:
 - .gitignore must match the consumer template requirements.
 
 Responsibility scopes:
-- owner/: owner canon expectations (SmartResponsor owner rules).
+- owner/: owner canon expectations (platform owner rules).
 - industrial/: industrial baseline expectations (portable, cross-repo).
 
 Folders (within each responsibility scope, e.g. owner/):

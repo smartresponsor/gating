@@ -562,7 +562,7 @@ PHPFILE);
 
     $documentating = $root.'/Documentating';
     mkdir($documentating, 0777, true);
-    file_put_contents($documentating.'/antora-playbook.yml', "site:\n  title: SmartResponsor\n");
+    file_put_contents($documentating.'/antora-playbook.yml', "site:\n  title: Platform\n");
     $documentationOwnership = (new Canon036DocumentationProducerOwnershipRule())->check(new GateRuleContext($documentating));
     $assert('passed' === $documentationOwnership->status, 'Documentating must be explicitly exempt from the component site-owner prohibition.');
 

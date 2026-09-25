@@ -37,7 +37,7 @@ final class Canon025ComponentDualRuntimeModeRule extends GateAbstractCanonRule
 
         $psr4 = is_array($composer) ? ($composer['autoload']['psr-4'] ?? null) : null;
         if (!is_array($psr4) || [] === array_filter(array_keys($psr4), static fn (mixed $key): bool => is_string($key) && str_starts_with($key, 'App\\'))) {
-            return $this->result('skipped', 'Target does not use the SmartResponsor App\\ component model.');
+            return $this->result('skipped', 'Target does not use the canonical App\\ component model.');
         }
 
         $hits = [];

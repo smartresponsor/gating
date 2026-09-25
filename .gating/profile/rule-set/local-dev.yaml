@@ -7,6 +7,7 @@ rule_set:
     - namespace.profile_match
     - layer.typed_class_location
     - composer.platform_constraint
+    - canon.055.platform_identity_terminology
     - mutation.safety_firewall
     - security.secret_leak
     - inventory.component_surface

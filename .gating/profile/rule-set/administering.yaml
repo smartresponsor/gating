@@ -57,6 +57,7 @@ rule_set:
     - canon.052.gating_integration
     - canon.053.sibling_composer_symlink_isolation
     - canon.054.doctrine_physical_identifier_naming
+    - canon.055.platform_identity_terminology
     - canon.mirror_contract
     - profile.contract_validity
     - structure.forbidden_architecture

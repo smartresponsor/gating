@@ -27,5 +27,7 @@ final class RuleRegistryTest extends TestCase
         self::assertContains('canon.051.repository_has_no_orchestration_dependency', $ids);
         self::assertContains('canon.052.gating_integration', $ids);
         self::assertContains('canon.053.sibling_composer_symlink_isolation', $ids);
+        self::assertContains('canon.054.doctrine_physical_identifier_naming', $ids);
+        self::assertContains('canon.055.platform_identity_terminology', $ids);
     }
 }

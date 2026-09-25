@@ -8,6 +8,7 @@ rule_set:
     - layer.typed_class_location
     - mirror.service_interface
     - composer.platform_constraint
+    - canon.055.platform_identity_terminology
     - database.table_prefix
     - route.owner_token
     - mutation.safety_firewall

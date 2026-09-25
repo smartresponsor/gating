@@ -33,7 +33,7 @@ final class Canon033ComposerManifestIdentityParityRule extends GateAbstractCanon
 
         $dev = json_decode((string) file_get_contents($devPath), true);
         if (!is_array($dev) || !$this->usesComponentNamespace($dev)) {
-            return $this->result('skipped', 'Target does not use the SmartResponsor App\\ component identity model.');
+            return $this->result('skipped', 'Target does not use the canonical App\\ component identity model.');
         }
         if (!is_file($prodPath)) {
             return $this->result('skipped', 'composer.prod.json existence is owned by Canon024.');

@@ -36,6 +36,6 @@ final class Canon019NoAlternativeLayerTaxonomyRule extends GateAbstractCanonRule
 
         return [] === $hits
             ? $this->result('passed', 'No competing layer taxonomy roots were found.')
-            : $this->result('failed', 'Alternative layer taxonomy is not canonical for SmartResponsor components.', $hits);
+            : $this->result('failed', 'Alternative layer taxonomy is not canonical for platform components.', $hits);
     }
 }

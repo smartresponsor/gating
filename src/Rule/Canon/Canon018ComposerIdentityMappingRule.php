@@ -47,7 +47,7 @@ final class Canon018ComposerIdentityMappingRule extends GateAbstractCanonRule
 
         $appMappings = array_filter(array_keys($psr4), static fn (mixed $key): bool => is_string($key) && str_starts_with($key, 'App\\'));
         if ([] === $appMappings) {
-            return $this->result('skipped', 'Package does not use the SmartResponsor App\\<Component>\\ namespace model.');
+            return $this->result('skipped', 'Package does not use the canonical App\\<Component>\\ namespace model.');
         }
 
         $component = $this->studly($tokens[0]);

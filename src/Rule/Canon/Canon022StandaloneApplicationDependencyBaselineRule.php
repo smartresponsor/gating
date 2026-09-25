@@ -62,7 +62,7 @@ final class Canon022StandaloneApplicationDependencyBaselineRule extends GateAbst
         }
 
         return [] === $missing
-            ? $this->result('passed', 'Standalone Symfony application declares the complete SmartResponsor platform dependency baseline.')
+            ? $this->result('passed', 'Standalone Symfony application declares the complete platform dependency baseline.')
             : $this->result('failed', 'Standalone Symfony application dependency baseline is incomplete.', $missing);
     }
 }
