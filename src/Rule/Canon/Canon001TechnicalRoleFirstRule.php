@@ -12,7 +12,7 @@ use App\Gating\Contract\GateRuleResult;
  */
 final class Canon001TechnicalRoleFirstRule extends GateAbstractCanonRule
 {
-    private const array ROOTS = ['Controller', 'Service', 'ServiceInterface', 'Repository', 'RepositoryInterface', 'Entity', 'DTO', 'Snapshot', 'Form', 'FormInterface', 'Policy', 'Builder', 'BuilderInterface', 'Responder', 'ResponderInterface', 'Command', 'Enum', 'Event', 'EventSubscriber', 'ValueObject', 'ValueObjectInterface', 'Exception', 'Message', 'Handler', 'Provider', 'ProviderInterface', 'Resolver', 'Factory', 'FactoryInterface', 'Voter', 'VoterInterface', 'Normalizer', 'Recorder', 'RecorderInterface', 'Verifier', 'VerifierInterface', 'Authenticator', 'Clock', 'Codec', 'Context', 'Guard', 'Invoker', 'Parser', 'Runner', 'Contract', 'Kernel', 'Registry', 'Rule', 'Console', 'Inventory', 'Profile', 'Reporter', 'Target', 'DataFixtures', 'Validator', 'ValidatorInterface', 'DependencyInjection', 'Accessor', 'Cache', 'Configurator', 'Discovery', 'Extractor', 'Filter', 'FilterInterface', 'Formatter', 'Generator', 'HandlerInterface', 'Inspector', 'InspectorInterface', 'Instantiator', 'Labeler', 'Reader', 'ReaderInterface', 'RegistryInterface', 'Renderer', 'ResolverInterface', 'Scorer', 'Stringifier', 'Trait', 'Value', 'Workflow', 'Writer', 'WriterInterface'];
+    private const array ROOTS = ['Controller', 'Service', 'ServiceInterface', 'Repository', 'RepositoryInterface', 'Entity', 'DTO', 'Snapshot', 'Form', 'FormInterface', 'Policy', 'Builder', 'BuilderInterface', 'Responder', 'ResponderInterface', 'Command', 'Enum', 'Event', 'EventSubscriber', 'ValueObject', 'ValueObjectInterface', 'Exception', 'Message', 'Handler', 'Provider', 'ProviderInterface', 'Resolver', 'Factory', 'FactoryInterface', 'Voter', 'VoterInterface', 'Normalizer', 'Recorder', 'RecorderInterface', 'Verifier', 'VerifierInterface', 'Authenticator', 'Clock', 'Codec', 'Context', 'Guard', 'Invoker', 'Parser', 'Runner', 'Contract', 'Kernel', 'Registry', 'Rule', 'Console', 'Inventory', 'Profile', 'Reporter', 'Target', 'DataFixtures', 'Validator', 'ValidatorInterface', 'DependencyInjection', 'Accessor', 'Cache', 'Configurator', 'Discovery', 'Extractor', 'Filter', 'FilterInterface', 'Formatter', 'Generator', 'HandlerInterface', 'Inspector', 'InspectorInterface', 'Instantiator', 'Labeler', 'Reader', 'ReaderInterface', 'RegistryInterface', 'Renderer', 'ResolverInterface', 'Scorer', 'Stringifier', 'Trait', 'ServiceTrait', 'Value', 'Workflow', 'Writer', 'WriterInterface'];
 
     /**
      * Returns the stable identifier used to register and report this Gating rule.
@@ -39,9 +39,21 @@ final class Canon001TechnicalRoleFirstRule extends GateAbstractCanonRule
                 continue;
             }
 
-            if (null === $root || str_ends_with($root, '.php') || !in_array($root, self::ROOTS, true)) {
+            if (null === $root || str_ends_with($root, '.php')) {
                 $hits[] = implode('/', $parts);
+                continue;
             }
+
+            if (in_array($root, self::ROOTS, true)) {
+                continue;
+            }
+
+            $declaredType = basename($file->getFilename(), '.php');
+            if (str_ends_with($declaredType, $root)) {
+                continue;
+            }
+
+            $hits[] = implode('/', $parts);
         }
 
         return [] === $hits ? $this->result('passed', 'Technical role is the first src/ namespace token.') : $this->result('failed', 'Technical role must be first under src/.', $hits);

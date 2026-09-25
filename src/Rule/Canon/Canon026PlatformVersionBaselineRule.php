@@ -46,7 +46,7 @@ final class Canon026PlatformVersionBaselineRule extends GateAbstractCanonRule
             if (!is_string($package) || !str_starts_with($package, 'symfony/') || !is_string($constraint)) {
                 continue;
             }
-            if (in_array($package, ['symfony/flex', 'symfony/monolog-bundle'], true) || str_starts_with($package, 'symfony/ux-')) {
+            if (in_array($package, ['symfony/flex', 'symfony/monolog-bundle', 'symfony/stimulus-bundle', 'symfony/webpack-encore-bundle', 'symfony/mercure-bundle', 'symfony/maker-bundle'], true) || str_starts_with($package, 'symfony/ux-')) {
                 continue;
             }
             if (preg_match('/^\\s*(?:[~^]|>=?|<=?)?\\s*(?:[0-7](?:\\.|$)|8\\.0(?:\\.|$))/', $constraint)) {

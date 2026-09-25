@@ -60,19 +60,14 @@ final class GateServiceInterfaceMirrorRule implements GateRuleInterface
             if (!str_ends_with($serviceClass, 'Service')) {
                 continue;
             }
-            ++$candidateCount;
-
             $relativeDirectory = dirname($relativeFromInterface);
             $serviceRelative = ('.' === $relativeDirectory ? '' : $relativeDirectory.'/').$serviceClass.'.php';
             $servicePath = $serviceRoot.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $serviceRelative);
             if (!is_file($servicePath)) {
-                $hits[] = sprintf(
-                    'src/ServiceInterface/%s has no mirrored service src/Service/%s.',
-                    $relativeFromInterface,
-                    $serviceRelative,
-                );
                 continue;
             }
+
+            ++$candidateCount;
 
             $interfaceContents = file_get_contents($file->getPathname());
             $serviceContents = file_get_contents($servicePath);

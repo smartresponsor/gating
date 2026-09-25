@@ -38,6 +38,21 @@ final class Canon026PlatformVersionBaselineRuleTest extends TestCase
         self::assertSame('passed', (new Canon026PlatformVersionBaselineRule())->check(new GateRuleContext($this->root))->status);
     }
 
+    public function testIndependentlyVersionedSymfonyBundlesAreExcludedFromFrameworkBaseline(): void
+    {
+        $this->writeComposer([
+            'require' => [
+                'php' => '^8.4',
+                'symfony/framework-bundle' => '^8.1',
+                'symfony/stimulus-bundle' => '^2.35',
+                'symfony/webpack-encore-bundle' => '^2.0',
+                'symfony/mercure-bundle' => '^0.3',
+            ],
+        ]);
+
+        self::assertSame('passed', (new Canon026PlatformVersionBaselineRule())->check(new GateRuleContext($this->root))->status);
+    }
+
     public function testSymfonyFrameworkBelow81StillFails(): void
     {
         $this->writeComposer([

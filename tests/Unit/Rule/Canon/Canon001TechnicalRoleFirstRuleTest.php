@@ -18,6 +18,8 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
         mkdir($this->root.'/src/Accessor/Crud', 0777, true);
         mkdir($this->root.'/src/Writer/Admin', 0777, true);
         mkdir($this->root.'/src/Invoice/Service', 0777, true);
+        mkdir($this->root.'/src/Catalog/Admin', 0777, true);
+        mkdir($this->root.'/src/ServiceTrait/Admin', 0777, true);
     }
 
     protected function tearDown(): void
@@ -26,6 +28,8 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
             'src/Accessor/Crud/ManageEntityFieldAccessor.php',
             'src/Writer/Admin/ManageGeneratedCrudControllerWriter.php',
             'src/Invoice/Service/InvoiceCalculator.php',
+            'src/Catalog/Admin/AdministrationServiceToolCatalog.php',
+            'src/ServiceTrait/Admin/AdministrationServiceSectionAnchorSyncToolHandlerTrait.php',
         ] as $relative) {
             @unlink($this->root.'/'.$relative);
         }
@@ -36,6 +40,10 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
         @rmdir($this->root.'/src/Writer');
         @rmdir($this->root.'/src/Invoice/Service');
         @rmdir($this->root.'/src/Invoice');
+        @rmdir($this->root.'/src/Catalog/Admin');
+        @rmdir($this->root.'/src/Catalog');
+        @rmdir($this->root.'/src/ServiceTrait/Admin');
+        @rmdir($this->root.'/src/ServiceTrait');
         @rmdir($this->root.'/src');
         @rmdir($this->root);
     }
@@ -44,6 +52,23 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
     {
         file_put_contents($this->root.'/src/Accessor/Crud/ManageEntityFieldAccessor.php', "<?php\nfinal class ManageEntityFieldAccessor {}\n");
         file_put_contents($this->root.'/src/Writer/Admin/ManageGeneratedCrudControllerWriter.php', "<?php\nfinal class ManageGeneratedCrudControllerWriter {}\n");
+
+        self::assertSame('passed', (new Canon001TechnicalRoleFirstRule())->check(new GateRuleContext($this->root))->status);
+    }
+
+    public function testUnknownButRoleShapedRootPasses(): void
+    {
+        file_put_contents($this->root.'/src/Catalog/Admin/AdministrationServiceToolCatalog.php', "<?php\nfinal class AdministrationServiceToolCatalog {}\n");
+
+        self::assertSame('passed', (new Canon001TechnicalRoleFirstRule())->check(new GateRuleContext($this->root))->status);
+    }
+
+    public function testCompositeTechnicalRoleRootPasses(): void
+    {
+        file_put_contents(
+            $this->root.'/src/ServiceTrait/Admin/AdministrationServiceSectionAnchorSyncToolHandlerTrait.php',
+            "<?php\ntrait AdministrationServiceSectionAnchorSyncToolHandlerTrait {}\n",
+        );
 
         self::assertSame('passed', (new Canon001TechnicalRoleFirstRule())->check(new GateRuleContext($this->root))->status);
     }

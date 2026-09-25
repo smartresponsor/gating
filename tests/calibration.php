@@ -505,6 +505,15 @@ PHPFILE);
     $mirror = (new GateServiceInterfaceMirrorRule())->check(new GateRuleContext($root, ['component' => ['namespace' => 'App']]));
     $assert('skipped' === $mirror->status, 'Standalone interfaces under ServiceInterface must not be forced into a synthetic Service pair by the generic mirror rule.');
 
+    unlink($root.'/src/ServiceInterface/Example/DemoInvariantInterface.php');
+    file_put_contents($root.'/src/ServiceInterface/Example/DemoStandaloneServiceInterface.php', <<<'PHPFILE'
+<?php
+namespace App\ServiceInterface\Example;
+interface DemoStandaloneServiceInterface { public function run(): void; }
+PHPFILE);
+    $mirror = (new GateServiceInterfaceMirrorRule())->check(new GateRuleContext($root, ['component' => ['namespace' => 'App']]));
+    $assert('skipped' === $mirror->status, 'Standalone contracts ending in ServiceInterface must not require a synthetic mirrored service.');
+
     $generatedReference = new Canon037GeneratedReferenceArtifactRule();
     $generatedReferenceRoot = $root.'/generated-reference';
     mkdir($generatedReferenceRoot.'/config', 0777, true);
