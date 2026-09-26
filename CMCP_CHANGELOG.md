@@ -148,3 +148,12 @@ The canonical `App\\Gating\\` namespace migration and owner-side consumer-policy
 - Added Canon055 root exclusions for `.git`, `.idea`, `.gating`, `node_modules`, `public/build`, `public/bundles`, `var`, and `vendor`.
 - Added a regression test proving generated documentation under `var/` does not participate in current human-facing identity enforcement.
 - Verification: unit suite PASS (53 tests / 92 assertions), PHPStan PASS, PHP-CS-Fixer PASS, full `composer quality` PASS with 0 failures/warnings, and Rewarding `composer gate` PASS with 0 failures/warnings.
+
+## 2026-09-25 — Canon001 / Canon026 executable alignment
+
+- Re-read normative Canon001 and Canon026 before changing executable enforcement.
+- Canon001 explicitly defines its role-root list as open rather than closed; added `Projection` and `ProjectionInterface` as recognized technical-role roots and regression coverage for `src/Projection/`.
+- Canon026 explicitly excludes independently versioned Symfony ecosystem packages from Framework-major interpretation; excluded `symfony/*-contracts` and `symfony/polyfill-*` from the Symfony 8.1 Framework baseline check.
+- Added regression coverage proving `symfony/event-dispatcher-contracts:^3.6`, `symfony/service-contracts:^3.6`, and `symfony/polyfill-php84:^1.31` coexist with a canonical Symfony Framework 8.1 baseline.
+- Gating calibration tests PASS; changed-PHP lint PASS for the four touched files; Gating self-check PASS with 0 failures/warnings.
+- Downstream Vendoring administering sweep now passes Canon001 and Canon026 and completes at 71 rules, 0 failures, 6 warnings, 12 skipped.

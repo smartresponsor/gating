@@ -20,6 +20,7 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
         mkdir($this->root.'/src/Invoice/Service', 0777, true);
         mkdir($this->root.'/src/Catalog/Admin', 0777, true);
         mkdir($this->root.'/src/ServiceTrait/Admin', 0777, true);
+        mkdir($this->root.'/src/Projection', 0777, true);
     }
 
     protected function tearDown(): void
@@ -30,6 +31,7 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
             'src/Invoice/Service/InvoiceCalculator.php',
             'src/Catalog/Admin/AdministrationServiceToolCatalog.php',
             'src/ServiceTrait/Admin/AdministrationServiceSectionAnchorSyncToolHandlerTrait.php',
+            'src/Projection/VendorPublicProfileSummary.php',
         ] as $relative) {
             @unlink($this->root.'/'.$relative);
         }
@@ -44,6 +46,7 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
         @rmdir($this->root.'/src/Catalog');
         @rmdir($this->root.'/src/ServiceTrait/Admin');
         @rmdir($this->root.'/src/ServiceTrait');
+        @rmdir($this->root.'/src/Projection');
         @rmdir($this->root.'/src');
         @rmdir($this->root);
     }
@@ -69,6 +72,13 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
             $this->root.'/src/ServiceTrait/Admin/AdministrationServiceSectionAnchorSyncToolHandlerTrait.php',
             "<?php\ntrait AdministrationServiceSectionAnchorSyncToolHandlerTrait {}\n",
         );
+
+        self::assertSame('passed', (new Canon001TechnicalRoleFirstRule())->check(new GateRuleContext($this->root))->status);
+    }
+
+    public function testProjectionTechnicalRoleRootPasses(): void
+    {
+        file_put_contents($this->root.'/src/Projection/VendorPublicProfileSummary.php', "<?php\nfinal class VendorPublicProfileSummary {}\n");
 
         self::assertSame('passed', (new Canon001TechnicalRoleFirstRule())->check(new GateRuleContext($this->root))->status);
     }

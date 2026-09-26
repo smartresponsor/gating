@@ -53,6 +53,21 @@ final class Canon026PlatformVersionBaselineRuleTest extends TestCase
         self::assertSame('passed', (new Canon026PlatformVersionBaselineRule())->check(new GateRuleContext($this->root))->status);
     }
 
+    public function testSymfonyContractsAndPolyfillsUseIndependentVersioning(): void
+    {
+        $this->writeComposer([
+            'require' => [
+                'php' => '^8.4',
+                'symfony/framework-bundle' => '^8.1',
+                'symfony/event-dispatcher-contracts' => '^3.6',
+                'symfony/service-contracts' => '^3.6',
+                'symfony/polyfill-php84' => '^1.31',
+            ],
+        ]);
+
+        self::assertSame('passed', (new Canon026PlatformVersionBaselineRule())->check(new GateRuleContext($this->root))->status);
+    }
+
     public function testSymfonyFrameworkBelow81StillFails(): void
     {
         $this->writeComposer([
