@@ -21,6 +21,8 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
         mkdir($this->root.'/src/Catalog/Admin', 0777, true);
         mkdir($this->root.'/src/ServiceTrait/Admin', 0777, true);
         mkdir($this->root.'/src/Projection', 0777, true);
+        mkdir($this->root.'/src/Calculator', 0777, true);
+        mkdir($this->root.'/src/CalculatorInterface', 0777, true);
     }
 
     protected function tearDown(): void
@@ -32,6 +34,8 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
             'src/Catalog/Admin/AdministrationServiceToolCatalog.php',
             'src/ServiceTrait/Admin/AdministrationServiceSectionAnchorSyncToolHandlerTrait.php',
             'src/Projection/VendorPublicProfileSummary.php',
+            'src/Calculator/CommissionCalculationEngine.php',
+            'src/CalculatorInterface/CommissionCalculationEngineInterface.php',
         ] as $relative) {
             @unlink($this->root.'/'.$relative);
         }
@@ -47,6 +51,8 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
         @rmdir($this->root.'/src/ServiceTrait/Admin');
         @rmdir($this->root.'/src/ServiceTrait');
         @rmdir($this->root.'/src/Projection');
+        @rmdir($this->root.'/src/Calculator');
+        @rmdir($this->root.'/src/CalculatorInterface');
         @rmdir($this->root.'/src');
         @rmdir($this->root);
     }
@@ -79,6 +85,14 @@ final class Canon001TechnicalRoleFirstRuleTest extends TestCase
     public function testProjectionTechnicalRoleRootPasses(): void
     {
         file_put_contents($this->root.'/src/Projection/VendorPublicProfileSummary.php', "<?php\nfinal class VendorPublicProfileSummary {}\n");
+
+        self::assertSame('passed', (new Canon001TechnicalRoleFirstRule())->check(new GateRuleContext($this->root))->status);
+    }
+
+    public function testCalculatorTechnicalRoleRootsPass(): void
+    {
+        file_put_contents($this->root.'/src/Calculator/CommissionCalculationEngine.php', "<?php\nfinal class CommissionCalculationEngine {}\n");
+        file_put_contents($this->root.'/src/CalculatorInterface/CommissionCalculationEngineInterface.php', "<?php\ninterface CommissionCalculationEngineInterface {}\n");
 
         self::assertSame('passed', (new Canon001TechnicalRoleFirstRule())->check(new GateRuleContext($this->root))->status);
     }
