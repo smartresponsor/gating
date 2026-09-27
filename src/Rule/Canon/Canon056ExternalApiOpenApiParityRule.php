@@ -261,35 +261,75 @@ final class Canon056ExternalApiOpenApiParityRule extends GateAbstractCanonRule
     /** @return list<string> */
     private function openApiCandidates(GateRuleContext $context): array
     {
+        $subjectPrefix = $this->subjectPrefix($context);
+        if (null === $subjectPrefix) {
+            return [];
+        }
+
         foreach (['canonical_openapi_path', 'openapi_contract_path', 'openapi_path', 'api_openapi_path'] as $key) {
             $declared = $this->profileString($context, $key);
-            if (null !== $declared && is_file($context->targetPath.DIRECTORY_SEPARATOR.$declared)) {
-                return [str_replace('\\', '/', $declared)];
+            if (null === $declared) {
+                continue;
             }
+
+            $declared = ltrim(str_replace('\\', '/', $declared), '/');
+            if (is_file($context->targetPath.DIRECTORY_SEPARATOR.$declared) && $this->isCanonicalOpenApiSource($declared, $subjectPrefix)) {
+                return [$declared];
+            }
+
+            return [];
+        }
+
+        $openApiRoot = $context->targetPath.DIRECTORY_SEPARATOR.'config'.DIRECTORY_SEPARATOR.'openapi';
+        if (!is_dir($openApiRoot)) {
+            return [];
         }
 
         $candidates = [];
-        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($context->targetPath, \FilesystemIterator::SKIP_DOTS));
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($openApiRoot, \FilesystemIterator::SKIP_DOTS));
         foreach ($iterator as $file) {
             if (!$file instanceof \SplFileInfo || !$file->isFile()) {
                 continue;
             }
 
-            $path = str_replace('\\', '/', $file->getPathname());
-            if ($this->isIgnoredPath($path)) {
-                continue;
-            }
-
-            $extension = strtolower($file->getExtension());
-            $basename = strtolower($file->getBasename());
-            if (in_array($extension, ['yaml', 'yml', 'json'], true) && str_contains($basename, 'openapi')) {
-                $candidates[] = $this->relative($context, $file->getPathname());
+            $relative = $this->relative($context, $file->getPathname());
+            if ($this->isCanonicalOpenApiSource($relative, $subjectPrefix)) {
+                $candidates[] = $relative;
             }
         }
 
         sort($candidates);
 
         return $candidates;
+    }
+
+    private function subjectPrefix(GateRuleContext $context): ?string
+    {
+        $composerPath = $context->targetPath.'/composer.json';
+        if (!is_file($composerPath)) {
+            return null;
+        }
+
+        $composer = json_decode((string) file_get_contents($composerPath), true);
+        if (!is_array($composer) || !is_string($composer['name'] ?? null)) {
+            return null;
+        }
+
+        $tokens = explode('/', strtolower($composer['name']));
+        if (2 !== count($tokens) || '' === $tokens[1]) {
+            return null;
+        }
+
+        return str_replace('-', '_', $tokens[1]).'_';
+    }
+
+    private function isCanonicalOpenApiSource(string $path, string $subjectPrefix): bool
+    {
+        $normalized = ltrim(str_replace('\\', '/', $path), '/');
+        $basename = strtolower(basename($normalized));
+        $basename = str_ends_with($basename, '.yml') ? substr($basename, 0, -4).'.yaml' : $basename;
+
+        return str_starts_with($normalized, 'config/openapi/') && str_starts_with($basename, $subjectPrefix) && str_ends_with($basename, '_openapi.yaml');
     }
 
     /** @return array<string,mixed>|null */
