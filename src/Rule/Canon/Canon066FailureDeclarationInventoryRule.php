@@ -20,6 +20,7 @@ final class Canon066FailureDeclarationInventoryRule extends GateAbstractCanonRul
         'src/DTO/OperationFailureInventoryDTO.php',
         'src/Registry/FailureRegistry.php',
         'src/Inventory/OperationFailureInventory.php',
+        'src/Inventory/OperationFailureInventoryExporter.php',
     ];
 
     public function id(): string

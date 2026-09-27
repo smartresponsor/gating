@@ -53,6 +53,7 @@ final class Canon064To066FailingArchitectureRuleTest extends TestCase
             'src/DTO/OperationFailureInventoryDTO.php',
             'src/Registry/FailureRegistry.php',
             'src/Inventory/OperationFailureInventory.php',
+            'src/Inventory/OperationFailureInventoryExporter.php',
         ] as $relative) {
             $path = $this->root.'/'.$relative;
             if (!is_dir(dirname($path))) {
