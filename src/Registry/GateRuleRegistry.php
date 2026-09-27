@@ -63,6 +63,8 @@ use App\Gating\Rule\Canon\Canon052GatingIntegrationRule;
 use App\Gating\Rule\Canon\Canon053SiblingComposerSymlinkIsolationRule;
 use App\Gating\Rule\Canon\Canon054DoctrinePhysicalIdentifierNamingRule;
 use App\Gating\Rule\Canon\Canon055PlatformIdentityTerminologyRule;
+use App\Gating\Rule\Canon\Canon056ExternalApiOpenApiParityRule;
+use App\Gating\Rule\Canon\Canon057ExternalApiVersionPrefixRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
@@ -144,6 +146,8 @@ final readonly class GateRuleRegistry
             new Canon053SiblingComposerSymlinkIsolationRule(),
             new Canon054DoctrinePhysicalIdentifierNamingRule(),
             new Canon055PlatformIdentityTerminologyRule(),
+            new Canon056ExternalApiOpenApiParityRule(),
+            new Canon057ExternalApiVersionPrefixRule(),
             new GateCanonRuleMirrorRule(),
             new GateProfileContractRule(),
             new GateForbiddenArchitectureRule(),
@@ -254,6 +258,8 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.053.sibling_composer_symlink_isolation', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Rejects sibling Composer symlinks except Gating, Cruding, Viewing, and Interfacing.'],
             ['id' => 'canon.054.doctrine_physical_identifier_naming', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires lower_snake_case Doctrine physical identifiers, underscore naming strategy, and rejects legacy sr_ table ownership.'],
             ['id' => 'canon.055.platform_identity_terminology', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Rejects consumer aliases used as platform/shared ecosystem identity while allowing explicit consumer/domain context and machine locators.'],
+            ['id' => 'canon.056.external_api_openapi_parity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Mirrors external runtime API paths with canonical OpenAPI paths and reports method-level drift.'],
+            ['id' => 'canon.057.external_api_version_prefix', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires versioned external API route paths to place vN immediately after /api.'],
             ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],
