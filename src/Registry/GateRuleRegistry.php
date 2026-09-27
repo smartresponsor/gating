@@ -71,6 +71,9 @@ use App\Gating\Rule\Canon\Canon060OpenApiVersionPrefixRule;
 use App\Gating\Rule\Canon\Canon061OpenApiNelmioProducerDependencyRule;
 use App\Gating\Rule\Canon\Canon062OpenApiProfileCanonicalPathAliasRule;
 use App\Gating\Rule\Canon\Canon063ExternalApiMethodParityRule;
+use App\Gating\Rule\Canon\Canon064FailureContractOwnershipRule;
+use App\Gating\Rule\Canon\Canon065NoFrameworkFailureReimplementationRule;
+use App\Gating\Rule\Canon\Canon066FailureDeclarationInventoryRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
@@ -160,6 +163,9 @@ final readonly class GateRuleRegistry
             new Canon061OpenApiNelmioProducerDependencyRule(),
             new Canon062OpenApiProfileCanonicalPathAliasRule(),
             new Canon063ExternalApiMethodParityRule(),
+            new Canon064FailureContractOwnershipRule(),
+            new Canon065NoFrameworkFailureReimplementationRule(),
+            new Canon066FailureDeclarationInventoryRule(),
             new GateCanonRuleMirrorRule(),
             new GateProfileContractRule(),
             new GateForbiddenArchitectureRule(),
@@ -278,6 +284,9 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.061.openapi_nelmio_producer_dependency', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires OpenAPI-owning repositories to declare direct nelmio/api-doc-bundle dependency.'],
             ['id' => 'canon.062.openapi_profile_canonical_path_alias', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Prevents conflicting OpenAPI profile path declarations and prefers canonical_openapi_path.'],
             ['id' => 'canon.063.external_api_method_parity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires bidirectional METHOD + path parity between runtime external API routes and canonical OpenAPI operations.'],
+            ['id' => 'canon.064.failure_contract_ownership', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Keeps the Failing mechanism consumer-agnostic while consumers own concrete failure vocabulary.'],
+            ['id' => 'canon.065.no_framework_failure_reimplementation', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Allows Symfony/RFC 9457 integration but rejects known framework error-handling replacement machinery in Failing.'],
+            ['id' => 'canon.066.failure_declaration_inventory', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires explicit failure declarations and deterministic operation failure inventory primitives.'],
             ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],
