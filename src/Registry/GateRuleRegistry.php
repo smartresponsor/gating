@@ -68,6 +68,7 @@ use App\Gating\Rule\Canon\Canon057ExternalApiVersionPrefixRule;
 use App\Gating\Rule\Canon\Canon058CanonicalOpenApiSourceRule;
 use App\Gating\Rule\Canon\Canon059OpenApiParityCanonicalSourceRule;
 use App\Gating\Rule\Canon\Canon060OpenApiVersionPrefixRule;
+use App\Gating\Rule\Canon\Canon061OpenApiNelmioProducerDependencyRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
@@ -154,6 +155,7 @@ final readonly class GateRuleRegistry
             new Canon058CanonicalOpenApiSourceRule(),
             new Canon059OpenApiParityCanonicalSourceRule(),
             new Canon060OpenApiVersionPrefixRule(),
+            new Canon061OpenApiNelmioProducerDependencyRule(),
             new GateCanonRuleMirrorRule(),
             new GateProfileContractRule(),
             new GateForbiddenArchitectureRule(),
@@ -269,6 +271,7 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.058.canonical_openapi_source', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires canonical OpenAPI source to live under config/openapi with a subject-prefixed YAML filename.'],
             ['id' => 'canon.059.openapi_parity_canonical_source', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires API/OpenAPI parity to consume only the Canon058 canonical OpenAPI source.'],
             ['id' => 'canon.060.openapi_version_prefix', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires versioned OpenAPI paths to place vN immediately after /api.'],
+            ['id' => 'canon.061.openapi_nelmio_producer_dependency', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires OpenAPI-owning repositories to declare direct nelmio/api-doc-bundle dependency.'],
             ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],
