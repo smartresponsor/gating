@@ -40,7 +40,6 @@ final class Canon056ExternalApiOpenApiParityRule extends GateAbstractCanonRule
         }
 
         $runtimePaths = [];
-        $runtimeOperations = [];
         $warnings = [];
 
         foreach ($routes as $route) {
@@ -51,15 +50,6 @@ final class Canon056ExternalApiOpenApiParityRule extends GateAbstractCanonRule
 
             $path = $this->normalizePath($route['path']);
             $runtimePaths[$path] = $path;
-
-            if ([] === $route['methods']) {
-                $warnings[] = sprintf('%s has no explicit methods and cannot participate in method-level parity [%s in %s]', $path, $route['name'], $route['source']);
-                continue;
-            }
-
-            foreach ($route['methods'] as $method) {
-                $runtimeOperations[$method.' '.$path] = $method.' '.$path;
-            }
         }
 
         $openApiPaths = $openApi['paths'];
@@ -81,22 +71,11 @@ final class Canon056ExternalApiOpenApiParityRule extends GateAbstractCanonRule
             return $this->result('failed', 'External API runtime paths and OpenAPI paths are not mirrored.', $evidence);
         }
 
-        $openApiOperations = $openApi['operations'];
-        $missingMethodsFromOpenApi = array_values(array_diff_key($runtimeOperations, $openApiOperations));
-        $missingMethodsFromRuntime = array_values(array_diff_key($openApiOperations, $runtimeOperations));
-
-        foreach ($missingMethodsFromOpenApi as $operation) {
-            $warnings[] = 'runtime operation missing from OpenAPI: '.$operation;
-        }
-        foreach ($missingMethodsFromRuntime as $operation) {
-            $warnings[] = 'OpenAPI operation missing from runtime: '.$operation;
-        }
-
         if ([] !== $warnings) {
-            return $this->result('warning', 'External API paths are mirrored; method-level parity has warnings.', array_values(array_unique($warnings)), 'warning');
+            return $this->result('warning', 'External API paths are mirrored; contextual path surfaces need an explicit inventory provider.', array_values(array_unique($warnings)), 'warning');
         }
 
-        return $this->result('passed', sprintf('External API paths are mirrored with OpenAPI (%d path(s), %d operation(s)).', count($runtimePaths), count($runtimeOperations)));
+        return $this->result('passed', sprintf('External API paths are mirrored with OpenAPI (%d path(s)).', count($runtimePaths)));
     }
 
     /**

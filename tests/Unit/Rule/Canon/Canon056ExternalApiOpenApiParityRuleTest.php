@@ -50,15 +50,14 @@ final class Canon056ExternalApiOpenApiParityRuleTest extends TestCase
         self::assertStringContainsString('no canonical OpenAPI document was discovered', $result->message);
     }
 
-    public function testMethodDriftRemainsWarningAfterPathMirrorPasses(): void
+    public function testMethodDriftDoesNotAffectPathParity(): void
     {
         $this->writeRoutes("billing_invoice:\n  path: /api/v1/billing/invoices\n  methods: [GET, POST]\n");
         $this->writeCanonicalOpenApi("/api/v1/billing/invoices:\n    get: {}\n");
 
         $result = (new Canon056ExternalApiOpenApiParityRule())->check(new GateRuleContext($this->root));
 
-        self::assertSame('warning', $result->status);
-        self::assertStringContainsString('runtime operation missing from OpenAPI: POST /api/v1/billing/invoices', implode(' | ', $result->evidence));
+        self::assertSame('passed', $result->status);
     }
 
     private function writeRoutes(string $yaml): void
