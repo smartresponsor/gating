@@ -423,17 +423,6 @@ final class Canon056ExternalApiOpenApiParityRule extends GateAbstractCanonRule
         return '/' === $normalized ? '/' : rtrim($normalized, '/');
     }
 
-    private function isIgnoredPath(string $path): bool
-    {
-        foreach (['/.git/', '/vendor/', '/node_modules/', '/var/', '/.gating/', '/.idea/'] as $ignored) {
-            if (str_contains($path, $ignored)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     /**
      * @param list<array{name:string,path:string,methods:list<string>,source:string,grammar_backed:bool}> $routes
      *
