@@ -46,6 +46,31 @@ final class Canon064To066FailingArchitectureRuleTest extends TestCase
 
     public function testCanon066PassesWithRequiredOwnerPrimitives(): void
     {
+        $files = [
+            'src/Contract/FailureProviderInterface.php' => "<?php\n",
+            'src/Contract/OperationFailureInventoryProviderInterface.php' => "<?php\n",
+            'src/DTO/FailureDefinitionDTO.php' => "<?php\n",
+            'src/DTO/OperationFailureInventoryDTO.php' => "<?php\nfinal readonly class OperationFailureInventoryDTO { public function __construct(public bool \$complete = false) {} }\n",
+            'src/Registry/FailureRegistry.php' => "<?php\n",
+            'src/Inventory/OperationFailureInventory.php' => "<?php\nfinal class OperationFailureInventory { public function coverage(): array { return []; } }\n",
+            'src/Inventory/OperationFailureInventoryExporter.php' => "<?php\nfinal class OperationFailureInventoryExporter { public const int SCHEMA_VERSION = 2; public function export(): array { \$coverage = []; return ['coverage' => \$coverage]; } }\n",
+        ];
+
+        foreach ($files as $relative => $contents) {
+            $path = $this->root.'/'.$relative;
+            if (!is_dir(dirname($path))) {
+                mkdir(dirname($path), 0777, true);
+            }
+            file_put_contents($path, $contents);
+        }
+
+        $result = (new Canon066FailureDeclarationInventoryRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('passed', $result->status);
+    }
+
+    public function testCanon066RejectsOwnerWithoutCompletenessSemantics(): void
+    {
         foreach ([
             'src/Contract/FailureProviderInterface.php',
             'src/Contract/OperationFailureInventoryProviderInterface.php',
@@ -64,7 +89,8 @@ final class Canon064To066FailingArchitectureRuleTest extends TestCase
 
         $result = (new Canon066FailureDeclarationInventoryRule())->check(new GateRuleContext($this->root));
 
-        self::assertSame('passed', $result->status);
+        self::assertSame('failed', $result->status);
+        self::assertSame('Failing completeness semantics are not canonical.', $result->message);
     }
 
     private function removeTree(string $path): void

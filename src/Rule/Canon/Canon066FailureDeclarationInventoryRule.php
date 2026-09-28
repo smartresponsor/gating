@@ -42,8 +42,27 @@ final class Canon066FailureDeclarationInventoryRule extends GateAbstractCanonRul
             }
         }
 
-        return [] === $missing
-            ? $this->result('passed', 'Failing exposes explicit declaration and deterministic operation inventory primitives.')
-            : $this->result('failed', 'Failing owner is missing deterministic declaration/inventory primitives.', $missing);
+        if ([] !== $missing) {
+            return $this->result('failed', 'Failing owner is missing deterministic declaration/inventory primitives.', $missing);
+        }
+
+        $violations = [];
+        $dto = (string) file_get_contents($context->targetPath.'/src/DTO/OperationFailureInventoryDTO.php');
+        $inventory = (string) file_get_contents($context->targetPath.'/src/Inventory/OperationFailureInventory.php');
+        $exporter = (string) file_get_contents($context->targetPath.'/src/Inventory/OperationFailureInventoryExporter.php');
+
+        if (1 !== preg_match('/public\\s+bool\\s+\\$complete\\s*=\\s*false/', $dto)) {
+            $violations[] = 'OperationFailureInventoryDTO must default operation completeness to false.';
+        }
+        if (1 !== preg_match('/public\\s+function\\s+coverage\\s*\\(\\s*\\)\\s*:\\s*array/', $inventory)) {
+            $violations[] = 'OperationFailureInventory must expose operation-level coverage independently of failure rows.';
+        }
+        if (1 !== preg_match('/SCHEMA_VERSION\\s*=\\s*2/', $exporter) || !str_contains($exporter, "'coverage' => \$coverage")) {
+            $violations[] = 'OperationFailureInventoryExporter must expose schema v2 with explicit coverage.';
+        }
+
+        return [] === $violations
+            ? $this->result('passed', 'Failing exposes deterministic failure inventory with explicit partial/complete coverage semantics.')
+            : $this->result('failed', 'Failing completeness semantics are not canonical.', $violations);
     }
 }
