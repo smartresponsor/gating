@@ -71,7 +71,7 @@ final class Canon029MandatoryPhpQualityToolingRule extends GateAbstractCanonRule
         }
 
         return [] === $hits
-            ? $this->result('passed', 'PHP-CS-Fixer and PHPStan are installed, configured, and executable through Composer scripts.')
+            ? $this->result('passed', 'Repository-local PHP-CS-Fixer and PHPStan tooling is green; external Inspecting verification is orchestration-owned and is not evaluated from target Composer dependencies.')
             : $this->result('failed', 'Mandatory PHP quality tooling contract is incomplete.', $hits);
     }
 }
