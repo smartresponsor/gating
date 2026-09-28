@@ -23,6 +23,7 @@ final class Canon022StandaloneApplicationDependencyBaselineRule extends GateAbst
         'viewing/view',
         'interfacing/interface',
         'objecting/object',
+        'failing/failure',
         'easycorp/easyadmin-bundle',
     ];
 
@@ -61,8 +62,28 @@ final class Canon022StandaloneApplicationDependencyBaselineRule extends GateAbst
             }
         }
 
+        $prodPath = $context->targetPath.'/composer.prod.json';
+        $production = is_file($prodPath) ? json_decode((string) file_get_contents($prodPath), true) : null;
+        if (!is_array($production)) {
+            $missing[] = 'composer.prod.json must be present and valid for the standalone runtime baseline.';
+        } else {
+            $productionRequire = is_array($production['require'] ?? null) ? $production['require'] : [];
+            foreach (self::REQUIRED as $package) {
+                if (!array_key_exists($package, $productionRequire)) {
+                    $missing[] = 'composer.prod.json:require is missing direct runtime dependency '.$package;
+                }
+            }
+        }
+
+        $bundles = (string) file_get_contents($context->targetPath.'/config/bundles.php');
+        if (!str_contains($bundles, 'App\\Failing\\FailingBundle::class')
+            && !str_contains($bundles, "'App\\Failing\\FailingBundle'")
+            && !str_contains($bundles, '"App\\Failing\\FailingBundle"')) {
+            $missing[] = 'config/bundles.php must register App\\Failing\\FailingBundle for the mandatory failure runtime.';
+        }
+
         return [] === $missing
-            ? $this->result('passed', 'Standalone Symfony application declares the complete platform dependency baseline.')
+            ? $this->result('passed', 'Standalone Symfony application declares and activates the complete platform dependency baseline.')
             : $this->result('failed', 'Standalone Symfony application dependency baseline is incomplete.', $missing);
     }
 }
