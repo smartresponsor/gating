@@ -20,7 +20,7 @@ final class Canon057ExternalApiVersionPrefixRule extends GateAbstractCanonRule
 
     public function check(GateRuleContext $context): GateRuleResult
     {
-        $routes = (new GateRouteDiscovery())->discover($context->targetPath);
+        $routes = new GateRouteDiscovery()->discover($context->targetPath);
         if ([] === $routes) {
             return $this->result('skipped', 'No Symfony route paths were discovered.');
         }

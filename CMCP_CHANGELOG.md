@@ -157,3 +157,41 @@ The canonical `App\\Gating\\` namespace migration and owner-side consumer-policy
 - Added regression coverage proving `symfony/event-dispatcher-contracts:^3.6`, `symfony/service-contracts:^3.6`, and `symfony/polyfill-php84:^1.31` coexist with a canonical Symfony Framework 8.1 baseline.
 - Gating calibration tests PASS; changed-PHP lint PASS for the four touched files; Gating self-check PASS with 0 failures/warnings.
 - Downstream Vendoring administering sweep now passes Canon001 and Canon026 and completes at 71 rules, 0 failures, 6 warnings, 12 skipped.
+
+## 2026-09-28 — Inspecting remediation baseline
+
+### Reconnaissance baseline
+
+- Task baseline: branch `master`, HEAD `54f203f7b2fb85ca213137f9ca4d9ce53617d8da`, upstream `origin/master`, ahead/behind `0/0`.
+- Preserved pre-existing in-scope dirty work without reset/stash/clean: `.gating/quality/README.md`, `src/Registry/GateRuleRegistry.php`, and `src/Rule/Canon/Canon029MandatoryPhpQualityToolingRule.php`. Their diff aligns the repository-local/external Inspecting ownership wording and is not silently absorbed into this remediation.
+- Read repository contracts and execution surfaces: `AGENTS.md`, `README.md`, `composer.json`, Composer scripts, current Git diff/status, relevant rule implementations/tests, and this journal.
+- Read dependency-contour contracts from Objecting, Cruding, Viewing, and Interfacing. Consistent with the existing 2026-09-21 repository decision, Gating is infrastructure tooling rather than a standalone Symfony application consumer, so application-runtime dependency installation remains non-applicable; no fake Composer dependency is introduced.
+- Read normative Canonization material: `Canon029MandatoryPhpQualityToolingRule.md`, `Canon042BehavioralUiCoverageRule.md`, `Canon052GatingIntegrationRule.md`, `Canon054DoctrinePhysicalIdentifierNamingRule.md`, `GUARD_MATRIX.md`, and architecture README material. Canonization remains read-only.
+- Consumed the supplied fresh Inspecting RED report at `.canon-scanning/reports/20260928-030002/repositories/Gating.inspecting.json` as the initial evidence baseline instead of duplicating the unchanged scan.
+- Inspecting baseline: 43 findings total, 5 high / 38 medium; Semgrep reports 0 findings and 0 engine errors. High cyclomatic-complexity hotspots are `Canon042BehavioralUiCoverageRule::check()` (32), `Canon052GatingIntegrationRule::check()` (35), `Canon054DoctrinePhysicalIdentifierNamingRule::check()` (30), `GateCanonRuleMirrorRule::check()` (30), and `GateProfileContractRule::check()` (53).
+
+### Market / maturity contour
+
+- Mature policy-as-code systems separate policy decision logic from enforcement/integration, keep rules testable, and make decision evidence auditable. For Gating, the corresponding RC expectation is small deterministic rule methods with explicit evidence extraction and stable result semantics rather than monolithic condition trees.
+- RC-critical workstream: decompose the five high-severity rule methods without changing canon semantics, add/retain deterministic regression coverage, run repository quality gates, then re-run Inspecting because the inspected fingerprint changed.
+- Growth workstream (non-blocking for this RC): richer rule-level diagnostics/telemetry and generated policy catalogs can improve DX, but no speculative control-plane or SaaS-style policy distribution belongs in this remediation.
+
+### Material risks and gates
+
+- Primary risk is semantic drift while extracting helpers from executable canon rules; preserve messages, status levels, evidence ordering, and applicability.
+- Do not modify sibling repositories or the supplied Canonization/Inspecting evidence.
+- Required verification: targeted PHP/unit coverage where available, `composer cs:check`, `composer phpstan`, `composer rector:check`, `composer test`, `composer test:unit`, `composer gate`, Composer validation, post-mutation Inspecting, and final Git status/diff/upstream inspection.
+
+### Material implementation and verification
+
+- Decomposed the five initial high-severity Inspecting hotspots into focused deterministic helpers without changing their public rule IDs, result severity semantics, or normative responsibility: Canon042 evidence applicability/provenance/metrics, Canon052 consumer integration facets, Canon054 Doctrine evidence facets, Canonization/Gating mirror parsing/validation, and profile-contract field/list validation.
+- Closed the existing Rector tail in Canon057/058/059 using the repository-owned Rector rules, then normalized the resulting code with PHP-CS-Fixer.
+- Classified the three pre-existing Canon029/Inspecting-ownership edits as coherent, valuable, and in-scope: they match the consulted Canon029 normative text and are covered by the same successful repository verification. They are preserved for an explicit commit rather than discarded or silently rewritten.
+- `composer validate --strict --check-lock`: GREEN.
+- `composer test:unit`: GREEN, 101 tests / 167 assertions.
+- `composer test:coverage`: GREEN, 101 tests / 167 assertions under Xdebug branch coverage.
+- Full `composer quality`: GREEN; PHP-CS-Fixer 0 changes, PHPStan 0 errors, Rector dry-run GREEN, calibration GREEN, Gating self-check 9 rules / 0 failed / 0 warning / 0 skipped.
+- Post-mutation Inspecting report: `D:\PhpstormProjects\www\Inspecting\.inspecting\reports\D--PhpstormProjects-www-Gating-20260928-101316.json`.
+- Inspecting delta: findings 43 -> 34; high severity 5 -> 0; max cyclomatic complexity 53 -> 23; PHPStan errors 0; Semgrep findings/errors 0. Remaining 34 findings are medium php-structure maintainability/complexity observations and are not promoted by an applicable hard canon/gate in this task.
+- Runtime/browser/visual verification is not applicable: this remediation changes executable policy internals and repository documentation only, with no user-observable browser/mobile UI, navigation, form, or interaction surface.
+- Git fetch after verification: `origin/master` remains synchronized with local baseline before commit (ahead/behind 0/0); no reconciliation conflict is present.

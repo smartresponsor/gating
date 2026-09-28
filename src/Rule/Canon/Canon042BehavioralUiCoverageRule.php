@@ -35,14 +35,9 @@ final class Canon042BehavioralUiCoverageRule extends GateAbstractCanonRule
 
     public function check(GateRuleContext $context): GateRuleResult
     {
-        if (!$this->isSymfonyApplication($context)) {
-            return $this->result('skipped', 'No standalone Symfony application runtime was detected.');
-        }
-
-        $composerPath = $context->targetPath.'/composer.json';
-        $composer = is_file($composerPath) ? json_decode((string) file_get_contents($composerPath), true) : null;
-        if (is_array($composer) && 'enveloping/envelope' === ($composer['name'] ?? null)) {
-            return $this->result('skipped', 'Enveloping exposes no user-visible functional/browser/UI surface, so Canon042 does not apply.');
+        $applicability = $this->applicabilityResult($context);
+        if (null !== $applicability) {
+            return $applicability;
         }
 
         $path = $context->targetPath.'/var/coverage/behavioral-ui.json';
@@ -63,28 +58,99 @@ final class Canon042BehavioralUiCoverageRule extends GateAbstractCanonRule
             return $this->invalid('Behavioral/UI coverage evidence uses an unverifiable legacy schema; regenerate explicit surface inventories.');
         }
 
-        $producer = $evidence['producer'] ?? null;
-        if (!is_array($producer) || 'repository_script' !== ($producer['kind'] ?? null) || !is_string($producer['script'] ?? null) || '' === trim($producer['script'])) {
-            return $this->invalid('Behavioral/UI coverage evidence must identify a repository_script producer.');
-        }
-        if (!$this->isDeclaredProducerScript($context, $producer['script'])) {
-            return $this->invalid('Behavioral/UI coverage producer script is not declared by the repository package manifests.');
+        $producerResult = $this->validateProducer($context, $evidence['producer'] ?? null);
+        if (null !== $producerResult) {
+            return $producerResult;
         }
 
-        $generatedAt = $evidence['generatedAt'] ?? null;
+        $generatedAt = $this->generatedAtTimestamp($evidence['generatedAt'] ?? null);
+        if ($generatedAt instanceof GateRuleResult) {
+            return $generatedAt;
+        }
+
+        $coverage = $this->coverageMetrics($evidence['dimensions'] ?? null);
+        if ($coverage instanceof GateRuleResult) {
+            return $coverage;
+        }
+
+        ['percentages' => $percentages, 'details' => $details] = $coverage;
+        if ($this->isStale($context, $generatedAt)) {
+            return $this->result('warning', 'Behavioral/UI coverage evidence is stale relative to application source/UI surfaces.', $details, 'warning');
+        }
+
+        $highDebt = array_any(
+            self::HIGH_DEBT,
+            fn (float $threshold, string $dimension): bool => $percentages[$dimension] < $threshold,
+        );
+        $passes = array_all(
+            self::THRESHOLDS,
+            fn (float $threshold, string $dimension): bool => !($percentages[$dimension] < $threshold),
+        );
+
+        $summary = 'Behavioral/UI coverage: '.implode('; ', $details).($highDebt ? '; HIGH_BEHAVIORAL_TEST_DEBT' : '').'.';
+        if ($passes) {
+            return $this->result('passed', $summary);
+        }
+
+        if ($highDebt) {
+            array_unshift($details, 'HIGH_BEHAVIORAL_TEST_DEBT: repository is eligible for behavioral/UI test remediation.');
+        }
+
+        return $this->result('warning', $summary, $details, 'warning');
+    }
+
+    private function applicabilityResult(GateRuleContext $context): ?GateRuleResult
+    {
+        if (!$this->isSymfonyApplication($context)) {
+            return $this->result('skipped', 'No standalone Symfony application runtime was detected.');
+        }
+
+        $composerPath = $context->targetPath.'/composer.json';
+        $composer = is_file($composerPath) ? json_decode((string) file_get_contents($composerPath), true) : null;
+        if (is_array($composer) && 'enveloping/envelope' === ($composer['name'] ?? null)) {
+            return $this->result('skipped', 'Enveloping exposes no user-visible functional/browser/UI surface, so Canon042 does not apply.');
+        }
+
+        return null;
+    }
+
+    private function validateProducer(GateRuleContext $context, mixed $producer): ?GateRuleResult
+    {
+        if (!is_array($producer)
+            || 'repository_script' !== ($producer['kind'] ?? null)
+            || !is_string($producer['script'] ?? null)
+            || '' === trim($producer['script'])
+        ) {
+            return $this->invalid('Behavioral/UI coverage evidence must identify a repository_script producer.');
+        }
+
+        return $this->isDeclaredProducerScript($context, $producer['script'])
+            ? null
+            : $this->invalid('Behavioral/UI coverage producer script is not declared by the repository package manifests.');
+    }
+
+    private function generatedAtTimestamp(mixed $generatedAt): int|GateRuleResult
+    {
         if (!is_string($generatedAt)) {
             return $this->invalid('Behavioral/UI coverage evidence must include generatedAt.');
         }
+
         try {
             $generatedAtTime = new \DateTimeImmutable($generatedAt)->getTimestamp();
         } catch (\Exception) {
             return $this->invalid('Behavioral/UI coverage generatedAt is invalid.');
         }
-        if ($generatedAtTime > time() + 300) {
-            return $this->invalid('Behavioral/UI coverage generatedAt cannot be materially in the future.');
-        }
 
-        $dimensions = $evidence['dimensions'] ?? null;
+        return $generatedAtTime > time() + 300
+            ? $this->invalid('Behavioral/UI coverage generatedAt cannot be materially in the future.')
+            : $generatedAtTime;
+    }
+
+    /**
+     * @return array{percentages: array<string, float>, details: list<string>}|GateRuleResult
+     */
+    private function coverageMetrics(mixed $dimensions): array|GateRuleResult
+    {
         if (!is_array($dimensions)) {
             return $this->invalid('Behavioral/UI coverage evidence must include explicit dimension inventories.');
         }
@@ -102,10 +168,10 @@ final class Canon042BehavioralUiCoverageRule extends GateAbstractCanonRule
             if (count($eligible) !== count($metric['eligible']) || count($coveredInventory) !== count($metric['covered'])) {
                 return $this->invalid('Behavioral/UI inventories must not contain duplicate identifiers for '.$dimension.'.');
             }
-            foreach ($coveredInventory as $identifier) {
-                if (!in_array($identifier, $eligible, true)) {
-                    return $this->invalid('Covered '.$dimension.' identifier is not present in the eligible inventory: '.$identifier.'.');
-                }
+
+            $outsideInventory = array_diff($coveredInventory, $eligible);
+            if ([] !== $outsideInventory) {
+                return $this->invalid('Covered '.$dimension.' identifier is not present in the eligible inventory: '.$outsideInventory[array_key_first($outsideInventory)].'.');
             }
 
             $covered = count($coveredInventory);
@@ -114,30 +180,7 @@ final class Canon042BehavioralUiCoverageRule extends GateAbstractCanonRule
             $details[] = sprintf('%s %d/%d (%.1f%%; target %.0f%%)', $dimension, $covered, $total, $percentages[$dimension], $threshold);
         }
 
-        if ($this->isStale($context, $generatedAtTime)) {
-            return $this->result('warning', 'Behavioral/UI coverage evidence is stale relative to application source/UI surfaces.', $details, 'warning');
-        }
-
-        $highDebt = false;
-        foreach (self::HIGH_DEBT as $dimension => $threshold) {
-            if ($percentages[$dimension] < $threshold) {
-                $highDebt = true;
-                break;
-            }
-        }
-
-        $passes = array_all(self::THRESHOLDS, fn ($threshold, $dimension): bool => !($percentages[$dimension] < $threshold));
-
-        $summary = 'Behavioral/UI coverage: '.implode('; ', $details).($highDebt ? '; HIGH_BEHAVIORAL_TEST_DEBT' : '').'.';
-        if ($passes) {
-            return $this->result('passed', $summary);
-        }
-
-        if ($highDebt) {
-            array_unshift($details, 'HIGH_BEHAVIORAL_TEST_DEBT: repository is eligible for behavioral/UI test remediation.');
-        }
-
-        return $this->result('warning', $summary, $details, 'warning');
+        return ['percentages' => $percentages, 'details' => $details];
     }
 
     private function invalid(string $message): GateRuleResult

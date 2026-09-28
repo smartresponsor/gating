@@ -43,13 +43,7 @@ final class Canon059OpenApiParityCanonicalSourceRule extends GateAbstractCanonRu
 
     private function hasExternalApiRoute(GateRuleContext $context): bool
     {
-        foreach ((new GateRouteDiscovery())->discover($context->targetPath) as $route) {
-            if (str_starts_with($route['path'], '/api/')) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(new GateRouteDiscovery()->discover($context->targetPath), fn ($route) => str_starts_with($route['path'], '/api/'));
     }
 
     /** @return list<string> */
@@ -154,12 +148,6 @@ final class Canon059OpenApiParityCanonicalSourceRule extends GateAbstractCanonRu
 
     private function isIgnoredPath(string $path): bool
     {
-        foreach (['/.git/', '/vendor/', '/node_modules/', '/.gating/', '/.idea/'] as $ignored) {
-            if (str_contains($path, $ignored)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(['/.git/', '/vendor/', '/node_modules/', '/.gating/', '/.idea/'], fn ($ignored) => str_contains($path, $ignored));
     }
 }

@@ -64,6 +64,29 @@ final class GateProfileContractRule implements GateRuleInterface
             return new GateRuleResult($this->id(), 'failed', 'Profile must contain a component section.');
         }
 
+        $errors = [
+            ...$this->componentScalarHits($component),
+            ...$this->routeOwnerRootHits($component['route_owner_roots'] ?? []),
+            ...$this->componentListHits($component),
+            ...$this->enabledRuleHits($component['enabled_rules'] ?? []),
+            ...$this->suppressionHits($context->profile['suppressions'] ?? []),
+            ...$this->releaseHits($component['release'] ?? []),
+        ];
+
+        if ([] !== $errors) {
+            return new GateRuleResult($this->id(), 'failed', 'Component profile contract errors were found.', $errors);
+        }
+
+        return new GateRuleResult($this->id(), 'passed', 'Component profile matches the Gating profile contract.');
+    }
+
+    /**
+     * @param array<string, mixed> $component
+     *
+     * @return list<string>
+     */
+    private function componentScalarHits(array $component): array
+    {
         $errors = [];
         foreach (self::REQUIRED_COMPONENT_KEYS as $key) {
             $value = $component[$key] ?? null;
@@ -87,86 +110,118 @@ final class GateProfileContractRule implements GateRuleInterface
             $errors[] = 'component.mutation_mode must be one of: forbidden, plan, explicit, guarded, allowed.';
         }
 
-        $routeOwnerRoots = $component['route_owner_roots'] ?? [];
-        if ([] !== $routeOwnerRoots && !is_array($routeOwnerRoots)) {
-            $errors[] = 'component.route_owner_roots must be a list.';
-        }
-        if (is_array($routeOwnerRoots)) {
-            foreach ($routeOwnerRoots as $root) {
-                if (!is_string($root) || '' === trim($root)) {
-                    $errors[] = 'component.route_owner_roots must contain only non-empty strings.';
-                    continue;
-                }
-                if (str_contains($root, '/') || str_contains($root, '-') || str_contains($root, '{')) {
-                    $errors[] = sprintf('route owner root "%s" must be a plain singular token.', $root);
-                }
-            }
-        }
+        return $errors;
+    }
 
-        foreach (['route_excluded_paths', 'route_excluded_names', 'route_excluded_sources', 'inventory_excluded_paths'] as $listKey) {
-            $values = $component[$listKey] ?? [];
-            if ([] !== $values && !is_array($values)) {
-                $errors[] = sprintf('component.%s must be a list.', $listKey);
+    /** @return list<string> */
+    private function routeOwnerRootHits(mixed $routeOwnerRoots): array
+    {
+        if ([] !== $routeOwnerRoots && !is_array($routeOwnerRoots)) {
+            return ['component.route_owner_roots must be a list.'];
+        }
+        $errors = [];
+        foreach ($routeOwnerRoots as $root) {
+            if (!is_string($root) || '' === trim($root)) {
+                $errors[] = 'component.route_owner_roots must contain only non-empty strings.';
                 continue;
             }
-            foreach ($values as $value) {
-                if (!is_string($value) || '' === trim($value)) {
-                    $errors[] = sprintf('component.%s must contain only non-empty strings.', $listKey);
-                }
+            if (str_contains($root, '/') || str_contains($root, '-') || str_contains($root, '{')) {
+                $errors[] = sprintf('route owner root "%s" must be a plain singular token.', $root);
             }
         }
 
-        $enabledRules = $component['enabled_rules'] ?? [];
+        return $errors;
+    }
+
+    /**
+     * @param array<string, mixed> $component
+     *
+     * @return list<string>
+     */
+    private function componentListHits(array $component): array
+    {
+        $errors = [];
+        foreach (['route_excluded_paths', 'route_excluded_names', 'route_excluded_sources', 'inventory_excluded_paths'] as $listKey) {
+            array_push($errors, ...$this->namedStringListHits('component.'.$listKey, $component[$listKey] ?? []));
+        }
+
+        return $errors;
+    }
+
+    /** @return list<string> */
+    private function namedStringListHits(string $name, mixed $values): array
+    {
+        if ([] !== $values && !is_array($values)) {
+            return [$name.' must be a list.'];
+        }
+        $errors = [];
+        foreach ($values as $value) {
+            if (!is_string($value) || '' === trim($value)) {
+                $errors[] = $name.' must contain only non-empty strings.';
+            }
+        }
+
+        return $errors;
+    }
+
+    /** @return list<string> */
+    private function enabledRuleHits(mixed $enabledRules): array
+    {
         if ([] !== $enabledRules && !is_array($enabledRules)) {
-            $errors[] = 'component.enabled_rules must be a list when present.';
+            return ['component.enabled_rules must be a list when present.'];
         }
-        if (is_array($enabledRules)) {
-            $known = array_fill_keys(self::KNOWN_RULE_IDS, true);
-            foreach ($enabledRules as $ruleId) {
-                if (!is_string($ruleId) || !isset($known[$ruleId])) {
-                    $errors[] = sprintf('component.enabled_rules contains unknown rule id: %s', is_scalar($ruleId) ? (string) $ruleId : gettype($ruleId));
-                }
+        $known = array_fill_keys(self::KNOWN_RULE_IDS, true);
+        $errors = [];
+        foreach ($enabledRules as $ruleId) {
+            if (!is_string($ruleId) || !isset($known[$ruleId])) {
+                $errors[] = sprintf('component.enabled_rules contains unknown rule id: %s', is_scalar($ruleId) ? (string) $ruleId : gettype($ruleId));
             }
         }
 
-        $suppressions = $context->profile['suppressions'] ?? [];
+        return $errors;
+    }
+
+    /** @return list<string> */
+    private function suppressionHits(mixed $suppressions): array
+    {
         if ([] !== $suppressions && !is_array($suppressions)) {
-            $errors[] = 'suppressions must be a map of rule id to evidence substring list.';
+            return ['suppressions must be a map of rule id to evidence substring list.'];
         }
-        if (is_array($suppressions)) {
-            $known = array_fill_keys(self::KNOWN_RULE_IDS, true);
-            foreach ($suppressions as $ruleId => $patterns) {
-                if (!is_string($ruleId) || !isset($known[$ruleId])) {
-                    $errors[] = sprintf('suppressions contains unknown rule id: %s', (string) $ruleId);
-                    continue;
-                }
-                if (!is_array($patterns)) {
-                    $errors[] = sprintf('suppressions.%s must be a list of evidence substrings.', $ruleId);
-                    continue;
-                }
-                foreach ($patterns as $pattern) {
-                    if (!is_string($pattern) || '' === trim($pattern)) {
-                        $errors[] = sprintf('suppressions.%s must contain only non-empty strings.', $ruleId);
-                    }
+        $known = array_fill_keys(self::KNOWN_RULE_IDS, true);
+        $errors = [];
+        foreach ($suppressions as $ruleId => $patterns) {
+            if (!is_string($ruleId) || !isset($known[$ruleId])) {
+                $errors[] = sprintf('suppressions contains unknown rule id: %s', (string) $ruleId);
+                continue;
+            }
+            if (!is_array($patterns)) {
+                $errors[] = sprintf('suppressions.%s must be a list of evidence substrings.', $ruleId);
+                continue;
+            }
+            foreach ($patterns as $pattern) {
+                if (!is_string($pattern) || '' === trim($pattern)) {
+                    $errors[] = sprintf('suppressions.%s must contain only non-empty strings.', $ruleId);
                 }
             }
         }
 
-        $release = $component['release'] ?? [];
+        return $errors;
+    }
+
+    /** @return list<string> */
+    private function releaseHits(mixed $release): array
+    {
         if ([] !== $release && !is_array($release)) {
-            $errors[] = 'component.release must be a map when present.';
+            return ['component.release must be a map when present.'];
         }
-        if (is_array($release) && array_key_exists('evidence_required', $release)) {
-            $value = $release['evidence_required'];
-            if (!is_bool($value) && !in_array($value, ['true', 'false', '1', '0'], true)) {
-                $errors[] = 'component.release.evidence_required must be boolean-like.';
-            }
+        if (!array_key_exists('evidence_required', $release)) {
+            return [];
         }
 
-        if ([] !== $errors) {
-            return new GateRuleResult($this->id(), 'failed', 'Component profile contract errors were found.', $errors);
-        }
+        $value = $release['evidence_required'];
 
-        return new GateRuleResult($this->id(), 'passed', 'Component profile matches the Gating profile contract.');
+        return is_bool($value) || in_array($value, ['true', 'false', '1', '0'], true)
+            ? []
+            : ['component.release.evidence_required must be boolean-like.'];
     }
 }

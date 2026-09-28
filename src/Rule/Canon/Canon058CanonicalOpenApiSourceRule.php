@@ -154,24 +154,13 @@ final class Canon058CanonicalOpenApiSourceRule extends GateAbstractCanonRule
     private function isGeneratedOrPublishedArtifact(string $path): bool
     {
         $normalized = $this->normalizeRelativePath($path);
-        foreach (['var/', 'public/', 'docs/', 'doc/', 'legacy/', 'api/'] as $prefix) {
-            if (str_starts_with($normalized, $prefix)) {
-                return true;
-            }
-        }
 
-        return false;
+        return array_any(['var/', 'public/', 'docs/', 'doc/', 'legacy/', 'api/'], fn ($prefix) => str_starts_with($normalized, $prefix));
     }
 
     private function isIgnoredPath(string $path): bool
     {
-        foreach (['/.git/', '/vendor/', '/node_modules/', '/.gating/', '/.idea/'] as $ignored) {
-            if (str_contains($path, $ignored)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(['/.git/', '/vendor/', '/node_modules/', '/.gating/', '/.idea/'], fn ($ignored) => str_contains($path, $ignored));
     }
 
     private function normalizeRelativePath(string $path): string
