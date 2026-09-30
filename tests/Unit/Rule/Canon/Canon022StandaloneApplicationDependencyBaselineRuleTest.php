@@ -88,6 +88,26 @@ final class Canon022StandaloneApplicationDependencyBaselineRuleTest extends Test
         self::assertStringContainsString('easycorp/easyadmin-bundle', implode(' ', $result->evidence));
     }
 
+    public function testBaselinePackageDoesNotRequireItself(): void
+    {
+        $this->writeComposer([
+            'name' => 'tabling/table',
+            'require' => [
+                'cruding/crud' => 'dev-master',
+                'collectioning/collection' => 'dev-master',
+                'viewing/view' => 'dev-master',
+                'interfacing/interface' => 'dev-master',
+                'objecting/object' => 'dev-master',
+                'failing/failure' => 'dev-master',
+                'easycorp/easyadmin-bundle' => '^5.0',
+            ],
+        ]);
+
+        $result = (new Canon022StandaloneApplicationDependencyBaselineRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('passed', $result->status);
+    }
+
     public function testProductionBaselineRequiresFailingDependency(): void
     {
         $development = [

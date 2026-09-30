@@ -54,9 +54,15 @@ final class Canon022StandaloneApplicationDependencyBaselineRule extends GateAbst
             return $this->result('skipped', 'Enveloping is an optional cross-cutting foundation and is exempt from the mandatory standalone application dependency baseline.');
         }
 
+        $composerName = is_string($composer['name'] ?? null) ? $composer['name'] : null;
+        $requiredPackages = array_values(array_filter(
+            self::REQUIRED,
+            static fn (string $package): bool => $package !== $composerName,
+        ));
+
         $require = is_array($composer['require'] ?? null) ? $composer['require'] : [];
         $missing = [];
-        foreach (self::REQUIRED as $package) {
+        foreach ($requiredPackages as $package) {
             if (!array_key_exists($package, $require)) {
                 $missing[] = 'composer.json:require is missing direct runtime dependency '.$package;
             }
@@ -68,7 +74,7 @@ final class Canon022StandaloneApplicationDependencyBaselineRule extends GateAbst
             $missing[] = 'composer.prod.json must be present and valid for the standalone runtime baseline.';
         } else {
             $productionRequire = is_array($production['require'] ?? null) ? $production['require'] : [];
-            foreach (self::REQUIRED as $package) {
+            foreach ($requiredPackages as $package) {
                 if (!array_key_exists($package, $productionRequire)) {
                     $missing[] = 'composer.prod.json:require is missing direct runtime dependency '.$package;
                 }

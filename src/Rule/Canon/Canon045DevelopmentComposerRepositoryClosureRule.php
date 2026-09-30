@@ -24,6 +24,7 @@ final class Canon045DevelopmentComposerRepositoryClosureRule extends GateAbstrac
             return $this->result('skipped', 'Target has no valid composer.json.');
         }
 
+        $rootPackage = is_string($rootComposer['name'] ?? null) ? $rootComposer['name'] : null;
         $rootRepositories = $this->localRepositories($context->targetPath, $rootComposer);
         if ([] === $rootRepositories) {
             return $this->result('skipped', 'Target declares no local sibling Composer repositories.');
@@ -58,6 +59,10 @@ final class Canon045DevelopmentComposerRepositoryClosureRule extends GateAbstrac
             foreach ($this->localRepositories($path, $composer) as $transitive) {
                 $package = $transitive['package'];
                 if (null === $package || !array_key_exists($package, $requires)) {
+                    continue;
+                }
+
+                if (null !== $rootPackage && $package === $rootPackage) {
                     continue;
                 }
 

@@ -48,6 +48,21 @@ final class Canon045DevelopmentComposerRepositoryClosureRuleTest extends TestCas
         self::assertSame('failed', (new Canon045DevelopmentComposerRepositoryClosureRule())->check(new GateRuleContext($this->root))->status);
     }
 
+    public function testRootPackageDoesNotRequireAPathRepositoryToItself(): void
+    {
+        $this->writeComposer($this->root, [
+            'name' => 'root/root',
+            'repositories' => [['type' => 'path', 'url' => '../Child', 'options' => ['symlink' => true]]],
+        ]);
+        $this->writeComposer($this->workspace.'/Child', [
+            'name' => 'child/child',
+            'require' => ['root/root' => 'dev-master'],
+            'repositories' => [['type' => 'path', 'url' => '../Root', 'options' => ['symlink' => true]]],
+        ]);
+
+        self::assertSame('passed', (new Canon045DevelopmentComposerRepositoryClosureRule())->check(new GateRuleContext($this->root))->status);
+    }
+
     public function testCompleteRootRepositoryClosurePasses(): void
     {
         $this->writeComposer($this->root, [
