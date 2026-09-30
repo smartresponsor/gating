@@ -26,9 +26,18 @@ final class Canon060OpenApiVersionPrefixRule extends GateAbstractCanonRule
             return $this->result('skipped', 'No Canon058-compatible canonical OpenAPI source was discovered.');
         }
 
-        $document = $this->readYaml($context->targetPath.DIRECTORY_SEPARATOR.$source);
+        try {
+            $document = $this->readYaml($context->targetPath.DIRECTORY_SEPARATOR.$source);
+        } catch (ParseException) {
+            return $this->result(
+                'failed',
+                'Canonical OpenAPI source could not be parsed as YAML.',
+                [$source],
+            );
+        }
+
         if (!is_array($document) || !is_array($document['paths'] ?? null)) {
-            return $this->result('skipped', 'Canonical OpenAPI source has no readable paths map.');
+            return $this->result('failed', 'Canonical OpenAPI source has no readable paths map.', [$source]);
         }
 
         $checked = 0;
@@ -149,13 +158,9 @@ final class Canon060OpenApiVersionPrefixRule extends GateAbstractCanonRule
     /** @return array<string,mixed>|null */
     private function readYaml(string $path): ?array
     {
-        try {
-            $parsed = Yaml::parseFile($path);
+        $parsed = Yaml::parseFile($path);
 
-            return is_array($parsed) ? $parsed : null;
-        } catch (ParseException) {
-            return null;
-        }
+        return is_array($parsed) ? $parsed : null;
     }
 
     private function isApiPath(string $path): bool

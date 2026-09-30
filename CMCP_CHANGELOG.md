@@ -1,5 +1,41 @@
 # CMCP execution journal
 
+## 2026-09-29 — Canon failure observability and mirror-drift RC pass
+
+### Reconnaissance baseline
+
+- Task workspace: clean `master` in `Gating`; supplied CanonScanning fingerprint `0b127d6af31c6db2f7cdfb60304a142dcf3a9228f5b0694b7ab62904466855c1`.
+- Consumed the supplied RED Gating report before mutation: one hard failure, `canon.mirror_contract`, plus Canon011/Canon016/Canon040 warnings.
+- Consumed the supplied fresh Inspecting report without duplicating it pre-remediation: 34 medium maintainability/complexity observations, no high-severity finding.
+- Read Gating contracts and execution surfaces: `AGENTS.md`, `README.md`, `MANIFEST.json`, `composer.json`, `docs/canon-rule-contract.md`, relevant Canon056/060/062 implementations/tests, Composer scripts, Git state, and prior CMCP journal.
+- Read the mandatory Objecting, Cruding, Viewing, and Interfacing AGENTS/README/Composer/manifest or production-manifest surfaces where present. Gating remains infrastructure tooling and does not consume those application runtime dependencies; no fake dependency is introduced.
+- Read Canonization architecture README, guard matrix, AGENTS projection, and normative Canon011, Canon016, Canon056, Canon057, Canon058, Canon059, Canon060, Canon062, Canon064, Canon065, and Canon066 rule documents. Canonization remains READ_ONLY.
+
+### Canon mapping and root cause
+
+- Canon011 requires mandatory parse failures to remain observable. Canon056 and Canon060 had catch-and-empty fallbacks that could convert malformed canonical OpenAPI into empty/skip behavior; this is Gating-owned and RC-critical.
+- Canon016 requires compatibility lifecycle metadata. Canon062 intentionally supports legacy OpenAPI profile aliases but lacked an explicit lifecycle/removal marker in its executable compatibility surface.
+- The hard mirror failure is external canonical drift, not a Gating parser defect: Canon057 has an empty Evidence Contract section, Canon058 lacks the section, Canon062 has an incomplete fenced contract, and Canon064-066 use unfenced contract text. Gating must not weaken its mirror contract to accept these malformed normative documents.
+- Canon040 remains explicit non-blocking test debt; speculative coverage expansion is separate from this RC correctness pass.
+
+### Market / maturity contour
+
+- Mature policy-as-code systems keep policy source authoritative, enforcement deterministic, validation errors fail-visible, and rules regression-tested.
+- RC-critical workstream: eliminate silent canonical OpenAPI parse fallbacks, make compatibility lifecycle explicit, preserve strict mirror enforcement, and verify with deterministic repository gates.
+- Growth workstream: richer structured diagnostics/evidence telemetry and policy distribution ergonomics; these are post-RC and do not expand Gating into application responsibility.
+
+### Implementation and gates
+
+- Canon056 now reports malformed/unreadable canonical OpenAPI as a failed gate with bounded source evidence instead of allowing empty parity.
+- Canon060 now reports malformed YAML or a missing readable `paths` map as failed evidence instead of silently skipping.
+- Canon062 now declares why legacy aliases exist and their removal condition.
+- Added focused Canon056/Canon060 regressions proving malformed canonical OpenAPI is fail-visible.
+- Verification completed: changed-PHP lint GREEN (5/5); Composer validate --strict --check-lock GREEN; unit suite GREEN (103 tests / 173 assertions); coverage suite GREEN under Xdebug; full composer quality GREEN (PHP-CS-Fixer, PHPStan, Rector, calibration, self-gate); local composer scan GREEN (9 rules, 0 failed/warning).
+- The local self-profile is intentionally narrower than the upstream 68-rule CanonScanning contour and is not used to erase the supplied mirror failure.
+- Post-mutation Inspecting was attempted through the canonical Console MCP quality capability. The long run exceeded the orchestration call window; a bounded retry returned INSPECTING_FAILED without stdout/stderr. Therefore post-mutation Inspecting is NOT_VERIFIED in this execution window rather than falsely reported green.
+- Git fetch completed after verification; master remained synchronized with origin/master at the pre-commit state (ahead 0 / behind 0), with exactly the six in-scope modified paths recorded above.
+- Residual RC blocker: the upstream hard canon mirror cannot become GREEN while the authoritative Canonization Evidence Contracts for Canon057/058/062/064/065/066 remain malformed, and Canonization is READ_ONLY for this Gating task. The Gating mirror validator must remain strict.
+
 ## 2026-09-23 — Canon022 Enveloping exception
 
 - Mirrored Canonization's Enveloping decision in the executable Canon022 surface.

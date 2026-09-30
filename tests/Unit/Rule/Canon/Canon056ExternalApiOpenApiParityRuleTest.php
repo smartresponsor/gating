@@ -60,6 +60,17 @@ final class Canon056ExternalApiOpenApiParityRuleTest extends TestCase
         self::assertSame('passed', $result->status);
     }
 
+    public function testMalformedCanonicalOpenApiFailsInsteadOfPassingEmptyParity(): void
+    {
+        file_put_contents($this->root.'/config/openapi/billing_openapi.yaml', "openapi: 3.0.0\npaths: [\n");
+
+        $result = (new Canon056ExternalApiOpenApiParityRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('failed', $result->status);
+        self::assertStringContainsString('could not be read deterministically', $result->message);
+        self::assertStringContainsString('billing_openapi.yaml', implode(' | ', $result->evidence));
+    }
+
     private function writeRoutes(string $yaml): void
     {
         file_put_contents($this->root.'/config/routes/api.yaml', $yaml);

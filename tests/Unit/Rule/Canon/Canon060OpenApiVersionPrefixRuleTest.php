@@ -75,6 +75,17 @@ final class Canon060OpenApiVersionPrefixRuleTest extends TestCase
         self::assertSame('skipped', $result->status);
     }
 
+    public function testMalformedCanonicalOpenApiFailsInsteadOfSkipping(): void
+    {
+        file_put_contents($this->root.'/config/openapi/billing_openapi.yaml', "openapi: 3.0.0\npaths: [\n");
+
+        $result = (new Canon060OpenApiVersionPrefixRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('failed', $result->status);
+        self::assertStringContainsString('could not be parsed as YAML', $result->message);
+        self::assertSame(['config/openapi/billing_openapi.yaml'], $result->evidence);
+    }
+
     private function writeOpenApi(string $paths): void
     {
         $indented = str_replace("\n", "\n  ", rtrim($paths));

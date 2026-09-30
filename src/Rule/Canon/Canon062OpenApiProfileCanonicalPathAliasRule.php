@@ -9,6 +9,9 @@ use App\Gating\Contract\GateRuleResult;
 
 /**
  * Prevents semantic drift between canonical and legacy OpenAPI profile path keys.
+ *
+ * Compatibility lifecycle: legacy aliases exist only to migrate consumers to canonical_openapi_path.
+ * Removal condition: delete each alias after all supported profiles use the canonical key exclusively.
  */
 final class Canon062OpenApiProfileCanonicalPathAliasRule extends GateAbstractCanonRule
 {

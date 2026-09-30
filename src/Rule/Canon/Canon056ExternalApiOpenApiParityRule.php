@@ -39,6 +39,10 @@ final class Canon056ExternalApiOpenApiParityRule extends GateAbstractCanonRule
             return $this->result('failed', 'Multiple OpenAPI candidates were discovered; declare a canonical OpenAPI path in the Gating profile.', $openApi['candidates']);
         }
 
+        if ([] !== $openApi['errors']) {
+            return $this->result('failed', 'Canonical OpenAPI document could not be read deterministically.', $openApi['errors']);
+        }
+
         $runtimePaths = [];
         $warnings = [];
 
@@ -202,19 +206,34 @@ final class Canon056ExternalApiOpenApiParityRule extends GateAbstractCanonRule
     }
 
     /**
-     * @return array{candidates:list<string>,paths:array<string,string>,operations:array<string,string>}
+     * @return array{candidates:list<string>,paths:array<string,string>,operations:array<string,string>,errors:list<string>}
      */
     private function openApiOperations(GateRuleContext $context): array
     {
         $candidates = $this->openApiCandidates($context);
         if (1 !== count($candidates)) {
-            return ['candidates' => $candidates, 'paths' => [], 'operations' => []];
+            return ['candidates' => $candidates, 'paths' => [], 'operations' => [], 'errors' => []];
         }
 
         $path = $context->targetPath.DIRECTORY_SEPARATOR.$candidates[0];
-        $document = $this->readOpenApiDocument($path);
+        try {
+            $document = $this->readOpenApiDocument($path);
+        } catch (\Throwable) {
+            return [
+                'candidates' => $candidates,
+                'paths' => [],
+                'operations' => [],
+                'errors' => [$candidates[0].' could not be parsed as OpenAPI YAML/JSON.'],
+            ];
+        }
+
         if (!is_array($document) || !is_array($document['paths'] ?? null)) {
-            return ['candidates' => $candidates, 'paths' => [], 'operations' => []];
+            return [
+                'candidates' => $candidates,
+                'paths' => [],
+                'operations' => [],
+                'errors' => [$candidates[0].' does not contain a readable OpenAPI paths map.'],
+            ];
         }
 
         $paths = [];
@@ -234,7 +253,7 @@ final class Canon056ExternalApiOpenApiParityRule extends GateAbstractCanonRule
             }
         }
 
-        return ['candidates' => $candidates, 'paths' => $paths, 'operations' => $operations];
+        return ['candidates' => $candidates, 'paths' => $paths, 'operations' => $operations, 'errors' => []];
     }
 
     /** @return list<string> */
@@ -314,20 +333,16 @@ final class Canon056ExternalApiOpenApiParityRule extends GateAbstractCanonRule
     /** @return array<string,mixed>|null */
     private function readOpenApiDocument(string $path): ?array
     {
-        try {
-            $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-            if ('json' === $extension) {
-                $decoded = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        if ('json' === $extension) {
+            $decoded = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
 
-                return is_array($decoded) ? $decoded : null;
-            }
-
-            $parsed = Yaml::parseFile($path);
-
-            return is_array($parsed) ? $parsed : null;
-        } catch (\Throwable) {
-            return null;
+            return is_array($decoded) ? $decoded : null;
         }
+
+        $parsed = Yaml::parseFile($path);
+
+        return is_array($parsed) ? $parsed : null;
     }
 
     private function attributePath(string $arguments): ?string
