@@ -44,6 +44,22 @@ final class Canon052GatingIntegrationRuleTest extends TestCase
         self::assertSame('passed', (new Canon052GatingIntegrationRule())->check(new GateRuleContext($this->root))->status);
     }
 
+    public function testOwnerRejectsLegacyDuplicatedRuntimeUnderDotGating(): void
+    {
+        mkdir($this->root.'/bin', 0777, true);
+        mkdir($this->root.'/.gating/src', 0777, true);
+        file_put_contents($this->root.'/bin/gating', '#!/usr/bin/env php');
+        $this->writeComposer([
+            'name' => 'gating/gate',
+            'scripts' => ['gate' => '@php bin/gating check --target=.', 'quality' => ['@gate']],
+        ]);
+
+        $result = (new Canon052GatingIntegrationRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('failed', $result->status);
+        self::assertStringContainsString('legacy duplicated package runtime', implode(' | ', $result->evidence));
+    }
+
     public function testCanonicalConsumerRequiresStandardGatingContract(): void
     {
         $this->writeComposer([
@@ -57,6 +73,48 @@ final class Canon052GatingIntegrationRuleTest extends TestCase
         self::assertSame('failed', $result->status);
         self::assertStringContainsString('require-dev', implode(' | ', $result->evidence));
         self::assertStringContainsString('composer.prod.json', implode(' | ', $result->evidence));
+    }
+
+    public function testCanonicalConsumerRejectsMirroredRuntimeInsideArtifactSurface(): void
+    {
+        $this->writeValidConsumerComposer();
+        mkdir($this->root.'/.gating/src', 0777, true);
+        file_put_contents($this->root.'/.gating/src/LegacyMirror.php', '<?php');
+
+        $result = (new Canon052GatingIntegrationRule())->check(new GateRuleContext($this->root));
+
+        self::assertSame('failed', $result->status);
+        self::assertStringContainsString('artifact-only', implode(' | ', $result->evidence));
+    }
+
+    public function testCanonicalConsumerAllowsGeneratedArtifactDirectories(): void
+    {
+        $this->writeValidConsumerComposer();
+        mkdir($this->root.'/.gating/artifacts', 0777, true);
+        file_put_contents($this->root.'/.gating/artifacts/report.json', '{}');
+
+        self::assertSame('passed', (new Canon052GatingIntegrationRule())->check(new GateRuleContext($this->root))->status);
+    }
+
+    private function writeValidConsumerComposer(): void
+    {
+        $this->writeComposer([
+            'name' => 'example/example',
+            'autoload' => ['psr-4' => ['App\\Example\\' => 'src/']],
+            'require-dev' => ['gating/gate' => 'dev-master'],
+            'repositories' => [[
+                'type' => 'path',
+                'url' => '../Gating',
+                'options' => ['symlink' => true],
+            ]],
+            'scripts' => [
+                'gate' => '@php vendor/bin/gating check --target=.',
+                'quality' => ['@gate'],
+            ],
+        ]);
+        file_put_contents($this->root.'/composer.prod.json', json_encode([
+            'require-dev' => ['gating/gate' => 'dev-master'],
+        ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     }
 
     /** @param array<string, mixed> $composer */

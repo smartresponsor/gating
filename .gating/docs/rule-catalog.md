@@ -12,7 +12,7 @@ Gating rules are not copied component scripts. A rule is promoted here only when
 | `layer.typed_class_location` | Class type must match the Symfony typed folder where the class lives. | Platform hard-canon |
 | `mirror.service_interface` | Service classes must have mirrored ServiceInterface contracts when enabled. | Component profile |
 | `composer.platform_constraint` | Composer must match the platform PHP/Symfony baseline. | Platform hard-canon |
-| `database.table_prefix` | Doctrine table names must use the component database prefix. | Component profile |
+| `database.table_prefix` | Doctrine table names must use the component database prefix exactly once; repeated owner-token forms such as `message_message` are rejected. | Component profile |
 | `route.owner_token` | Routes must expose a stable owner token and canonical token grammar. | Component profile |
 | `mutation.safety_firewall` | Broad destructive cleanup/apply/fix scripts are blocked by default. | Platform safety-canon |
 | `security.secret_leak` | Secret material must not be present in code/archive files. | Platform security-canon |

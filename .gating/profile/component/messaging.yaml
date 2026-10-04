@@ -1,5 +1,6 @@
 component:
   name: Messaging
+  nameEntity: message
   namespace: App\Messaging
   business_prefix: Message
   database_prefix: message_
