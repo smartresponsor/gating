@@ -74,6 +74,7 @@ use App\Gating\Rule\Canon\Canon063ExternalApiMethodParityRule;
 use App\Gating\Rule\Canon\Canon064FailureContractOwnershipRule;
 use App\Gating\Rule\Canon\Canon065NoFrameworkFailureReimplementationRule;
 use App\Gating\Rule\Canon\Canon066FailureDeclarationInventoryRule;
+use App\Gating\Rule\Canon\Canon067RepositoryRootEntityRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
@@ -166,6 +167,7 @@ final readonly class GateRuleRegistry
             new Canon064FailureContractOwnershipRule(),
             new Canon065NoFrameworkFailureReimplementationRule(),
             new Canon066FailureDeclarationInventoryRule(),
+            new Canon067RepositoryRootEntityRule(),
             new GateCanonRuleMirrorRule(),
             new GateProfileContractRule(),
             new GateForbiddenArchitectureRule(),
@@ -287,6 +289,7 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.064.failure_contract_ownership', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Keeps the Failing mechanism consumer-agnostic while consumers own concrete failure vocabulary.'],
             ['id' => 'canon.065.no_framework_failure_reimplementation', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Allows Symfony/RFC 9457 integration but rejects known framework error-handling replacement machinery in Failing.'],
             ['id' => 'canon.066.failure_declaration_inventory', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires explicit failure declarations and deterministic operation failure inventory primitives.'],
+            ['id' => 'canon.067.repository_root_entity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires canonical Symfony components to own their Composer-subject root Entity, except Interfacing, Viewing, and Gating.'],
             ['id' => 'canon.mirror_contract', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'meta-canon', 'summary' => 'Validates CanonNNN mirror naming/coverage contract.'],
             ['id' => 'profile.contract_validity', 'area' => 'profile', 'scope' => 'profile', 'kind' => 'profile-canon', 'summary' => 'Ensures component profiles use the common Gating profile contract.'],
             ['id' => 'structure.forbidden_architecture', 'area' => 'structure', 'scope' => 'platform', 'kind' => 'hard-canon', 'summary' => 'Blocks /src/Domain, Port, Adapter, and Adaptor folders.'],

@@ -51,6 +51,45 @@ PHP);
         self::assertSame('passed', $result->status);
     }
 
+    public function testCanonicalRootMayEqualOwnershipStem(): void
+    {
+        file_put_contents($this->root.'/src/Entity/ExampleEntity.php', <<<'PHP'
+<?php
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'message')]
+final class ExampleEntity {}
+PHP);
+
+        $result = (new GateDatabaseTablePrefixRule())->check(new GateRuleContext(
+            $this->root,
+            ['component' => ['database_prefix' => 'message_']],
+        ));
+
+        self::assertSame('passed', $result->status);
+    }
+
+    public function testRepeatedOwnershipTokenFails(): void
+    {
+        file_put_contents($this->root.'/src/Entity/ExampleEntity.php', <<<'PHP'
+<?php
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'message_message_attachment')]
+final class ExampleEntity {}
+PHP);
+
+        $result = (new GateDatabaseTablePrefixRule())->check(new GateRuleContext(
+            $this->root,
+            ['component' => ['database_prefix' => 'message_']],
+        ));
+
+        self::assertSame('failed', $result->status);
+        self::assertStringContainsString('must be applied exactly once', implode(' | ', $result->evidence));
+    }
+
     public function testDoctrineAttributeTableNameWithoutDeclaredPrefixFails(): void
     {
         file_put_contents($this->root.'/src/Entity/ExampleEntity.php', <<<'PHP'

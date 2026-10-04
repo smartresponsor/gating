@@ -26,7 +26,7 @@ Any future mutation command must be added under an explicit safety contract and 
 ### discover-targets
 
 ```bash
-php .gating/bin/gating discover-targets --root=. --max-depth=2 --json
+php bin/gating discover-targets --root=. --max-depth=2 --json
 ```
 
 Discovers candidate component/package roots. This command is read-only and returns `gating.target.discovery.v1`.
@@ -34,7 +34,7 @@ Discovers candidate component/package roots. This command is read-only and retur
 ### baseline
 
 ```bash
-php .gating/bin/gating baseline --root=. --max-depth=2 --rule-set=.gating/profile/rule-set/local-dev.yaml --report-file=.gating/report/baseline.json
+php bin/gating baseline --root=. --max-depth=2 --rule-set=.gating/profile/rule-set/local-dev.yaml --report-file=.gating/report/baseline.json
 ```
 
 Runs a selected rule set against discovered targets and writes `gating.baseline.v1`.
@@ -42,10 +42,10 @@ Runs a selected rule set against discovered targets and writes `gating.baseline.
 ### self-check
 
 ```bash
-php .gating/bin/gating self-check
+php bin/gating self-check
 ```
 
-Runs the local `.gating/` package against its own profile and local-dev rule set.
+Runs the owner `gating/gate` package against its policy profile and local-dev rule set.
 
 ## W11 policy options
 
@@ -58,7 +58,7 @@ The severity config is read-only policy input. It lets the same raw rule become 
 Stable exit codes are available through:
 
 ```bash
-php .gating/bin/gating exit-codes
+php bin/gating exit-codes
 ```
 
 | Code | Meaning |

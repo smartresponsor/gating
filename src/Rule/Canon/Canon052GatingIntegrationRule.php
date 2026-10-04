@@ -216,6 +216,12 @@ final class Canon052GatingIntegrationRule extends GateAbstractCanonRule
             $hits[] = 'Gating owner package quality script must include @gate.';
         }
 
+        foreach (['.gating/bin', '.gating/src', '.gating/tool', '.gating/composer.json'] as $legacyRuntimePath) {
+            if (file_exists($context->targetPath.'/'.$legacyRuntimePath)) {
+                $hits[] = $legacyRuntimePath.' is a legacy duplicated package runtime; owner .gating is policy/tooling, while package runtime lives at the repository root.';
+            }
+        }
+
         return [] === $hits
             ? $this->result('passed', 'Gating owner package publishes its CLI and self-verification Composer contract.')
             : $this->result('failed', 'Gating owner self-verification contract is incomplete.', $hits);

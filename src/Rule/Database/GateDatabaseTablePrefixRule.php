@@ -53,8 +53,14 @@ final class GateDatabaseTablePrefixRule implements GateRuleInterface
 
             foreach ($this->extractTableNames($contents) as $tableName) {
                 $tables[] = $tableName;
-                if (!str_starts_with($tableName, $prefix)) {
-                    $hits[] = $this->relativePath($context->targetPath, $file->getPathname()).' declares table '.$tableName.', expected prefix '.$prefix;
+                $stem = rtrim($prefix, '_');
+                if ($tableName !== $stem && !str_starts_with($tableName, $prefix)) {
+                    $hits[] = $this->relativePath($context->targetPath, $file->getPathname()).' declares table '.$tableName.', expected root '.$stem.' or prefix '.$prefix;
+                    continue;
+                }
+
+                if ('' !== $stem && ($tableName === $stem.'_'.$stem || str_starts_with($tableName, $stem.'_'.$stem.'_'))) {
+                    $hits[] = $this->relativePath($context->targetPath, $file->getPathname()).' declares table '.$tableName.', ownership token '.$stem.' must be applied exactly once';
                 }
             }
         }

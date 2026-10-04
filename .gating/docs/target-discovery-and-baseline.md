@@ -1,12 +1,12 @@
 # Target discovery and baseline reports
 
-Gating is distributed as `.gating/`, but it must not assume a fixed local workspace path.
+Gating is distributed as the Composer package `gating/gate`; owner `.gating/` is its policy/tooling surface, while consumer `.gating/` remains artifact-only.
 The executable gate discovers candidate targets from an explicit root and produces read-only baseline reports.
 
 ## Target discovery
 
 ```bash
-php .gating/bin/gating discover-targets --root=. --max-depth=2
+php bin/gating discover-targets --root=. --max-depth=2
 ```
 
 Discovery is intentionally conservative. A directory is treated as a candidate target when it has at least one of:
@@ -26,7 +26,7 @@ gating.target.discovery.v1
 ## Baseline report
 
 ```bash
-php .gating/bin/gating baseline \
+php bin/gating baseline \
   --root=. \
   --max-depth=2 \
   --rule-set=.gating/profile/rule-set/local-dev.yaml \
@@ -44,10 +44,10 @@ gating.baseline.v1
 ## Self-check
 
 ```bash
-php .gating/bin/gating self-check
+php bin/gating self-check
 ```
 
-Self-check runs the local `.gating/` package against `profile/component/gating.yaml` and the `local-dev` rule set. By default it writes:
+Self-check runs the owner `gating/gate` package against the Gating profile and the `local-dev` rule set. By default it writes:
 
 ```text
 .gating/report/gating-self-report-w10.json
