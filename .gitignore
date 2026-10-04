@@ -5,10 +5,8 @@
 .report/
 report/
 
-# PHPUnit generated coverage/cache
-/var/coverage/
-/var/phpunit/
-/var/legacy/
+# Runtime/generated state
+/var/
 
 # Local environment overrides
 .env.local
