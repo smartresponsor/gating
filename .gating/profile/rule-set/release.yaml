@@ -9,6 +9,7 @@ rule_set:
     - mirror.service_interface
     - composer.platform_constraint
     - canon.055.platform_identity_terminology
+    - canon.069.merged_master_branch_integrity
     - database.table_prefix
     - route.owner_token
     - mutation.safety_firewall
