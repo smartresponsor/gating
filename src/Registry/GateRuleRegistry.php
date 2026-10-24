@@ -76,6 +76,7 @@ use App\Gating\Rule\Canon\Canon065NoFrameworkFailureReimplementationRule;
 use App\Gating\Rule\Canon\Canon066FailureDeclarationInventoryRule;
 use App\Gating\Rule\Canon\Canon067RepositoryRootEntityRule;
 use App\Gating\Rule\Canon\Canon068LocalRuntimeEndpointTopologyRule;
+use App\Gating\Rule\Canon\Canon069MergedMasterBranchIntegrityRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
@@ -170,6 +171,7 @@ final readonly class GateRuleRegistry
             new Canon066FailureDeclarationInventoryRule(),
             new Canon067RepositoryRootEntityRule(),
             new Canon068LocalRuntimeEndpointTopologyRule(),
+            new Canon069MergedMasterBranchIntegrityRule(),
             new GateCanonRuleMirrorRule(),
             new GateProfileContractRule(),
             new GateForbiddenArchitectureRule(),
