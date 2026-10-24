@@ -312,6 +312,7 @@ fabric.properties
 /var/bootstrap.php.cache
 /bin/*
 !bin/console
+!bin/gating
 !bin/symfony_requirements
 /vendor/
 
