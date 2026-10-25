@@ -104,7 +104,7 @@ final class Canon052GatingIntegrationRule extends GateAbstractCanonRule
             if (!is_array($repository) || 'path' !== ($repository['type'] ?? null)) {
                 continue;
             }
-            if ('../Gating' === str_replace('\\', '/', (string) ($repository['url'] ?? ''))) {
+            if ('../gating' === strtolower(str_replace('\\', '/', (string) ($repository['url'] ?? '')))) {
                 return $repository;
             }
         }
@@ -170,7 +170,7 @@ final class Canon052GatingIntegrationRule extends GateAbstractCanonRule
             $repositories,
             fn ($repository): bool => is_array($repository)
                 && 'path' === ($repository['type'] ?? null)
-                && str_contains(str_replace('\\', '/', (string) ($repository['url'] ?? '')), 'Gating'),
+                && str_contains(strtolower(str_replace('\\', '/', (string) ($repository['url'] ?? ''))), 'gating'),
         );
     }
 
