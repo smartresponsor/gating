@@ -95,6 +95,10 @@ final class GateComposerPlatformRule implements GateRuleInterface
             return new GateRuleResult($this->id(), 'failed', 'composer.json is not valid JSON.');
         }
 
+        if ($this->isRuntimeFreeNodeIdentityMarker($context->targetPath, $composer)) {
+            return new GateRuleResult($this->id(), 'skipped', 'Node repository has a Composer identity marker without PHP runtime code or dependency declarations.');
+        }
+
         $platform = $context->profile['ecosystem']['platform'] ?? [];
         $expectedPhp = $platform['php'] ?? $context->profile['ecosystem']['php_constraint'] ?? $context->profile['php_constraint'] ?? '^8.4';
         $expectedSymfony = $platform['symfony']['constraint'] ?? $context->profile['ecosystem']['symfony_constraint'] ?? $context->profile['symfony_constraint'] ?? '^8.0';
@@ -132,7 +136,37 @@ final class GateComposerPlatformRule implements GateRuleInterface
     }
 
     /**
-     * Executes the constraints equivalent responsibility defined by this Gating component.
+     * Identifies a Node repository's metadata-only Composer marker without exempting PHP code.
+     *
+     * @param array<string, mixed> $composer
+     */
+    private function isRuntimeFreeNodeIdentityMarker(string $root, array $composer): bool
+    {
+        if (!is_file($root.'/package.json') || array_diff(array_keys($composer), ['name', 'description', 'license'])) {
+            return false;
+        }
+        $package = json_decode((string) file_get_contents($root.'/package.json'), true);
+        if (!is_array($package) || (!isset($package['engines']['node']) && !isset($package['devDependencies']['@types/node']))) {
+            return false;
+        }
+        $files = new \RecursiveIteratorIterator(new \RecursiveCallbackFilterIterator(
+            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+            static fn (\SplFileInfo $file): bool => !$file->isLink() && (!$file->isDir()
+                || !in_array($file->getFilename(), ['.git', '.gating', 'node_modules', 'vendor', 'var'], true)),
+        ));
+        $normalizedRoot = str_replace('\\', '/', $root);
+        foreach ($files as $file) {
+            if ('php' === strtolower($file->getExtension())
+                && !in_array(str_replace('\\', '/', $file->getPathname()), [$normalizedRoot.'/.php-cs-fixer.php', $normalizedRoot.'/.php-cs-fixer.dist.php'], true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Compares the declared PHP or Symfony constraint with the platform floor.
      */
     private function constraintsEquivalent(string $actual, string $expected): bool
     {
