@@ -62,7 +62,13 @@ final class Canon055PlatformIdentityTerminologyRule extends GateAbstractCanonRul
             }
 
             foreach ($lines as $index => $line) {
-                if (1 !== preg_match(self::ALIAS_PATTERN, $line)) {
+                // Canon055 allows machine locators; surrounding prose still fails.
+                $humanText = preg_replace(
+                    '~(?:https?://[^\s<>`]+|[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}|\bsmartresponsor/[A-Z0-9_.\-/]+|\b(?:[A-Z0-9\-]+\.)*smartresponsor\.[A-Z]{2,})~i',
+                    '',
+                    $line,
+                ) ?? $line;
+                if (1 !== preg_match(self::ALIAS_PATTERN, $humanText)) {
                     continue;
                 }
                 if ($this->hasExplicitConsumerContext($line)) {

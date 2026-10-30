@@ -129,6 +129,22 @@ final class Canon055PlatformIdentityTerminologyRuleTest extends TestCase
         self::assertSame('passed', $result->status);
     }
 
+    public function testMachineLocatorsInDocumentationPassWithoutConsumerProse(): void
+    {
+        file_put_contents($this->root.'/README.md',
+            "Endpoint: `https://console-mcp.smartresponsor.com/mcp`\nRepository: smartresponsor/console-mcp\nSigner: dev@smartresponsor.com\nHost: console-mcp.smartresponsor.com\n");
+        $result = (new Canon055PlatformIdentityTerminologyRule())->check(new GateRuleContext($this->root));
+        self::assertSame('passed', $result->status);
+    }
+
+    public function testMachineLocatorCannotHidePlatformBrandingOnSameLine(): void
+    {
+        file_put_contents($this->root.'/README.md',
+            "SmartResponsor platform at https://console-mcp.smartresponsor.com\n");
+        $result = (new Canon055PlatformIdentityTerminologyRule())->check(new GateRuleContext($this->root));
+        self::assertSame('failed', $result->status);
+    }
+
     private function removeTree(string $path): void
     {
         if (!is_dir($path)) {
