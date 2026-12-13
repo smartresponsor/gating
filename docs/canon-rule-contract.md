@@ -72,3 +72,21 @@ review. This is candidate detection, not proof of all possible failure behavior.
 Parse, inventory, missing interpreter, timeout or invalid evidence fails the
 selected rule. Existing PHP-only consumers do not require Python to execute
 Canon011. Python rule tests require an available Python 3 interpreter.
+
+## Canon012 independent stack rules
+
+PHP retains its original class, ID and selection behavior. Python independently
+registers `canon.012.python.typed_boundary_contract`. Its explicit scope is the
+non-empty list `component.python_typed_boundary_internal_roots`, which must
+describe stable internal API directories, not dynamic external boundaries.
+For the initial Python rule set, declare both this list and
+`component.python_source_roots`. No PHP checks are selected by python.yaml.
+
+The native AST scanner reports candidate locations for explicit broad dynamic
+annotations, including known typing imports/aliases, quoted annotations and
+common generic/union forms. It does not resolve arbitrary user-defined type
+aliases or infer business semantics. Missing annotations are not findings of
+this rule; ordinary static typing remains native-tooling responsibility.
+Candidates warn; missing or invalid inventory or source parsing fails.
+The independent rules share only a trusted source inventory helper, never
+another rule's execution, result or ID.

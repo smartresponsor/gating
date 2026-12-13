@@ -79,6 +79,7 @@ use App\Gating\Rule\Canon\PHP\Canon065NoFrameworkFailureReimplementationRule;
 use App\Gating\Rule\Canon\PHP\Canon066FailureDeclarationInventoryRule;
 use App\Gating\Rule\Canon\PHP\Canon067RepositoryRootEntityRule;
 use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
+use App\Gating\Rule\Canon\Python\Canon012TypedBoundaryContractRule as PythonCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
 use App\Gating\Rule\Documentation\GateDocblockPreservationRule;
@@ -117,6 +118,7 @@ final readonly class GateRuleRegistry
             new Canon011NoSilentFailureRule(),
             new PythonCanon011NoSilentFailureRule(),
             new Canon012TypedBoundaryContractRule(),
+            new PythonCanon012TypedBoundaryContractRule(),
             new Canon013NoPlaceholderProductionLogicRule(),
             new Canon014ExecutableResponsibilityRule(),
             new Canon015NoToolingArchitectureLeakRule(),
@@ -202,7 +204,7 @@ final readonly class GateRuleRegistry
         if ([] === $enabledRuleIds) {
             return array_values(array_filter(
                 $this->all(),
-                static fn (GateRuleInterface $rule): bool => 'canon.011.python.no_silent_failure' !== $rule->id(),
+                static fn (GateRuleInterface $rule): bool => !str_starts_with($rule->id(), 'canon.') || !str_contains($rule->id(), '.python.'),
             ));
         }
 
@@ -245,6 +247,7 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.011.no_silent_failure', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces observable mandatory failures and flags silent fallback patterns in PHP.'],
             ['id' => 'canon.011.python.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks Python exception handlers in declared production source roots.'],
             ['id' => 'canon.012.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Reviews dynamic internal contracts in configured role roots.'],
+            ['id' => 'canon.012.python.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Reviews explicit broad dynamic Python annotations in declared internal roots.'],
             ['id' => 'canon.013.no_placeholder_production_logic', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known production placeholder logic and reviews TODO/FIXME markers.'],
             ['id' => 'canon.014.executable_responsibility', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews oversized executable orchestration objects for responsibility accumulation.'],
             ['id' => 'canon.015.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Detects namespaced reusable PHP types under tooling roots.'],

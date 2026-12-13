@@ -3,3 +3,4 @@ rule_set:
   description: Initial independent Python architecture checks.
   rules:
     - canon.011.python.no_silent_failure
+    - canon.012.python.typed_boundary_contract
