@@ -78,6 +78,7 @@ use App\Gating\Rule\Canon\PHP\Canon064FailureContractOwnershipRule;
 use App\Gating\Rule\Canon\PHP\Canon065NoFrameworkFailureReimplementationRule;
 use App\Gating\Rule\Canon\PHP\Canon066FailureDeclarationInventoryRule;
 use App\Gating\Rule\Canon\PHP\Canon067RepositoryRootEntityRule;
+use App\Gating\Rule\Canon\Python\Canon001TechnicalRoleFirstRule as PythonCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Python\Canon012TypedBoundaryContractRule as PythonCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
@@ -106,6 +107,7 @@ final readonly class GateRuleRegistry
         return [
             new Canon000ComponentPrefixRule(),
             new Canon001TechnicalRoleFirstRule(),
+            new PythonCanon001TechnicalRoleFirstRule(),
             new Canon002InterfaceTreeMirrorsImplementationRule(),
             new Canon003DtoIsExplicitRule(),
             new Canon004SubjectFolderPlacementRule(),
@@ -235,6 +237,7 @@ final readonly class GateRuleRegistry
         return [
             ['id' => 'canon.000.component_prefix', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon000 component PHP subject prefixes.'],
             ['id' => 'canon.001.technical_role_first', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon001 technical-role-first source topology.'],
+            ['id' => 'canon.001.python.technical_role_first', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks technical-role-first Python package paths.'],
             ['id' => 'canon.002.interface_tree_mirror', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon002 interface/implementation tree mirroring.'],
             ['id' => 'canon.003.dto_explicit', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon003 explicit DTO naming and placement.'],
             ['id' => 'canon.004.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon004 subject folder placement with Entity exception.'],

@@ -90,3 +90,18 @@ this rule; ordinary static typing remains native-tooling responsibility.
 Candidates warn; missing or invalid inventory or source parsing fails.
 The independent rules share only a trusted source inventory helper, never
 another rule's execution, result or ID.
+
+## Canon001 independent stack rules
+
+The original PHP rule and ID remain unchanged. Python registers
+`canon.001.python.technical_role_first` and uses the declared
+`component.python_source_roots` as production package boundaries.
+It checks paths only, without opening target file bodies. A known role as
+first package-relative token passes; a known role behind an unknown first
+token fails; an unknown first role without that evidence warns for review.
+Root `__init__.py`, `__main__.py` and `__version__.py` are structural module
+exceptions, not claims about their contents. Roles may be singular snake_case
+directories or terminal modules; no artificial classes or empty folders.
+Overlapping or individually empty package roots, aliases and inventory
+errors fail. The vocabulary is an initial reviewable catalog, not an
+exhaustive ontology. Canon004 and Canon006 are separate rules.
