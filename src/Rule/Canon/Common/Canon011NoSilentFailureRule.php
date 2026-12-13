@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Gating\Rule\Canon\PHP;
+namespace App\Gating\Rule\Canon\Common;
 
 use App\Gating\Contract\GateRuleContext;
 use App\Gating\Contract\GateRuleResult;
@@ -25,6 +25,32 @@ final class Canon011NoSilentFailureRule extends GateAbstractCanonRule
      * Evaluates the target repository against this rule and returns the structured Gating result.
      */
     public function check(GateRuleContext $context): GateRuleResult
+    {
+        $php = $this->checkPhp($context);
+        $component = $context->profile['component'] ?? null;
+        if (!is_array($component) || !array_key_exists('python_source_roots', $component)) {
+            return $php;
+        }
+
+        $python = new Canon011NoSilentFailurePythonRule()->check($context);
+        if ('passed' === $php->status) {
+            return $python;
+        }
+        if ('passed' === $python->status) {
+            return $php;
+        }
+
+        $failed = 'failed' === $php->status || 'failed' === $python->status;
+
+        return $this->result(
+            $failed ? 'failed' : 'warning',
+            $php->message.' '.$python->message,
+            [...$php->evidence, ...$python->evidence],
+            $failed ? 'error' : 'warning',
+        );
+    }
+
+    private function checkPhp(GateRuleContext $context): GateRuleResult
     {
         $hard = [];
         $semantic = [];

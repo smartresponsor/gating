@@ -8,6 +8,7 @@ namespace App\Gating\Registry;
 
 use App\Gating\Contract\GateRuleInterface;
 use App\Gating\Rule\Canon\Common\Canon010ArchitectureMigrationCompletenessRule;
+use App\Gating\Rule\Canon\Common\Canon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Common\Canon017DocumentationMatchesRuntimeRule;
 use App\Gating\Rule\Canon\Common\Canon036DocumentationProducerOwnershipRule;
 use App\Gating\Rule\Canon\Common\Canon055PlatformIdentityTerminologyRule;
@@ -24,7 +25,6 @@ use App\Gating\Rule\Canon\PHP\Canon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\PHP\Canon007Psr4IdentityRule;
 use App\Gating\Rule\Canon\PHP\Canon008ComposerDependencyIntegrityRule;
 use App\Gating\Rule\Canon\PHP\Canon009ComponentHostBoundaryRule;
-use App\Gating\Rule\Canon\PHP\Canon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\PHP\Canon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\PHP\Canon013NoPlaceholderProductionLogicRule;
 use App\Gating\Rule\Canon\PHP\Canon014ExecutableResponsibilityRule;

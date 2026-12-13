@@ -45,3 +45,27 @@ Admission of a profile name does not imply implementation, applicability, or aut
 ## Admission boundary
 
 Gating does not turn commodity formatter/static-analysis rules into duplicate Canon identities. PHP-CS-Fixer/PHPCS-style formatting and ordinary PHPStan/Rector-analyzable defects remain industry-tooling concerns. A `CanonNNN...Rule` exists when executable enforcement represents a platform-specific architecture, topology, ownership, lifecycle, or semantic invariant.
+
+
+## Canon011 Python projection
+
+Canon011 has one normative owner in Common and one registered rule ID,
+`canon.011.no_silent_failure`. Its existing PHP scan and findings remain unchanged
+when no Python roots are declared. The primary rule delegates to the Python AST
+projection only when a selected check has a non-empty
+`component.python_source_roots` list of repository-relative production directories.
+
+For example, select Canon011 in a dedicated rule set and pass a profile containing
+`{"component":{"python_source_roots":["src/app"]}}`. This is an explicit projection
+configuration, not a complete Python component profile. The ordinary PHP profile
+contract remains unchanged.
+
+The scanner uses Python 3 (`python3` on Unix, `python` on Windows), isolated mode
+and the standard-library AST; it does not import or execute target modules. It
+requires readable, non-aliased source roots with at least one Python file.
+All .py files under those roots are parsed. Inert exception handlers fail; a
+handler whose only active statement returns an empty value warns for contract
+review. This is candidate detection, not proof of all possible failure behavior.
+Parse, inventory, missing interpreter, timeout or invalid evidence fails the
+selected rule. Existing PHP-only consumers do not require Python to execute
+Canon011. Python projection tests require an available Python 3 interpreter.
