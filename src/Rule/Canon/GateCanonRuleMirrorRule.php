@@ -26,60 +26,107 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
      */
     public function check(GateRuleContext $context): GateRuleResult
     {
-        $canonRoot = dirname($context->targetPath).'/Canonization/.canonization/Governance/Architecture/Rule';
         $gatingRoot = $context->targetPath.'/src/Rule/Canon';
-        if (!is_dir($canonRoot) || !is_dir($gatingRoot)) {
-            return $this->result('skipped', 'Canonization/Gating sibling mirror roots are not both available.');
+        $ownerManifest = $context->targetPath.'/composer.json';
+        $owner = is_file($ownerManifest) ? json_decode((string) file_get_contents($ownerManifest), true) : null;
+        if (!is_dir($gatingRoot)) {
+            return is_array($owner) && 'gating/gate' === ($owner['name'] ?? null)
+                ? $this->result('failed', 'Gating owner has no executable canon root.')
+                : $this->result('skipped', 'Target does not own executable Canon rules.');
         }
 
-        $documents = glob($canonRoot.'/Canon*Rule.md') ?: [];
+        $roots = [];
+        foreach (['Canonization', 'canonizating'] as $name) {
+            $root = realpath(dirname($context->targetPath).'/'.$name.'/.canonization/Governance/Architecture/Rule');
+            if (false !== $root && is_dir($root)) {
+                $roots[$root] = true;
+            }
+        }
+        if (1 !== count($roots)) {
+            return $this->result('failed', 'Exactly one Canonization sibling rule root must be available.');
+        }
+
         $hits = [];
+        $documents = $this->rulePaths((string) array_key_first($roots), 'md', $hits);
+        $executables = $this->rulePaths($gatingRoot, 'php', $hits);
         $documentCanonIds = [];
-        foreach ($documents as $document) {
-            $this->inspectDocument($document, $gatingRoot, $documentCanonIds, $hits);
+        $mirrors = [];
+        foreach (array_keys($executables) as $key) {
+            $mirrors[$key] = true;
         }
-
-        array_push($hits, ...$this->executableMirrorHits($gatingRoot, $documentCanonIds));
+        foreach ($documents as $key => $document) {
+            $base = basename($document, '.md');
+            $id = substr($base, 0, 8);
+            $profile = dirname($key);
+            if (isset($documentCanonIds[$id])) {
+                $hits[] = $id.' has more than one normative Canonization rule document.';
+            }
+            $documentCanonIds[$id] = $profile;
+            if (!isset($mirrors[$key])) {
+                $hits[] = $key.'.md has no mirrored '.$key.'.php';
+            }
+            $contents = file_get_contents($document);
+            if (false === $contents) {
+                $hits[] = $base.'.md could not be read for its Evidence Contract.';
+                continue;
+            }
+            $contract = $this->parseEvidenceContract($base, $contents, $hits);
+            if (null !== $contract) {
+                array_push($hits, ...$this->evidenceContractHits($base, $contract));
+            }
+        }
+        foreach ($executables as $key => $path) {
+            $id = substr(basename($path), 0, 8);
+            if (!isset($documentCanonIds[$id])) {
+                $hits[] = basename($path).' claims '.$id.' without a normative Canonization rule document.';
+            } elseif (dirname($key) !== $documentCanonIds[$id]) {
+                $hits[] = $key.' is in a different profile from its normative rule.';
+            }
+        }
+        if ([] === $documents || [] === $executables) {
+            $hits[] = 'CanonNNN rule inventory is empty.';
+        }
         if ([] !== $hits) {
             return $this->result('failed', 'Canonization/Gating mirror contract is incomplete.', $hits);
         }
 
-        return [] === $documents
-            ? $this->result('skipped', 'No CanonNNN rule documents found.')
-            : $this->result('passed', sprintf('%d Canonization rule(s) have mirrored Gating PHP rules and structurally valid Evidence Contracts.', count($documents)));
+        return $this->result('passed', sprintf('%d Canonization rule(s) have mirrored Gating PHP rules and structurally valid Evidence Contracts.', count($documents)));
     }
 
     /**
-     * @param array<string, true> $documentCanonIds
-     * @param list<string>        $hits
+     * @param list<string> $hits
+     *
+     * @return array<string, string>
      */
-    private function inspectDocument(string $document, string $gatingRoot, array &$documentCanonIds, array &$hits): void
+    private function rulePaths(string $root, string $extension, array &$hits): array
     {
-        $base = basename($document, '.md');
-        if (1 !== preg_match('/^Canon\d{3}[A-Z][A-Za-z0-9]*Rule$/', $base)) {
-            $hits[] = basename($document).' violates CanonNNN<SemanticName>Rule naming.';
-
-            return;
+        $paths = [];
+        $profiles = [];
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+        foreach ($iterator as $file) {
+            if (!$file->isFile() || $extension !== $file->getExtension() || !str_starts_with($file->getFilename(), 'Canon')) {
+                continue;
+            }
+            $base = $file->getBasename('.'.$extension);
+            $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
+            $profile = dirname($relative);
+            if (1 !== preg_match('/^Canon\d{3}[A-Z][A-Za-z0-9]*Rule$/', $base) || !in_array($profile, ['.', 'Common', 'PHP'], true)) {
+                $hits[] = $relative.' violates CanonNNN naming or Phase A profile placement.';
+                continue;
+            }
+            $key = ('.' === $profile ? '' : $profile.'/').$base;
+            $paths[$key] = $file->getPathname();
+            $profiles[$profile] = true;
         }
-
-        $documentCanonIds[substr($base, 0, 8)] = true;
-        if (!is_file($gatingRoot.'/'.$base.'.php')) {
-            $hits[] = $base.'.md has no mirrored '.$base.'.php';
+        if (isset($profiles['.']) && count($profiles) > 1) {
+            $hits[] = $extension.' rules mix legacy flat and profiled layouts.';
         }
-
-        $contents = file_get_contents($document);
-        if (false === $contents) {
-            $hits[] = $base.'.md could not be read for its Evidence Contract.';
-
-            return;
+        if (!isset($profiles['.']) && (!isset($profiles['Common']) || !isset($profiles['PHP']))) {
+            $hits[] = $extension.' profiled rule inventory requires non-empty Common and PHP profiles.';
         }
+        ksort($paths);
 
-        $contract = $this->parseEvidenceContract($base, $contents, $hits);
-        if (null === $contract) {
-            return;
-        }
-
-        array_push($hits, ...$this->evidenceContractHits($base, $contract));
+        return $paths;
     }
 
     /**
@@ -140,29 +187,6 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
         foreach (['body_read', 'reasoning'] as $field) {
             if (isset($contract[$field]) && (!is_string($contract[$field]) || '' === trim($contract[$field]))) {
                 $hits[] = $base.'.md Evidence Contract '.$field.' must be a non-empty mode string.';
-            }
-        }
-
-        return $hits;
-    }
-
-    /**
-     * @param array<string, true> $documentCanonIds
-     *
-     * @return list<string>
-     */
-    private function executableMirrorHits(string $gatingRoot, array $documentCanonIds): array
-    {
-        $hits = [];
-        foreach (glob($gatingRoot.'/Canon*Rule.php') ?: [] as $executableRule) {
-            $base = basename($executableRule, '.php');
-            if (1 !== preg_match('/^(Canon\\d{3})[A-Z][A-Za-z0-9]*Rule$/', $base, $matches)) {
-                $hits[] = basename($executableRule).' violates CanonNNN<SemanticName>Rule naming.';
-                continue;
-            }
-
-            if (!isset($documentCanonIds[$matches[1]])) {
-                $hits[] = $base.'.php claims '.$matches[1].' without a normative Canonization rule document.';
             }
         }
 

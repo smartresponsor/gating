@@ -38,7 +38,7 @@ Generic rules such as `GateServiceInterfaceMirrorRule` may be reused internally 
 do not acquire a `CanonNNN` identity until their declared enforcement coverage
 matches the canon projection they claim to implement.
 
-Executable canon-linked PHP rules live under `src/Rule/Canon/` and implement `GateRuleInterface` directly or through shared canon-rule infrastructure.
+Executable canon-linked PHP rules live under `src/Rule/Canon/Common/` or `src/Rule/Canon/PHP/` in Phase A. The normative document lives in the matching profile; profile placement does not alter rule-set enablement. Shared implementation infrastructure stays in `src/Rule/Canon/`. Numbered executable projections implement `GateRuleInterface` directly or through shared canon-rule infrastructure.
 
 ## Admission boundary
 

@@ -1,0 +1,114 @@
+<?php
+
+// Copyright (c) 2026 Oleksandr Tishchenko / Marketing America Corp
+
+declare(strict_types=1);
+
+namespace App\Gating\Tests\Unit\Rule\Canon;
+
+use App\Gating\Contract\GateRuleContext;
+use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
+
+final class GateCanonRuleMirrorRuleTest extends TestCase
+{
+    private string $root;
+    private string $canon;
+    private string $gating;
+
+    protected function setUp(): void
+    {
+        $this->root = sys_get_temp_dir().'/gating-mirror-'.bin2hex(random_bytes(8));
+        $this->canon = $this->root.'/canonizating/.canonization/Governance/Architecture/Rule';
+        $this->gating = $this->root.'/gating';
+        foreach (['Common', 'PHP'] as $profile) {
+            mkdir($this->canon.'/'.$profile, 0777, true);
+            mkdir($this->gating.'/src/Rule/Canon/'.$profile, 0777, true);
+        }
+        $this->pair('Common', 'Canon010ProbeRule');
+        $this->pair('PHP', 'Canon011ProbeRule');
+    }
+
+    protected function tearDown(): void
+    {
+        new Filesystem()->remove($this->root);
+    }
+
+    public function testProfiledMirrorAndAdditionalProjectionPass(): void
+    {
+        $this->executable('Common', 'Canon010ProbeSpecializedRule');
+        self::assertSame('passed', $this->mirrorStatus());
+    }
+
+    public function testDuplicateNormativeIdFails(): void
+    {
+        $this->pair('PHP', 'Canon010AnotherRule');
+        self::assertSame('failed', $this->mirrorStatus());
+    }
+
+    public function testMisplacedProjectionFails(): void
+    {
+        $this->executable('PHP', 'Canon010ProbeSpecializedRule');
+        self::assertSame('failed', $this->mirrorStatus());
+    }
+
+    public function testMissingPrimaryMirrorFails(): void
+    {
+        unlink($this->gating.'/src/Rule/Canon/Common/Canon010ProbeRule.php');
+        $this->executable('Common', 'Canon010ProbeSpecializedRule');
+        self::assertSame('failed', $this->mirrorStatus());
+    }
+
+    public function testEmptyProfileFailsEvenWhenBothInventoriesAgree(): void
+    {
+        unlink($this->gating.'/src/Rule/Canon/Common/Canon010ProbeRule.php');
+        unlink($this->canon.'/Common/Canon010ProbeRule.md');
+        self::assertSame('failed', $this->mirrorStatus());
+    }
+
+    public function testMissingSiblingFailsForOwner(): void
+    {
+        new Filesystem()->remove($this->canon);
+        self::assertSame('failed', $this->mirrorStatus());
+    }
+
+    public function testMixedFlatAndProfiledLayoutFails(): void
+    {
+        file_put_contents($this->canon.'/Canon012FlatRule.md', $this->contract());
+        file_put_contents($this->gating.'/src/Rule/Canon/Canon012FlatRule.php', '<?php');
+        self::assertSame('failed', $this->mirrorStatus());
+    }
+
+    private function pair(string $profile, string $name): void
+    {
+        file_put_contents($this->canon.'/'.$profile.'/'.$name.'.md', $this->contract());
+        $this->executable($profile, $name);
+    }
+
+    private function executable(string $profile, string $name): void
+    {
+        file_put_contents($this->gating.'/src/Rule/Canon/'.$profile.'/'.$name.'.php', '<?php');
+    }
+
+    private function mirrorStatus(): string
+    {
+        return (new GateCanonRuleMirrorRule())->check(new GateRuleContext($this->gating))->status;
+    }
+
+    private function contract(): string
+    {
+        return <<<'MARKDOWN'
+## Evidence Contract
+```yaml
+evidence_contract:
+  coverage: "fixture"
+  extraction: [path]
+  body_read: prohibited
+  reasoning: none
+  escalation: [parse_failure]
+  executable_evidence: ["fixture"]
+```
+MARKDOWN;
+    }
+}
