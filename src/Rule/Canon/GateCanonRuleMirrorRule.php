@@ -64,10 +64,7 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
             if (isset($documentCanonIds[$id])) {
                 $hits[] = $id.' has more than one normative Canonization rule document.';
             }
-            $documentCanonIds[$id] = $profile;
-            if (!isset($mirrors[$key])) {
-                $hits[] = $key.'.md has no mirrored '.$key.'.php';
-            }
+            $documentCanonIds[$id] = [$profile];
             $contents = file_get_contents($document);
             if (false === $contents) {
                 $hits[] = $base.'.md could not be read for its Evidence Contract.';
@@ -76,14 +73,30 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
             $contract = $this->parseEvidenceContract($base, $contents, $hits);
             if (null !== $contract) {
                 array_push($hits, ...$this->evidenceContractHits($base, $contract));
+                if (array_key_exists('gating_profiles', $contract)) {
+                    $declared = $contract['gating_profiles'];
+                    if ('Common' !== $profile || !is_array($declared) || !array_is_list($declared) || [] === $declared
+                        || !array_all($declared, static fn (mixed $item): bool => is_string($item) && in_array($item, ['PHP', 'Python', 'TypeScript', 'JavaScript', 'NodeJS'], true))
+                        || count(array_unique($declared)) !== count($declared)) {
+                        $hits[] = $base.'.md declares invalid independent Gating profiles.';
+                    } else {
+                        $documentCanonIds[$id] = $declared;
+                    }
+                }
+            }
+            foreach ($documentCanonIds[$id] as $implementationProfile) {
+                $mirrorKey = ('.' === $implementationProfile ? '' : $implementationProfile.'/').$base;
+                if (!isset($mirrors[$mirrorKey])) {
+                    $hits[] = $key.'.md has no mirrored '.$mirrorKey.'.php';
+                }
             }
         }
         foreach ($executables as $key => $path) {
             $id = substr(basename($path), 0, 8);
             if (!isset($documentCanonIds[$id])) {
                 $hits[] = basename($path).' claims '.$id.' without a normative Canonization rule document.';
-            } elseif (dirname($key) !== $documentCanonIds[$id]) {
-                $hits[] = $key.' is in a different profile from its normative rule.';
+            } elseif (!in_array(dirname($key), $documentCanonIds[$id], true)) {
+                $hits[] = $key.' is outside the Gating profiles declared by its normative rule.';
             }
         }
         if ([] === $documents || [] === $executables) {

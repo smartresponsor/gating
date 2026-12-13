@@ -1,0 +1,5 @@
+rule_set:
+  name: python
+  description: Initial independent Python architecture checks.
+  rules:
+    - canon.011.python.no_silent_failure

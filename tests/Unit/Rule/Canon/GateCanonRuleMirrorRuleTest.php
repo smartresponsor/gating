@@ -122,6 +122,35 @@ final class GateCanonRuleMirrorRuleTest extends TestCase
         self::assertSame('failed', $this->mirrorStatus());
     }
 
+    public function testSharedCanonWithIndependentStackRulesPasses(): void
+    {
+        $this->createProfile('Python');
+        file_put_contents($this->canon.'/Common/Canon012SharedRule.md', str_replace('evidence_contract:', "evidence_contract:\n  gating_profiles: [PHP, Python]", $this->contract()));
+        $this->executable('PHP', 'Canon012SharedRule');
+        $this->executable('Python', 'Canon012SharedRule');
+        self::assertSame('passed', $this->mirrorStatus());
+        unlink($this->gating.'/src/Rule/Canon/Python/Canon012SharedRule.php');
+        self::assertSame('failed', $this->mirrorStatus());
+    }
+
+    public function testSharedCanonRejectsUndeclaredStackAndCompositeRule(): void
+    {
+        $this->createProfile('Python');
+        file_put_contents($this->canon.'/Common/Canon012SharedRule.md', str_replace('evidence_contract:', "evidence_contract:\n  gating_profiles: [PHP, Python]", $this->contract()));
+        $this->executable('PHP', 'Canon012SharedRule');
+        $this->executable('Python', 'Canon012SharedRule');
+        $this->executable('Common', 'Canon012SharedRule');
+        self::assertSame('failed', $this->mirrorStatus());
+    }
+
+    public function testInvalidIndependentProfilesFail(): void
+    {
+        foreach (['[]', '[PHP, PHP]', '[Common]', '[Rust]', '[42]', 'PHP'] as $declaration) {
+            file_put_contents($this->canon.'/Common/Canon010ProbeRule.md', str_replace('evidence_contract:', "evidence_contract:\n  gating_profiles: ".$declaration, $this->contract()));
+            self::assertSame('failed', $this->mirrorStatus());
+        }
+    }
+
     private function createProfile(string $profile): void
     {
         mkdir($this->canon.'/'.$profile, 0777, true);

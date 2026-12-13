@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Gating\Rule\Canon\Common;
+namespace App\Gating\Rule\Canon\Python;
 
 use App\Gating\Contract\GateRuleContext;
 use App\Gating\Contract\GateRuleResult;
@@ -12,11 +12,11 @@ use Symfony\Component\Process\Process;
 /**
  * Collects Python exception-handler evidence for Canon011 on explicitly declared source roots.
  */
-final class Canon011NoSilentFailurePythonRule extends GateAbstractCanonRule
+final class Canon011NoSilentFailureRule extends GateAbstractCanonRule
 {
     public function id(): string
     {
-        return 'canon.011.no_silent_failure';
+        return 'canon.011.python.no_silent_failure';
     }
 
     public function check(GateRuleContext $context): GateRuleResult
