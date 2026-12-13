@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Gating\Tests\Unit\Rule;
 
 use App\Gating\Contract\GateRuleContext;
-use App\Gating\Rule\Canon\Canon048EntityDoesNotCrossAsyncBoundaryRule;
-use App\Gating\Rule\Canon\Canon049EntityHasNoOrchestrationDependencyRule;
-use App\Gating\Rule\Canon\Canon050NoRuntimeContainerAccessRule;
-use App\Gating\Rule\Canon\Canon051RepositoryHasNoOrchestrationDependencyRule;
+use App\Gating\Rule\Canon\PHP\Canon048EntityDoesNotCrossAsyncBoundaryRule;
+use App\Gating\Rule\Canon\PHP\Canon049EntityHasNoOrchestrationDependencyRule;
+use App\Gating\Rule\Canon\PHP\Canon050NoRuntimeContainerAccessRule;
+use App\Gating\Rule\Canon\PHP\Canon051RepositoryHasNoOrchestrationDependencyRule;
 use PHPUnit\Framework\TestCase;
 
 final class ArchitectureBoundaryCanonTest extends TestCase
