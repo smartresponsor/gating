@@ -14,6 +14,7 @@ use App\Gating\Rule\Canon\Common\Canon055PlatformIdentityTerminologyRule;
 use App\Gating\Rule\Canon\Common\Canon068LocalRuntimeEndpointTopologyRule;
 use App\Gating\Rule\Canon\Common\Canon069MergedMasterBranchIntegrityRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
+use App\Gating\Rule\Canon\JavaScript\Canon004SubjectFolderPlacementRule as JavaScriptCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Canon\PHP\Canon000ComponentPrefixRule;
 use App\Gating\Rule\Canon\PHP\Canon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\PHP\Canon002InterfaceTreeMirrorsImplementationRule;
@@ -79,9 +80,11 @@ use App\Gating\Rule\Canon\PHP\Canon065NoFrameworkFailureReimplementationRule;
 use App\Gating\Rule\Canon\PHP\Canon066FailureDeclarationInventoryRule;
 use App\Gating\Rule\Canon\PHP\Canon067RepositoryRootEntityRule;
 use App\Gating\Rule\Canon\Python\Canon001TechnicalRoleFirstRule as PythonCanon001TechnicalRoleFirstRule;
+use App\Gating\Rule\Canon\Python\Canon004SubjectFolderPlacementRule as PythonCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Python\Canon012TypedBoundaryContractRule as PythonCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\Python\Canon019NoAlternativeLayerTaxonomyRule as PythonCanon019NoAlternativeLayerTaxonomyRule;
+use App\Gating\Rule\Canon\TypeScript\Canon004SubjectFolderPlacementRule as TypeScriptCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
 use App\Gating\Rule\Documentation\GateDocblockPreservationRule;
@@ -112,6 +115,9 @@ final readonly class GateRuleRegistry
             new Canon002InterfaceTreeMirrorsImplementationRule(),
             new Canon003DtoIsExplicitRule(),
             new Canon004SubjectFolderPlacementRule(),
+            new PythonCanon004SubjectFolderPlacementRule(),
+            new TypeScriptCanon004SubjectFolderPlacementRule(),
+            new JavaScriptCanon004SubjectFolderPlacementRule(),
             new Canon005MeaningfulNamespaceTokensRule(),
             new Canon006OneDominantTechnicalRoleRule(),
             new Canon007Psr4IdentityRule(),
@@ -208,7 +214,7 @@ final readonly class GateRuleRegistry
         if ([] === $enabledRuleIds) {
             return array_values(array_filter(
                 $this->all(),
-                static fn (GateRuleInterface $rule): bool => !str_starts_with($rule->id(), 'canon.') || !str_contains($rule->id(), '.python.'),
+                static fn (GateRuleInterface $rule): bool => !str_starts_with($rule->id(), 'canon.') || !preg_match('/\\.(?:python|typescript|javascript)\\./', $rule->id()),
             ));
         }
 
@@ -242,7 +248,10 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.001.python.technical_role_first', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks technical-role-first Python package paths.'],
             ['id' => 'canon.002.interface_tree_mirror', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon002 interface/implementation tree mirroring.'],
             ['id' => 'canon.003.dto_explicit', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon003 explicit DTO naming and placement.'],
-            ['id' => 'canon.004.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon004 subject folder placement with Entity exception.'],
+            ['id' => 'canon.004.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon004 subject folder placement with retained Doctrine Entity constraints.'],
+            ['id' => 'canon.004.python.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks Python subject-first placement.'],
+            ['id' => 'canon.004.typescript.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript subject-first placement.'],
+            ['id' => 'canon.004.javascript.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript subject-first placement.'],
             ['id' => 'canon.005.meaningful_namespace_tokens', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Detects Canon005 known meaningless namespace-token patterns.'],
             ['id' => 'canon.006.dominant_technical_role', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon006 dominant technical role naming/location.'],
             ['id' => 'canon.007.psr4_identity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon007 PSR-4 path/namespace/declaration identity.'],

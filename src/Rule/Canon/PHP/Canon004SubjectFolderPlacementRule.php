@@ -54,14 +54,9 @@ final class Canon004SubjectFolderPlacementRule extends GateAbstractCanonRule
                 }
             }
             foreach ($tokens as $token) {
-                $position = array_search($token, $parts, true);
-                if (false === $position || $position >= 3) {
-                    continue;
+                if ($token === ($parts[1] ?? null) && count($parts) > 2) {
+                    $hits[] = implode('/', $parts).' places subject '.$token.' before the technical role.';
                 }
-                if (2 === $position && 'Entity' === ($parts[1] ?? null)) {
-                    continue;
-                }
-                $hits[] = implode('/', $parts).' uses '.$token.' before level 4.';
             }
         }
 
@@ -69,6 +64,6 @@ final class Canon004SubjectFolderPlacementRule extends GateAbstractCanonRule
             return $this->result('skipped', 'No subject identity could be derived from profile or Composer package identity; Entity depth is canonical.');
         }
 
-        return [] === $hits ? $this->result('passed', 'Subject folder placement is canonical.') : $this->result('failed', 'Premature subject folders or excessive Entity depth found.', array_values(array_unique($hits)));
+        return [] === $hits ? $this->result('passed', 'Subject folder placement is canonical.') : $this->result('failed', 'Subject-first folders or non-canonical Entity paths found.', array_values(array_unique($hits)));
     }
 }

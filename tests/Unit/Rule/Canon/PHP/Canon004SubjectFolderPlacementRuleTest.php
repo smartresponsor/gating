@@ -77,7 +77,7 @@ final class Canon004SubjectFolderPlacementRuleTest extends TestCase
         self::assertStringContainsString('Entity/<DomainToken>/<EntityClass>', implode(' | ', $result->evidence));
     }
 
-    public function testSubjectImmediatelyBelowTechnicalRoleFails(): void
+    public function testSubjectImmediatelyBelowTechnicalRolePasses(): void
     {
         file_put_contents($this->root.'/src/Service/Crud/CrudApiCreateOperation.php', "<?php\nfinal class CrudApiCreateOperation {}\n");
 
@@ -86,11 +86,30 @@ final class Canon004SubjectFolderPlacementRuleTest extends TestCase
             ['component' => ['subject_tokens' => ['Crud']]],
         ));
 
-        self::assertSame('failed', $result->status);
-        self::assertStringContainsString('src/Service/Crud/CrudApiCreateOperation.php uses Crud before level 4', implode(' | ', $result->evidence));
+        self::assertSame('passed', $result->status);
+        self::assertSame([], $result->evidence);
     }
 
-    public function testSubjectAtFourthPathLevelPasses(): void
+    public function testSubjectFirstStillFails(): void
+    {
+        mkdir($this->root.'/src/Crud/Service', 0777, true);
+        $file = $this->root.'/src/Crud/Service/CrudApiCreateOperation.php';
+        file_put_contents($file, '<?php final class CrudApiCreateOperation {}');
+        try {
+            $result = (new Canon004SubjectFolderPlacementRule())->check(new GateRuleContext(
+                $this->root,
+                ['component' => ['subject_tokens' => ['Crud']]],
+            ));
+            self::assertSame('failed', $result->status);
+            self::assertStringContainsString('places subject Crud before the technical role', implode(' | ', $result->evidence));
+        } finally {
+            unlink($file);
+            rmdir(dirname($file));
+            rmdir(dirname($file, 2));
+        }
+    }
+
+    public function testOptionalMeaningfulDirectionPasses(): void
     {
         file_put_contents($this->root.'/src/Service/Operation/Crud/CrudApiCreateOperation.php', "<?php\nfinal class CrudApiCreateOperation {}\n");
 

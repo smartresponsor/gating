@@ -1,0 +1,5 @@
+rule_set:
+  name: javascript
+  description: Initial independent javascript architecture checks.
+  rules:
+    - canon.004.javascript.subject_folder_placement

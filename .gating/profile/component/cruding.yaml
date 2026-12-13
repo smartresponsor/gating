@@ -8,17 +8,8 @@ component:
   database_prefix: crud_
   typed_layers_required: true
   service_interface_mirror: true
-  forbidden_legacy_tokens:
-    - 'App\Cruding\Service\Crud\'
-    - 'App\Cruding\DTO\Crud\'
-    - 'App\Cruding\ServiceInterface\Crud\'
-    - 'src/Service/Crud/'
-    - 'src/DTO/Crud/'
-    - 'src/ServiceInterface/Crud/'
-  stale_documentation_tokens:
-    - 'src/Service/Crud/'
-    - 'src/DTO/Crud/'
-    - 'src/ServiceInterface/Crud/'
+  forbidden_legacy_tokens: []
+  stale_documentation_tokens: []
   enabled_rules:
     - canon.000.component_prefix
     - canon.001.technical_role_first
