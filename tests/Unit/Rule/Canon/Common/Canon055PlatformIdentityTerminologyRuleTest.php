@@ -129,6 +129,20 @@ final class Canon055PlatformIdentityTerminologyRuleTest extends TestCase
         self::assertSame('passed', $result->status);
     }
 
+    public function testExcludedDirectoryIsNotTraversedWhenUnreadable(): void
+    {
+        $directory = $this->root.'/var/preservation/private';
+        mkdir($directory, 0777, true);
+        file_put_contents($directory.'/historical.md', "# SmartResponsor Platform\n");
+        chmod($directory, 0000);
+        try {
+            $result = (new Canon055PlatformIdentityTerminologyRule())->check(new GateRuleContext($this->root));
+            self::assertSame('passed', $result->status);
+        } finally {
+            chmod($directory, 0700);
+        }
+    }
+
     public function testMachineLocatorsInDocumentationPassWithoutConsumerProse(): void
     {
         file_put_contents($this->root.'/README.md',
