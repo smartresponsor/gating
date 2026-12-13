@@ -40,7 +40,11 @@ final class Canon055PlatformIdentityTerminologyRule extends GateAbstractCanonRul
         $hits = [];
 
         $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($context->targetPath, \FilesystemIterator::SKIP_DOTS),
+            new \RecursiveCallbackFilterIterator(
+                new \RecursiveDirectoryIterator($context->targetPath, \FilesystemIterator::SKIP_DOTS),
+                fn (\SplFileInfo $entry): bool => !$entry->isDir()
+                    || !$this->isExcludedRoot($this->relative($context, $entry->getPathname())),
+            ),
         );
         foreach ($iterator as $file) {
             if (!$file instanceof \SplFileInfo || !$file->isFile()) {
@@ -138,16 +142,20 @@ final class Canon055PlatformIdentityTerminologyRule extends GateAbstractCanonRul
         return 1 === preg_match('/\\b(?:consumer|domain)\\b/i', $text);
     }
 
-    private function isExcludedDocumentationPath(string $relative): bool
+    private function isExcludedRoot(string $relative): bool
     {
         $normalized = str_replace('\\\\', '/', $relative);
-        foreach (self::EXCLUDED_ROOTS as $root) {
-            if ($normalized === $root || str_starts_with($normalized, $root.'/')) {
-                return true;
-            }
+
+        return array_any(self::EXCLUDED_ROOTS, fn (string $root): bool => $normalized === $root || str_starts_with($normalized, $root.'/'));
+    }
+
+    private function isExcludedDocumentationPath(string $relative): bool
+    {
+        if ($this->isExcludedRoot($relative)) {
+            return true;
         }
 
-        $basename = basename($normalized);
+        $basename = basename($relative);
 
         if ('Canon055PlatformIdentityTerminologyRule.md' === $basename) {
             return true;

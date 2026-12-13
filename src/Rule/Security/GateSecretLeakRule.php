@@ -72,7 +72,11 @@ final class GateSecretLeakRule implements GateRuleInterface
 
         $hits = [];
         $scanned = 0;
-        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($context->targetPath, \FilesystemIterator::SKIP_DOTS));
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveCallbackFilterIterator(
+            new \RecursiveDirectoryIterator($context->targetPath, \FilesystemIterator::SKIP_DOTS),
+            fn (\SplFileInfo $entry): bool => !$entry->isDir()
+                || !$this->isExcluded($this->relativePath($context->targetPath, $entry->getPathname()), self::DEFAULT_EXCLUDED_PATHS),
+        ));
         foreach ($iterator as $file) {
             if (!$file instanceof \SplFileInfo || !$file->isFile()) {
                 continue;

@@ -72,7 +72,10 @@ final class GateMutationSafetyRule implements GateRuleInterface
 
         $hits = [];
         $mutationNamedFiles = 0;
-        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($context->targetPath));
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveCallbackFilterIterator(
+            new \RecursiveDirectoryIterator($context->targetPath),
+            fn (\SplFileInfo $entry): bool => !$entry->isDir() || !$this->isIgnored(str_replace('\\', '/', $entry->getPathname())),
+        ));
         foreach ($iterator as $file) {
             if (!$file instanceof \SplFileInfo || !$file->isFile()) {
                 continue;
