@@ -8,7 +8,6 @@ namespace App\Gating\Registry;
 
 use App\Gating\Contract\GateRuleInterface;
 use App\Gating\Rule\Canon\Common\Canon010ArchitectureMigrationCompletenessRule;
-use App\Gating\Rule\Canon\Common\Canon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Common\Canon017DocumentationMatchesRuntimeRule;
 use App\Gating\Rule\Canon\Common\Canon036DocumentationProducerOwnershipRule;
 use App\Gating\Rule\Canon\Common\Canon055PlatformIdentityTerminologyRule;
@@ -25,6 +24,7 @@ use App\Gating\Rule\Canon\PHP\Canon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\PHP\Canon007Psr4IdentityRule;
 use App\Gating\Rule\Canon\PHP\Canon008ComposerDependencyIntegrityRule;
 use App\Gating\Rule\Canon\PHP\Canon009ComponentHostBoundaryRule;
+use App\Gating\Rule\Canon\PHP\Canon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\PHP\Canon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\PHP\Canon013NoPlaceholderProductionLogicRule;
 use App\Gating\Rule\Canon\PHP\Canon014ExecutableResponsibilityRule;
@@ -78,6 +78,7 @@ use App\Gating\Rule\Canon\PHP\Canon064FailureContractOwnershipRule;
 use App\Gating\Rule\Canon\PHP\Canon065NoFrameworkFailureReimplementationRule;
 use App\Gating\Rule\Canon\PHP\Canon066FailureDeclarationInventoryRule;
 use App\Gating\Rule\Canon\PHP\Canon067RepositoryRootEntityRule;
+use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
 use App\Gating\Rule\Documentation\GateDocblockPreservationRule;
@@ -114,6 +115,7 @@ final readonly class GateRuleRegistry
             new Canon009ComponentHostBoundaryRule(),
             new Canon010ArchitectureMigrationCompletenessRule(),
             new Canon011NoSilentFailureRule(),
+            new PythonCanon011NoSilentFailureRule(),
             new Canon012TypedBoundaryContractRule(),
             new Canon013NoPlaceholderProductionLogicRule(),
             new Canon014ExecutableResponsibilityRule(),
@@ -198,7 +200,10 @@ final readonly class GateRuleRegistry
     public function only(array $enabledRuleIds): array
     {
         if ([] === $enabledRuleIds) {
-            return $this->all();
+            return array_values(array_filter(
+                $this->all(),
+                static fn (GateRuleInterface $rule): bool => 'canon.011.python.no_silent_failure' !== $rule->id(),
+            ));
         }
 
         $expandedRuleIds = [];
@@ -237,7 +242,8 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.008.composer_dependency_integrity', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon008 foreign namespace to Composer dependency integrity.'],
             ['id' => 'canon.009.component_host_boundary', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon009 standalone component versus Host implementation boundary.'],
             ['id' => 'canon.010.migration_completeness', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks Canon010 stale architecture references after migration.'],
-            ['id' => 'canon.011.no_silent_failure', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces observable mandatory failures and flags silent fallback patterns.'],
+            ['id' => 'canon.011.no_silent_failure', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces observable mandatory failures and flags silent fallback patterns in PHP.'],
+            ['id' => 'canon.011.python.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks Python exception handlers in declared production source roots.'],
             ['id' => 'canon.012.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Reviews dynamic internal contracts in configured role roots.'],
             ['id' => 'canon.013.no_placeholder_production_logic', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known production placeholder logic and reviews TODO/FIXME markers.'],
             ['id' => 'canon.014.executable_responsibility', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews oversized executable orchestration objects for responsibility accumulation.'],
