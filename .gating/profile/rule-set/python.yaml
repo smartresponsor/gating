@@ -5,3 +5,4 @@ rule_set:
     - canon.001.python.technical_role_first
     - canon.011.python.no_silent_failure
     - canon.012.python.typed_boundary_contract
+    - canon.019.python.no_alternative_layer_taxonomy
