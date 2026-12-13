@@ -13,6 +13,9 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
 {
+    /** @var list<string> */
+    private const array ALLOWED_PROFILES = ['.', 'Common', 'PHP', 'Python', 'TypeScript', 'JavaScript', 'NodeJS'];
+
     /**
      * Returns the stable identifier used to register and report this Gating rule.
      */
@@ -110,8 +113,8 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
             $base = $file->getBasename('.'.$extension);
             $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
             $profile = dirname($relative);
-            if (1 !== preg_match('/^Canon\d{3}[A-Z][A-Za-z0-9]*Rule$/', $base) || !in_array($profile, ['.', 'Common', 'PHP'], true)) {
-                $hits[] = $relative.' violates CanonNNN naming or Phase A profile placement.';
+            if (1 !== preg_match('/^Canon\d{3}[A-Z][A-Za-z0-9]*Rule$/', $base) || !in_array($profile, self::ALLOWED_PROFILES, true)) {
+                $hits[] = $relative.' violates CanonNNN naming or supported profile placement.';
                 continue;
             }
             $key = ('.' === $profile ? '' : $profile.'/').$base;

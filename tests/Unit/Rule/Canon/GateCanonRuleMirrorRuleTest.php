@@ -80,6 +80,54 @@ final class GateCanonRuleMirrorRuleTest extends TestCase
         self::assertSame('failed', $this->mirrorStatus());
     }
 
+    public function testAdditionalLanguageAndRuntimeProfilesPassWithoutEmptyProfiles(): void
+    {
+        foreach (['Python', 'TypeScript', 'JavaScript', 'NodeJS'] as $index => $profile) {
+            $this->createProfile($profile);
+            $this->pair($profile, sprintf('Canon%03dProbeRule', 70 + $index));
+        }
+        self::assertSame('passed', $this->mirrorStatus());
+    }
+
+    public function testSingleAdditionalProfilePassesWithoutOtherOptionalProfiles(): void
+    {
+        $this->createProfile('Python');
+        $this->pair('Python', 'Canon070ProbeRule');
+        self::assertSame('passed', $this->mirrorStatus());
+    }
+
+    public function testUnknownOrDeferredProfileFails(): void
+    {
+        foreach (['Rust', 'Unknown'] as $profile) {
+            $this->createProfile($profile);
+            $this->pair($profile, 'Canon070ProbeRule');
+            self::assertSame('failed', $this->mirrorStatus());
+            new Filesystem()->remove([$this->canon.'/'.$profile, $this->gating.'/src/Rule/Canon/'.$profile]);
+        }
+    }
+
+    public function testDuplicateIdentityAcrossLanguagesFails(): void
+    {
+        $this->createProfile('Python');
+        $this->createProfile('TypeScript');
+        $this->pair('Python', 'Canon070ProbeRule');
+        $this->pair('TypeScript', 'Canon070OtherRule');
+        self::assertSame('failed', $this->mirrorStatus());
+    }
+
+    public function testCrossProfileProjectionFails(): void
+    {
+        $this->createProfile('Python');
+        $this->executable('Python', 'Canon010PythonProbeRule');
+        self::assertSame('failed', $this->mirrorStatus());
+    }
+
+    private function createProfile(string $profile): void
+    {
+        mkdir($this->canon.'/'.$profile, 0777, true);
+        mkdir($this->gating.'/src/Rule/Canon/'.$profile, 0777, true);
+    }
+
     private function pair(string $profile, string $name): void
     {
         file_put_contents($this->canon.'/'.$profile.'/'.$name.'.md', $this->contract());

@@ -38,7 +38,9 @@ Generic rules such as `GateServiceInterfaceMirrorRule` may be reused internally 
 do not acquire a `CanonNNN` identity until their declared enforcement coverage
 matches the canon projection they claim to implement.
 
-Executable canon-linked PHP rules live under `src/Rule/Canon/Common/` or `src/Rule/Canon/PHP/` in Phase A. The normative document lives in the matching profile; profile placement does not alter rule-set enablement. Shared implementation infrastructure stays in `src/Rule/Canon/`. Numbered executable projections implement `GateRuleInterface` directly or through shared canon-rule infrastructure.
+Executable canon-linked PHP rules live under `src/Rule/Canon/<Profile>/`. The mandatory existing inventories are `Common` and `PHP`; additional admitted profile names are `Python`, `TypeScript`, `JavaScript`, and `NodeJS` (a runtime-specific overlay, not a language). No optional profile directory is needed until it owns a rule. Rust remains deferred. The normative document lives in the matching profile, with exactly one primary mirror of the same basename. Additional specialized projections retain the same normative ID and profile. Duplicate normative IDs, orphan projections, mismatched profiles and unknown profile names fail the mirror check. Legacy flat inventories remain supported for existing compatibility fixtures, but must not mix with profiled rules.
+
+Admission of a profile name does not imply implementation, applicability, or automatic rule-set enablement. Keep existing rule sets intact until the language-specific checks and fixtures are ready. A cross-language invariant already covered by a Canon ID must be reviewed for shared normative ownership and evidence coverage before extending its enforcement; do not assign a duplicate normative ID merely to change the parser. Shared implementation infrastructure stays in `src/Rule/Canon/`. Numbered executable projections implement `GateRuleInterface` directly or through shared canon-rule infrastructure.
 
 ## Admission boundary
 
