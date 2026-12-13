@@ -81,6 +81,7 @@ use App\Gating\Rule\Canon\PHP\Canon067RepositoryRootEntityRule;
 use App\Gating\Rule\Canon\Python\Canon001TechnicalRoleFirstRule as PythonCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Python\Canon012TypedBoundaryContractRule as PythonCanon012TypedBoundaryContractRule;
+use App\Gating\Rule\Canon\Python\Canon019NoAlternativeLayerTaxonomyRule as PythonCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
 use App\Gating\Rule\Documentation\GateDocblockPreservationRule;
@@ -128,6 +129,7 @@ final readonly class GateRuleRegistry
             new Canon017DocumentationMatchesRuntimeRule(),
             new Canon018ComposerIdentityMappingRule(),
             new Canon019NoAlternativeLayerTaxonomyRule(),
+            new PythonCanon019NoAlternativeLayerTaxonomyRule(),
             new Canon020TypedSymfonyRoleRootRule(),
             new Canon021CrudingOwnsGenericCrudRule(),
             new Canon022StandaloneApplicationDependencyBaselineRule(),
@@ -258,6 +260,7 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.017.documentation_matches_runtime', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks authoritative documentation for configured stale runtime/API tokens.'],
             ['id' => 'canon.018.composer_identity_mapping', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Derives component namespace and PHP subject vocabulary from Composer package identity.'],
             ['id' => 'canon.019.no_alternative_layer_taxonomy', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks competing Domain/Application/Infrastructure and Port/Adapter architecture roots.'],
+            ['id' => 'canon.019.python.no_alternative_layer_taxonomy', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Rejects competing layer directories at declared Python package roots.'],
             ['id' => 'canon.020.typed_symfony_role_root', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks generic source roots that hide explicit Symfony/application technical roles.'],
             ['id' => 'canon.021.cruding_owns_generic_crud', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews component-local generic CRUD machinery while exempting EasyAdmin back-office CRUD.'],
             ['id' => 'canon.022.standalone_application_dependency_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires the mandatory standalone platform baseline while keeping optional Host-composed Enveloping outside it: Cruding, Collectioning, Tabling, Viewing, Interfacing, Objecting, and EasyAdmin as direct runtime dependencies of standalone Symfony applications.'],

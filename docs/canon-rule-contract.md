@@ -105,3 +105,16 @@ directories or terminal modules; no artificial classes or empty folders.
 Overlapping or individually empty package roots, aliases and inventory
 errors fail. The vocabulary is an initial reviewable catalog, not an
 exhaustive ontology. Canon004 and Canon006 are separate rules.
+
+## Canon019 independent stack rules
+
+PHP retains its original ID and implementation. Python registers
+`canon.019.python.no_alternative_layer_taxonomy` and independently checks
+direct directory children of `component.python_source_roots`.
+The forbidden layer words are domain, application, infrastructure, port,
+adapter and adaptor, including plural and case variants. Empty forbidden
+directories are findings too. Deeper contextual directories and terminal
+modules are not rejected by this path-only rule. This is not a semantic
+classification of those modules or a replacement for Canon001. Invalid,
+overlapping, inaccessible, aliased or individually empty package scopes
+fail. No target file bodies are read and no other rule is executed.
