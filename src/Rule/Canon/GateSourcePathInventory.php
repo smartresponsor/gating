@@ -10,14 +10,36 @@ namespace App\Gating\Rule\Canon;
 final class GateSourcePathInventory
 {
     /**
+     * @param list<string> $names
+     *
+     * @return list<string>
+     */
+    public function existingRoots(string $targetPath, array $names): array
+    {
+        if (!is_dir($targetPath)) {
+            throw new \RuntimeException('Target directory is missing.');
+        }
+
+        $roots = [];
+        foreach (new \FilesystemIterator($targetPath, \FilesystemIterator::SKIP_DOTS) as $entry) {
+            if (in_array($entry->getFilename(), $names, true)) {
+                $roots[] = $entry->getFilename();
+            }
+        }
+        sort($roots);
+
+        return $roots;
+    }
+
+    /**
      * @param list<string> $extensions
      *
      * @return list<array{path: string, firstDirectory: ?string, directories: list<string>}>
      */
-    public function collect(string $targetPath, mixed $roots, array $extensions): array
+    public function collect(string $targetPath, mixed $roots, array $extensions, bool $allowEmpty = false): array
     {
         $target = realpath($targetPath);
-        if (false === $target || !is_dir($target) || !is_array($roots) || !array_is_list($roots) || [] === $roots) {
+        if (false === $target || !is_dir($target) || !is_array($roots) || !array_is_list($roots) || (!$allowEmpty && [] === $roots)) {
             throw new \RuntimeException('A non-empty list of explicit production roots is required.');
         }
 
@@ -47,7 +69,7 @@ final class GateSourcePathInventory
         foreach ($directories as $directory) {
             $count = count($result);
             $this->walk($directory, $directory, $target, $extensions, $result);
-            if (count($result) === $count) {
+            if (!$allowEmpty && count($result) === $count) {
                 throw new \RuntimeException('Production root contains no selected source files: '.substr($directory, strlen($target) + 1));
             }
         }
