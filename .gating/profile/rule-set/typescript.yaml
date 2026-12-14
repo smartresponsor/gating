@@ -2,5 +2,7 @@ rule_set:
   name: typescript
   description: Initial independent typescript architecture checks.
   rules:
+    - canon.001.typescript.technical_role_first
     - canon.004.typescript.subject_folder_placement
     - canon.006.typescript.dominant_technical_role
+    - canon.019.typescript.no_alternative_layer_taxonomy

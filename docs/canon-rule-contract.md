@@ -146,3 +146,16 @@ Each rule selects its own source roots and extensions, has its own ID and
 does not invoke another stack's rule. Python parses source without execution;
 invalid Python syntax fails. JS/TS syntax and declaration coverage is not
 established by this first path-only contour. NodeJS uses its source language.
+
+## Canon001 and Canon019 independent TypeScript and JavaScript rules
+
+The respective TS and JS rules have independent execution IDs and select
+only their own explicit production source roots and file extensions.
+Canon001 examines first role directory tokens and explicit leading role
+tokens of flat modules; subject-first known role evidence fails, unknown
+roles warn, and root index/main modules are path-only structural exceptions.
+The initial vocabulary includes explicit frontend technical responsibilities.
+Canon019 separately checks direct root directories (including empty ones)
+for competing architecture layers, case-insensitive singular/plural.
+Neither rule reads source bodies or invokes another rule. The PHP and Python
+rules are unchanged. The path inventory is neutral shared utility only.
