@@ -4,6 +4,7 @@ rule_set:
   rules:
     - canon.001.python.technical_role_first
     - canon.004.python.subject_folder_placement
+    - canon.006.python.dominant_technical_role
     - canon.011.python.no_silent_failure
     - canon.012.python.typed_boundary_contract
     - canon.019.python.no_alternative_layer_taxonomy
