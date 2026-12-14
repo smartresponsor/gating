@@ -241,3 +241,7 @@ Explicit owner classification supersedes the temporary restoration of Canon012/0
 ## Owner-approved cutover: Canon011/013/031/040/042
 
 Inspecting PR #32 merged f225c782f626df5ebe214cc79bcef3ea33f2032e. Eight independent analyzers, native quality159/637, focused24/75, eight CLI selections, old failure/placeholder finding evidence retained, exact test/behavioral coverage metrics and debt evidence. PHPDoc AST denominator deliberately corrected. Retire five industry-only identities and eight Gating executors; preserve other owner rules and tooling requirements. External profile selector/scope migration and installed/Windows qualification remain pending.
+
+## Owner-approved stack quality cutover
+
+Inspecting PR #33 merged 95c7b12ff69d1620f7b8c3667960166a9e11c784. Canon029/034/035/039/041 retired; five analyzers, focused7/30, native PHPUnit166/667, PHPStan and formatting pass, five CLI selections, legacy evidence parity with additional semantic container findings. Legacy Canon035 self-matches scanner literals; transitional gate excludes only that rule and passes, full quality rerun after cutover. External verification policy preserved verbatim. Canon037 explanatory cross-reference only; retained requirements unchanged. Canon007/018/030 and 008/010/017 untouched.

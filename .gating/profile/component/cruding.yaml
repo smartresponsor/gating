@@ -29,12 +29,9 @@ component:
     - canon.021.cruding_owns_generic_crud
     - canon.023.development_composer_symlink
     - canon.026.platform_version_baseline
-    - canon.029.mandatory_php_quality_tooling
-    - canon.034.gitignore_baseline
     - canon.036.documentation_producer_ownership
     - canon.037.generated_reference_artifact
     - canon.038.config_yaml_subject_prefix
-    - canon.039.php_test_tooling
   mutation_mode: guarded
   secret_scan: enabled
   docblock_preservation: enabled
