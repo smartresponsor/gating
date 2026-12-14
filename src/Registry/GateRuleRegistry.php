@@ -19,7 +19,6 @@ use App\Gating\Rule\Canon\JavaScript\Canon004SubjectFolderPlacementRule as JavaS
 use App\Gating\Rule\Canon\JavaScript\Canon005MeaningfulNamespaceTokensRule as JavaScriptCanon005MeaningfulNamespaceTokensRule;
 use App\Gating\Rule\Canon\JavaScript\Canon006OneDominantTechnicalRoleRule as JavaScriptCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\JavaScript\Canon009ComponentHostBoundaryRule as JavaScriptCanon009ComponentHostBoundaryRule;
-use App\Gating\Rule\Canon\JavaScript\Canon011NoSilentFailureRule as JavaScriptCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\JavaScript\Canon019NoAlternativeLayerTaxonomyRule as JavaScriptCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\PHP\Canon000ComponentPrefixRule;
 use App\Gating\Rule\Canon\PHP\Canon001TechnicalRoleFirstRule;
@@ -31,8 +30,6 @@ use App\Gating\Rule\Canon\PHP\Canon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\PHP\Canon007Psr4IdentityRule;
 use App\Gating\Rule\Canon\PHP\Canon008ComposerDependencyIntegrityRule;
 use App\Gating\Rule\Canon\PHP\Canon009ComponentHostBoundaryRule;
-use App\Gating\Rule\Canon\PHP\Canon011NoSilentFailureRule;
-use App\Gating\Rule\Canon\PHP\Canon013NoPlaceholderProductionLogicRule;
 use App\Gating\Rule\Canon\PHP\Canon018ComposerIdentityMappingRule;
 use App\Gating\Rule\Canon\PHP\Canon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\PHP\Canon020TypedSymfonyRoleRootRule;
@@ -46,7 +43,6 @@ use App\Gating\Rule\Canon\PHP\Canon027DatabaseEngineBaselineRule;
 use App\Gating\Rule\Canon\PHP\Canon028DualDoctrineConnectionRule;
 use App\Gating\Rule\Canon\PHP\Canon029MandatoryPhpQualityToolingRule;
 use App\Gating\Rule\Canon\PHP\Canon030DoctrineSchemaParityRule;
-use App\Gating\Rule\Canon\PHP\Canon031PhpDocCoverageRule;
 use App\Gating\Rule\Canon\PHP\Canon032BundleRegistrationRule;
 use App\Gating\Rule\Canon\PHP\Canon033ComposerManifestIdentityParityRule;
 use App\Gating\Rule\Canon\PHP\Canon034GitignoreBaselineRule;
@@ -54,9 +50,7 @@ use App\Gating\Rule\Canon\PHP\Canon035SymfonyContainerReuseRule;
 use App\Gating\Rule\Canon\PHP\Canon037GeneratedReferenceArtifactRule;
 use App\Gating\Rule\Canon\PHP\Canon038ConfigYamlSubjectPrefixRule;
 use App\Gating\Rule\Canon\PHP\Canon039PhpTestToolingRule;
-use App\Gating\Rule\Canon\PHP\Canon040PhpTestCoverageRule;
 use App\Gating\Rule\Canon\PHP\Canon041BehavioralUiTestToolingRule;
-use App\Gating\Rule\Canon\PHP\Canon042BehavioralUiCoverageRule;
 use App\Gating\Rule\Canon\PHP\Canon043DevelopmentComposerDependencyVersionRule;
 use App\Gating\Rule\Canon\PHP\Canon044ObjectingSystemFieldNamingRule;
 use App\Gating\Rule\Canon\PHP\Canon045DevelopmentComposerRepositoryClosureRule;
@@ -86,14 +80,12 @@ use App\Gating\Rule\Canon\Python\Canon004SubjectFolderPlacementRule as PythonCan
 use App\Gating\Rule\Canon\Python\Canon005MeaningfulNamespaceTokensRule as PythonCanon005MeaningfulNamespaceTokensRule;
 use App\Gating\Rule\Canon\Python\Canon006OneDominantTechnicalRoleRule as PythonCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\Python\Canon009ComponentHostBoundaryRule as PythonCanon009ComponentHostBoundaryRule;
-use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Python\Canon019NoAlternativeLayerTaxonomyRule as PythonCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\TypeScript\Canon001TechnicalRoleFirstRule as TypeScriptCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\TypeScript\Canon004SubjectFolderPlacementRule as TypeScriptCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Canon\TypeScript\Canon005MeaningfulNamespaceTokensRule as TypeScriptCanon005MeaningfulNamespaceTokensRule;
 use App\Gating\Rule\Canon\TypeScript\Canon006OneDominantTechnicalRoleRule as TypeScriptCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\TypeScript\Canon009ComponentHostBoundaryRule as TypeScriptCanon009ComponentHostBoundaryRule;
-use App\Gating\Rule\Canon\TypeScript\Canon011NoSilentFailureRule as TypeScriptCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\TypeScript\Canon019NoAlternativeLayerTaxonomyRule as TypeScriptCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
@@ -145,11 +137,6 @@ final readonly class GateRuleRegistry
             new TypeScriptCanon009ComponentHostBoundaryRule(),
             new JavaScriptCanon009ComponentHostBoundaryRule(),
             new Canon010ArchitectureMigrationCompletenessRule(),
-            new Canon011NoSilentFailureRule(),
-            new PythonCanon011NoSilentFailureRule(),
-            new TypeScriptCanon011NoSilentFailureRule(),
-            new JavaScriptCanon011NoSilentFailureRule(),
-            new Canon013NoPlaceholderProductionLogicRule(),
             new Canon017DocumentationMatchesRuntimeRule(),
             new Canon018ComposerIdentityMappingRule(),
             new Canon019NoAlternativeLayerTaxonomyRule(),
@@ -167,7 +154,6 @@ final readonly class GateRuleRegistry
             new Canon028DualDoctrineConnectionRule(),
             new Canon029MandatoryPhpQualityToolingRule(),
             new Canon030DoctrineSchemaParityRule(),
-            new Canon031PhpDocCoverageRule(),
             new Canon032BundleRegistrationRule(),
             new Canon033ComposerManifestIdentityParityRule(),
             new Canon034GitignoreBaselineRule(),
@@ -176,9 +162,7 @@ final readonly class GateRuleRegistry
             new Canon037GeneratedReferenceArtifactRule(),
             new Canon038ConfigYamlSubjectPrefixRule(),
             new Canon039PhpTestToolingRule(),
-            new Canon040PhpTestCoverageRule(),
             new Canon041BehavioralUiTestToolingRule(),
-            new Canon042BehavioralUiCoverageRule(),
             new Canon043DevelopmentComposerDependencyVersionRule(),
             new Canon044ObjectingSystemFieldNamingRule(),
             new Canon045DevelopmentComposerRepositoryClosureRule(),
@@ -289,11 +273,6 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.009.typescript.component_host_boundary', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript private Host module imports.'],
             ['id' => 'canon.009.javascript.component_host_boundary', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript private Host module imports.'],
             ['id' => 'canon.010.migration_completeness', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks Canon010 stale architecture references after migration.'],
-            ['id' => 'canon.011.no_silent_failure', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces observable mandatory failures and flags silent fallback patterns in PHP.'],
-            ['id' => 'canon.011.python.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks Python exception handlers in declared production source roots.'],
-            ['id' => 'canon.011.typescript.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript NoSilentFailure AST evidence.'],
-            ['id' => 'canon.011.javascript.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript NoSilentFailure AST evidence.'],
-            ['id' => 'canon.013.no_placeholder_production_logic', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known production placeholder logic and reviews TODO/FIXME markers.'],
             ['id' => 'canon.017.documentation_matches_runtime', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks authoritative documentation for configured stale runtime/API tokens.'],
             ['id' => 'canon.018.composer_identity_mapping', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Derives component namespace and PHP subject vocabulary from Composer package identity.'],
             ['id' => 'canon.019.no_alternative_layer_taxonomy', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks competing Domain/Application/Infrastructure and Port/Adapter architecture roots.'],
@@ -311,7 +290,6 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.028.dual_doctrine_connection', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks canonical Doctrine data/PostgreSQL and infra/SQLite connection roles.'],
             ['id' => 'canon.029.mandatory_php_quality_tooling', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires repository-local PHP-CS-Fixer + PHPStan tooling; external Inspecting verification is orchestration-owned and must not be inferred from Composer dependencies.'],
             ['id' => 'canon.030.doctrine_schema_parity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires Doctrine ORM/migrations repositories to expose executable schema-parity validation against current Entity metadata.'],
-            ['id' => 'canon.031.phpdoc_coverage', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Warns when meaningful class or method PHPDoc coverage falls below 70%.'],
             ['id' => 'canon.032.bundle_registration', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires a reusable component bundle to be registered by standalone bundle configuration.'],
             ['id' => 'canon.033.composer_manifest_identity_parity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Keeps development and production Composer package identity aligned without requiring identical dependencies.'],
             ['id' => 'canon.034.gitignore_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks .gitignore coverage for canonical dependency, runtime, local, quality, IDE, and OS noise.'],
@@ -320,9 +298,7 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.037.generated_reference_artifact', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Keeps reproducible generated config/reference.php outside repository source history.'],
             ['id' => 'canon.038.config_yaml_subject_prefix', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Namespaces component-owned YAML filenames with the Canon018 subject token while exempting framework/vendor bootstrap conventions.'],
             ['id' => 'canon.039.php_test_tooling', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires PHPUnit, explicit production source coverage, branch instrumentation, and a persistent standard text coverage summary.'],
-            ['id' => 'canon.040.php_test_coverage', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Measures line, method, and branch coverage independently and classifies high test debt.'],
             ['id' => 'canon.041.behavioral_ui_test_tooling', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires Symfony Test Pack, Panther, and repository-local Playwright tooling for standalone Symfony applications.'],
-            ['id' => 'canon.042.behavioral_ui_coverage', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Evaluates explicit functional, behavioral, UI, and critical-workflow coverage evidence and classifies behavioral test debt.'],
             ['id' => 'canon.043.development_composer_dependency_version', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires locally linked first-party Composer path dependencies to use exact dev-master constraints.'],
             ['id' => 'canon.044.objecting_system_field_naming', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires Objecting persisted system fields and Doctrine columns to use entity-native names without object/objecting prefixes.'],
             ['id' => 'canon.045.development_composer_repository_closure', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires the root development Composer manifest to expose the reachable local first-party path-repository closure.'],

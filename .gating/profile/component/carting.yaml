@@ -33,8 +33,6 @@ component:
     - canon.008.composer_dependency_integrity
     - canon.009.component_host_boundary
     - canon.010.migration_completeness
-    - canon.011.no_silent_failure
-    - canon.013.no_placeholder_production_logic
     - canon.017.documentation_matches_runtime
     - canon.018.composer_identity_mapping
     - canon.019.no_alternative_layer_taxonomy
@@ -49,7 +47,6 @@ component:
     - canon.028.dual_doctrine_connection
     - canon.029.mandatory_php_quality_tooling
     - canon.030.doctrine_schema_parity
-    - canon.031.phpdoc_coverage
     - canon.032.bundle_registration
     - canon.033.composer_manifest_identity_parity
     - canon.034.gitignore_baseline

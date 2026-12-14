@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Gating\Tests\Unit\Registry;
 
 use App\Gating\Registry\GateRuleRegistry;
-use App\Gating\Rule\Canon\PHP\Canon011NoSilentFailureRule as PhpCanon011NoSilentFailureRule;
-use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,7 +17,6 @@ final class RuleRegistryTest extends TestCase
         $ids = (new GateRuleRegistry())->ids();
 
         self::assertContains('canon.039.php_test_tooling', $ids);
-        self::assertContains('canon.040.php_test_coverage', $ids);
         self::assertContains('canon.045.development_composer_repository_closure', $ids);
         self::assertContains('canon.046.vendor_identity', $ids);
         self::assertContains('canon.047.repository_owns_doctrine_manager', $ids);
@@ -33,18 +30,12 @@ final class RuleRegistryTest extends TestCase
         self::assertContains('canon.055.platform_identity_terminology', $ids);
     }
 
-    public function testIndependentRegistrySelection(): void
+    public function testIndustryQualityRulesAreNotRegistered(): void
     {
         $registry = new GateRuleRegistry();
-        $php = $registry->only(['canon.011.no_silent_failure']);
-        $python = $registry->only(['canon.011.python.no_silent_failure']);
-        self::assertCount(1, $php);
-        self::assertCount(1, $python);
-        self::assertInstanceOf(PhpCanon011NoSilentFailureRule::class, $php[0]);
-        self::assertInstanceOf(PythonCanon011NoSilentFailureRule::class, $python[0]);
-        self::assertCount(2, $registry->only(['canon.011.no_silent_failure', 'canon.011.python.no_silent_failure']));
-        self::assertNotContains('canon.011.python.no_silent_failure', array_map(static fn ($rule) => $rule->id(), $registry->only([])));
-        self::assertContains('canon.011.python.no_silent_failure', $registry->ids());
+        foreach ($registry->ids() as $id) {
+            self::assertDoesNotMatchRegularExpression('/^canon\.(?:011|013|031|040|042)\./', $id);
+        }
     }
 
     public function testEveryNumberedRuleHasItsOwnRegistryEntry(): void

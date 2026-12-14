@@ -47,31 +47,14 @@ Admission of a profile name does not imply implementation, applicability, or aut
 Gating does not turn commodity formatter/static-analysis rules into duplicate Canon identities. PHP-CS-Fixer/PHPCS-style formatting and ordinary PHPStan/Rector-analyzable defects remain industry-tooling concerns. A `CanonNNN...Rule` exists when executable enforcement represents a platform-specific architecture, topology, ownership, lifecycle, or semantic invariant.
 
 
-## Canon011 independent stack rules
+## Industry quality inspections: Canon011/013/031/040/042
 
-Canon011 has one normative owner in Common and two independent registry entries:
-
-- PHP: `canon.011.no_silent_failure` (the original ID and implementation).
-- Python: `canon.011.python.no_silent_failure`.
-
-Select either rule or both in a rule set. Neither invokes the other. The initial
-Python rule set is `.gating/profile/rule-set/python.yaml`. The historical
-empty-list selection does not implicitly activate the new Python rule; existing
-named PHP rule sets are unchanged. The Python rule requires a non-empty
-`component.python_source_roots` list of repository-relative production directories,
-for example `{"component":{"python_source_roots":["src/app"]}}`.
-This is not a complete Python component profile. A selected Python rule without
-valid roots fails rather than silently skipping.
-
-The scanner uses Python 3 (`python3` on Unix, `python` on Windows), isolated mode
-and the standard-library AST; it does not import or execute target modules. It
-requires readable, non-aliased source roots with at least one Python file.
-All .py files under those roots are parsed. Inert exception handlers fail; a
-handler whose only active statement returns an empty value warns for contract
-review. This is candidate detection, not proof of all possible failure behavior.
-Parse, inventory, missing interpreter, timeout or invalid evidence fails the
-selected rule. Existing PHP-only consumers do not require Python to execute
-Canon011. Python rule tests require an available Python 3 interpreter.
+These five identities are retired by explicit owner classification.
+Inspecting PR #32 owns eight independent analyzers for failure
+observability, placeholders, PHPDoc, PHP code coverage and behavioral/UI
+coverage. Non-PHP silent-failure analyzers use .inspecting-source-roots.json.
+Coverage targets and high-debt classifications are inspection evidence.
+Native tooling requirements Canon029/039/041 remain active.
 
 ## Canon012 typed-boundary inspection evidence
 
@@ -155,12 +138,12 @@ for competing architecture layers, case-insensitive singular/plural.
 Neither rule reads source bodies or invokes another rule. The PHP and Python
 rules are unchanged. The path inventory is neutral shared utility only.
 
-## Independent ECMAScript AST rules: Canon011
+## Independent ECMAScript AST rules: Canon006
 
 Install the Gating-owned parser once in the Gating checkout/package:
 `npm ci --prefix src/Parser/JavaScript --ignore-scripts --no-audit --no-fund`.
 Node 22+ and the locked TypeScript 5.9.3 compiler parser are required for
-these opt-in AST rules (Canon006/011 for JS and TS). PHP/Python execution has no Node prerequisite.
+these opt-in AST rules (Canon006 for JS and TS). PHP/Python execution has no Node prerequisite.
 No install is performed by a rule. The runner passes bounded source data
 over stdin, removes NODE_OPTIONS/NODE_PATH, and uses only the parser
 installed alongside the Gating-owned scripts. It never executes consumer
@@ -168,10 +151,7 @@ code, tsconfig, plugins or consumer dependencies. Missing parser, invalid
 scope, reported parse diagnostics or incomplete evidence fail. This is
 not a complete language grammar/type-check qualification.
 
-Canon011 TS/JS independently inspect catch clauses and direct syntactic
-.catch callbacks. Inert catch clauses fail; empty returns and silent
-callback candidates warn. The AST parser is shared utility only; no rule
-dispatches another rule. Typed-boundary inspection is now owned by Inspecting.
+Failure and typed-boundary inspection are now owned by Inspecting.
 
 ## Installed consumer entry point and parser provisioning
 
