@@ -35,7 +35,7 @@ final class GateRulePolicyTest extends TestCase
         self::assertSame('warning', $effective->status);
         self::assertSame($result->evidence, $effective->evidence);
 
-        $advisory = new GateRuleResult('canon.014.executable_responsibility', 'warning', 'Review size.', ['candidate'], 'warning');
+        $advisory = new GateRuleResult('canon.016.explicit_compatibility_lifecycle', 'warning', 'Review lifecycle.', ['candidate'], 'warning');
         self::assertSame('warning', $policy->apply([$advisory])[0]->status);
     }
 

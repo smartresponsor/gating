@@ -36,7 +36,6 @@ use App\Gating\Rule\Canon\PHP\Canon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\PHP\Canon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\PHP\Canon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\PHP\Canon013NoPlaceholderProductionLogicRule;
-use App\Gating\Rule\Canon\PHP\Canon014ExecutableResponsibilityRule;
 use App\Gating\Rule\Canon\PHP\Canon015NoToolingArchitectureLeakRule;
 use App\Gating\Rule\Canon\PHP\Canon016ExplicitCompatibilityLifecycleRule;
 use App\Gating\Rule\Canon\PHP\Canon018ComposerIdentityMappingRule;
@@ -164,7 +163,6 @@ final readonly class GateRuleRegistry
             new TypeScriptCanon012TypedBoundaryContractRule(),
             new JavaScriptCanon012TypedBoundaryContractRule(),
             new Canon013NoPlaceholderProductionLogicRule(),
-            new Canon014ExecutableResponsibilityRule(),
             new Canon015NoToolingArchitectureLeakRule(),
             new PythonCanon015NoToolingArchitectureLeakRule(),
             new TypeScriptCanon015NoToolingArchitectureLeakRule(),
@@ -318,7 +316,6 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.012.typescript.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript TypedBoundaryContract AST evidence.'],
             ['id' => 'canon.012.javascript.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript TypedBoundaryContract AST evidence.'],
             ['id' => 'canon.013.no_placeholder_production_logic', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known production placeholder logic and reviews TODO/FIXME markers.'],
-            ['id' => 'canon.014.executable_responsibility', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews oversized executable orchestration objects for responsibility accumulation.'],
             ['id' => 'canon.015.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Detects namespaced reusable PHP types under tooling roots.'],
             ['id' => 'canon.015.python.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Identifies Python reusable tooling type candidates.'],
             ['id' => 'canon.015.typescript.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Identifies TypeScript reusable tooling type candidates.'],
