@@ -137,15 +137,18 @@ Canon005 retains semantic review of redundant or meaningless grouping.
 
 The original PHP ID, implementation and behavior remain unchanged.
 Python examines explicit module-name role tokens and top-level AST class
-names; TypeScript and JavaScript inspect module filenames only (not
-declarations or behavior). The checks accept native functions and modules
+names; TypeScript and JavaScript inspect module filenames and top-level
+class AST names, including direct variable-bound class expressions. The checks accept native functions and modules
 without mandatory repetition of the role. Explicit module role tokens must precede context: builder_invoice.py, builder.invoice.ts, builderInvoice.js. A suffix-only role fails even under a matching root. PHP and Python class suffix conventions remain unchanged. Known conflicting role roots fail; compound
 role names or unknown roots with explicit role tokens are review candidates.
 Flat modules are not classified as directory mismatches; Canon001 is separate.
 Each rule selects its own source roots and extensions, has its own ID and
 does not invoke another stack's rule. Python parses source without execution;
-invalid Python syntax fails. JS/TS syntax and declaration coverage is not
-established by this first path-only contour. NodeJS uses its source language.
+invalid Python syntax fails. TS/JS reported parser diagnostics, unavailable
+parser and incomplete evidence also fail. JS/TS class role prefixes/suffixes
+are location evidence, not a new class naming convention. No inference
+from nested declarations, interfaces, function names or behavior. NodeJS
+uses its source language.
 
 ## Canon001 and Canon019 independent TypeScript and JavaScript rules
 
@@ -165,7 +168,7 @@ rules are unchanged. The path inventory is neutral shared utility only.
 Install the Gating-owned parser once in the Gating checkout/package:
 `npm ci --prefix src/Parser/JavaScript --ignore-scripts --no-audit --no-fund`.
 Node 22+ and the locked TypeScript 5.9.3 compiler parser are required for
-these four opt-in rules. PHP/Python execution has no Node prerequisite.
+these opt-in AST rules (Canon006/011/012 for JS and TS). PHP/Python execution has no Node prerequisite.
 No install is performed by a rule. The runner passes bounded source data
 over stdin, removes NODE_OPTIONS/NODE_PATH, and uses only the parser
 installed alongside the Gating-owned scripts. It never executes consumer

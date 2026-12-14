@@ -84,6 +84,47 @@ final class Canon006OneDominantTechnicalRoleRuleTest extends TestCase
         self::assertNotContains('canon.006.typescript.dominant_technical_role', array_map(static fn ($rule) => $rule->id(), $registry->only([])));
     }
 
+    public function testNamedClassAndDirectClassBindingConflictsFail(): void
+    {
+        $this->file('service/invoice.ts', 'class InvoiceBuilder {} const BuilderOrder = class {};');
+        $result = $this->check();
+        self::assertSame('failed', $result->status);
+        self::assertCount(2, $result->evidence);
+        self::assertStringContainsString('class InvoiceBuilder declares role builder under service/', implode(' | ', $result->evidence));
+        self::assertStringContainsString('class BuilderOrder declares role builder under service/', implode(' | ', $result->evidence));
+    }
+
+    public function testMatchingClassNamesAndNeutralFunctionsPassWithoutExecution(): void
+    {
+        $this->file('builder/invoice.ts', "class InvoiceBuilder {} const BuilderOrder = class {}; function createService() {} throw new Error('never execute');");
+        self::assertSame('passed', $this->check()->status);
+    }
+
+    public function testCompoundClassRoleRequiresReview(): void
+    {
+        $this->file('builder/invoice.ts', 'class BuilderInvoiceService {}');
+        $result = $this->check();
+        self::assertSame('warning', $result->status);
+        self::assertCount(1, $result->evidence);
+    }
+
+    public function testModuleOrderStillFailsWithMatchingClass(): void
+    {
+        $this->file('builder/invoice_builder.ts', 'class InvoiceBuilder {}');
+        $result = $this->check();
+        self::assertSame('failed', $result->status);
+        self::assertCount(1, $result->evidence);
+        self::assertStringContainsString('role must come first', implode(' | ', $result->evidence));
+    }
+
+    public function testParseFailureFailsClosed(): void
+    {
+        $this->file('builder/invoice.ts', 'class {');
+        $result = $this->check();
+        self::assertSame('failed', $result->status);
+        self::assertStringContainsString('parser diagnostic', implode(' | ', $result->evidence));
+    }
+
     private function file(string $path, string $content = ''): void
     {
         $file = $this->root.'/src/app/'.$path;

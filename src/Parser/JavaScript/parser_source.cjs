@@ -22,7 +22,7 @@ function parseSources(extensions, inspect) {
                 throw new Error(file.path + ":" + (source.getLineAndCharacterOfPosition(d.start || 0).line + 1) + " parser diagnostic TS" + d.code);
             }
             const location = node => file.path + ":" + (source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1);
-            inspect(source, location, hard, semantic);
+            inspect(source, location, hard, semantic, file);
             if (hard.length + semantic.length > 1000) throw new Error("Candidate limit exceeded");
         }
         process.stdout.write(JSON.stringify({files: files.length, hard, semantic}));
