@@ -16,6 +16,7 @@ use App\Gating\Rule\Canon\Common\Canon069MergedMasterBranchIntegrityRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Canon\JavaScript\Canon001TechnicalRoleFirstRule as JavaScriptCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\JavaScript\Canon004SubjectFolderPlacementRule as JavaScriptCanon004SubjectFolderPlacementRule;
+use App\Gating\Rule\Canon\JavaScript\Canon005MeaningfulNamespaceTokensRule as JavaScriptCanon005MeaningfulNamespaceTokensRule;
 use App\Gating\Rule\Canon\JavaScript\Canon006OneDominantTechnicalRoleRule as JavaScriptCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\JavaScript\Canon011NoSilentFailureRule as JavaScriptCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\JavaScript\Canon012TypedBoundaryContractRule as JavaScriptCanon012TypedBoundaryContractRule;
@@ -86,12 +87,14 @@ use App\Gating\Rule\Canon\PHP\Canon066FailureDeclarationInventoryRule;
 use App\Gating\Rule\Canon\PHP\Canon067RepositoryRootEntityRule;
 use App\Gating\Rule\Canon\Python\Canon001TechnicalRoleFirstRule as PythonCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\Python\Canon004SubjectFolderPlacementRule as PythonCanon004SubjectFolderPlacementRule;
+use App\Gating\Rule\Canon\Python\Canon005MeaningfulNamespaceTokensRule as PythonCanon005MeaningfulNamespaceTokensRule;
 use App\Gating\Rule\Canon\Python\Canon006OneDominantTechnicalRoleRule as PythonCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Python\Canon012TypedBoundaryContractRule as PythonCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\Python\Canon019NoAlternativeLayerTaxonomyRule as PythonCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\TypeScript\Canon001TechnicalRoleFirstRule as TypeScriptCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\TypeScript\Canon004SubjectFolderPlacementRule as TypeScriptCanon004SubjectFolderPlacementRule;
+use App\Gating\Rule\Canon\TypeScript\Canon005MeaningfulNamespaceTokensRule as TypeScriptCanon005MeaningfulNamespaceTokensRule;
 use App\Gating\Rule\Canon\TypeScript\Canon006OneDominantTechnicalRoleRule as TypeScriptCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\TypeScript\Canon011NoSilentFailureRule as TypeScriptCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\TypeScript\Canon012TypedBoundaryContractRule as TypeScriptCanon012TypedBoundaryContractRule;
@@ -132,6 +135,9 @@ final readonly class GateRuleRegistry
             new TypeScriptCanon004SubjectFolderPlacementRule(),
             new JavaScriptCanon004SubjectFolderPlacementRule(),
             new Canon005MeaningfulNamespaceTokensRule(),
+            new PythonCanon005MeaningfulNamespaceTokensRule(),
+            new TypeScriptCanon005MeaningfulNamespaceTokensRule(),
+            new JavaScriptCanon005MeaningfulNamespaceTokensRule(),
             new Canon006OneDominantTechnicalRoleRule(),
             new PythonCanon006OneDominantTechnicalRoleRule(),
             new TypeScriptCanon006OneDominantTechnicalRoleRule(),
@@ -277,6 +283,9 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.004.typescript.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript subject-first placement.'],
             ['id' => 'canon.004.javascript.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript subject-first placement.'],
             ['id' => 'canon.005.meaningful_namespace_tokens', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Detects Canon005 known meaningless namespace-token patterns.'],
+            ['id' => 'canon.005.python.meaningful_namespace_tokens', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks Python ceremonial directory candidates.'],
+            ['id' => 'canon.005.typescript.meaningful_namespace_tokens', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript ceremonial directory candidates.'],
+            ['id' => 'canon.005.javascript.meaningful_namespace_tokens', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript ceremonial directory candidates.'],
             ['id' => 'canon.006.dominant_technical_role', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon006 dominant technical role naming/location.'],
             ['id' => 'canon.006.python.dominant_technical_role', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks explicit Python technical role names against source location.'],
             ['id' => 'canon.006.typescript.dominant_technical_role', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks explicit TypeScript technical role names against source location.'],
