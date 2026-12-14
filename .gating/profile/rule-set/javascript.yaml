@@ -3,3 +3,4 @@ rule_set:
   description: Initial independent javascript architecture checks.
   rules:
     - canon.004.javascript.subject_folder_placement
+    - canon.006.javascript.dominant_technical_role

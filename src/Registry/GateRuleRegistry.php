@@ -15,6 +15,7 @@ use App\Gating\Rule\Canon\Common\Canon068LocalRuntimeEndpointTopologyRule;
 use App\Gating\Rule\Canon\Common\Canon069MergedMasterBranchIntegrityRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Canon\JavaScript\Canon004SubjectFolderPlacementRule as JavaScriptCanon004SubjectFolderPlacementRule;
+use App\Gating\Rule\Canon\JavaScript\Canon006OneDominantTechnicalRoleRule as JavaScriptCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\PHP\Canon000ComponentPrefixRule;
 use App\Gating\Rule\Canon\PHP\Canon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\PHP\Canon002InterfaceTreeMirrorsImplementationRule;
@@ -81,10 +82,12 @@ use App\Gating\Rule\Canon\PHP\Canon066FailureDeclarationInventoryRule;
 use App\Gating\Rule\Canon\PHP\Canon067RepositoryRootEntityRule;
 use App\Gating\Rule\Canon\Python\Canon001TechnicalRoleFirstRule as PythonCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\Python\Canon004SubjectFolderPlacementRule as PythonCanon004SubjectFolderPlacementRule;
+use App\Gating\Rule\Canon\Python\Canon006OneDominantTechnicalRoleRule as PythonCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Python\Canon012TypedBoundaryContractRule as PythonCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\Python\Canon019NoAlternativeLayerTaxonomyRule as PythonCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\TypeScript\Canon004SubjectFolderPlacementRule as TypeScriptCanon004SubjectFolderPlacementRule;
+use App\Gating\Rule\Canon\TypeScript\Canon006OneDominantTechnicalRoleRule as TypeScriptCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
 use App\Gating\Rule\Documentation\GateDocblockPreservationRule;
@@ -120,6 +123,9 @@ final readonly class GateRuleRegistry
             new JavaScriptCanon004SubjectFolderPlacementRule(),
             new Canon005MeaningfulNamespaceTokensRule(),
             new Canon006OneDominantTechnicalRoleRule(),
+            new PythonCanon006OneDominantTechnicalRoleRule(),
+            new TypeScriptCanon006OneDominantTechnicalRoleRule(),
+            new JavaScriptCanon006OneDominantTechnicalRoleRule(),
             new Canon007Psr4IdentityRule(),
             new Canon008ComposerDependencyIntegrityRule(),
             new Canon009ComponentHostBoundaryRule(),
@@ -254,6 +260,9 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.004.javascript.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript subject-first placement.'],
             ['id' => 'canon.005.meaningful_namespace_tokens', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Detects Canon005 known meaningless namespace-token patterns.'],
             ['id' => 'canon.006.dominant_technical_role', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon006 dominant technical role naming/location.'],
+            ['id' => 'canon.006.python.dominant_technical_role', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks explicit Python technical role names against source location.'],
+            ['id' => 'canon.006.typescript.dominant_technical_role', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks explicit TypeScript technical role names against source location.'],
+            ['id' => 'canon.006.javascript.dominant_technical_role', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks explicit JavaScript technical role names against source location.'],
             ['id' => 'canon.007.psr4_identity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon007 PSR-4 path/namespace/declaration identity.'],
             ['id' => 'canon.008.composer_dependency_integrity', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon008 foreign namespace to Composer dependency integrity.'],
             ['id' => 'canon.009.component_host_boundary', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon009 standalone component versus Host implementation boundary.'],

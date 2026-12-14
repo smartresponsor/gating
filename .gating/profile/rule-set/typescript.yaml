@@ -3,3 +3,4 @@ rule_set:
   description: Initial independent typescript architecture checks.
   rules:
     - canon.004.typescript.subject_folder_placement
+    - canon.006.typescript.dominant_technical_role

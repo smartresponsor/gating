@@ -132,3 +132,17 @@ The new stack rules share path inventory only, not another rule's execution.
 Unknown subject vocabulary skips only after inventory validation and the unconditional Operation/Operations directory check. NodeJS selects
 its actual source language rule; this is not a NodeJS lifecycle invariant.
 Canon005 retains semantic review of redundant or meaningless grouping.
+
+## Canon006 independent dominant technical role
+
+The original PHP ID, implementation and behavior remain unchanged.
+Python examines explicit module-name role tokens and top-level AST class
+names; TypeScript and JavaScript inspect module filenames only (not
+declarations or behavior). The checks accept native functions and modules
+without mandatory role suffixes. Known conflicting role roots fail; compound
+role names or unknown roots with explicit role tokens are review candidates.
+Flat modules are not classified as directory mismatches; Canon001 is separate.
+Each rule selects its own source roots and extensions, has its own ID and
+does not invoke another stack's rule. Python parses source without execution;
+invalid Python syntax fails. JS/TS syntax and declaration coverage is not
+established by this first path-only contour. NodeJS uses its source language.
