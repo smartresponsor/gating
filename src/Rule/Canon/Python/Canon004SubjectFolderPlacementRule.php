@@ -36,21 +36,26 @@ final class Canon004SubjectFolderPlacementRule extends GateAbstractCanonRule
         if (null !== $prefix) {
             $tokens[] = $prefix;
         }
-        if ([] === $tokens) {
-            return $this->result('skipped', 'No subject vocabulary declared for Python subject placement.');
-        }
-
         $tokens = array_map(static fn (string $token): string => strtolower(trim($token)), $tokens);
         $hits = [];
         foreach ($paths as $path) {
+            foreach ($path['directories'] as $directory) {
+                if (in_array(strtolower($directory), ['operation', 'operations'], true)) {
+                    $hits[] = $path['path'].' contains prohibited Operation/Operations directory '.$directory.'.';
+                }
+            }
             $first = $path['firstDirectory'];
             if (null !== $first && in_array(strtolower($first), $tokens, true)) {
                 $hits[] = $path['path'].' places subject '.$first.' before the technical role.';
             }
         }
 
+        if ([] === $tokens && [] === $hits) {
+            return $this->result('skipped', 'No subject vocabulary declared for Python subject placement.');
+        }
+
         return [] === $hits
             ? $this->result('passed', 'Python subject folder placement is canonical.')
-            : $this->result('failed', 'Python subject-first folders found.', $hits);
+            : $this->result('failed', 'Python subject-first folders or prohibited Operation directories found.', $hits);
     }
 }

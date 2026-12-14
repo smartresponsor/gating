@@ -45,6 +45,11 @@ final class Canon004SubjectFolderPlacementRule extends GateAbstractCanonRule
         $hits = [];
         foreach ($this->phpFiles($context) as $file) {
             $parts = explode('/', $this->relative($context, $file->getPathname()));
+            foreach (array_slice($parts, 1, -1) as $directory) {
+                if (in_array(strtolower($directory), ['operation', 'operations'], true)) {
+                    $hits[] = implode('/', $parts).' contains prohibited Operation/Operations directory '.$directory.'.';
+                }
+            }
             if ('Entity' === ($parts[1] ?? null)) {
                 if (count($parts) > 4) {
                     $hits[] = implode('/', $parts).' exceeds the canonical Entity/<DomainToken>/<EntityClass> depth.';
@@ -64,6 +69,6 @@ final class Canon004SubjectFolderPlacementRule extends GateAbstractCanonRule
             return $this->result('skipped', 'No subject identity could be derived from profile or Composer package identity; Entity depth is canonical.');
         }
 
-        return [] === $hits ? $this->result('passed', 'Subject folder placement is canonical.') : $this->result('failed', 'Subject-first folders or non-canonical Entity paths found.', array_values(array_unique($hits)));
+        return [] === $hits ? $this->result('passed', 'Subject folder placement is canonical.') : $this->result('failed', 'Subject-first folders, prohibited Operation directories or non-canonical Entity paths found.', array_values(array_unique($hits)));
     }
 }

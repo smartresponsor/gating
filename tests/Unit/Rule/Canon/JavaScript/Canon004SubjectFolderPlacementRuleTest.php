@@ -26,13 +26,25 @@ final class Canon004SubjectFolderPlacementRuleTest extends TestCase
         new Filesystem()->remove($this->root);
     }
 
-    public function testDirectContextAndOptionalDirectionPass(): void
+    public function testDirectContextAndTerminalOperationNamesPass(): void
     {
         $this->file('service/category/create.js');
         $this->file('service/billing.js');
-        $this->file('service/operation/category/create.js');
+        $this->file('service/category/operation.js');
         $this->file('service/category.js');
         self::assertSame('passed', $this->check()->status);
+    }
+
+    public function testOperationDirectoriesFailWithoutExceptionOrSubjectVocabulary(): void
+    {
+        $this->file('service/operation/category/create.js');
+        $this->file('service/billing/OPERATIONS/create.js');
+        foreach ([[], ['category', 'billing', 'operation']] as $tokens) {
+            $result = $this->check(['src/app'], $tokens);
+            self::assertSame('failed', $result->status);
+            self::assertCount(2, $result->evidence);
+            self::assertContains('src/app/service/operation/category/create.js contains prohibited Operation/Operations directory operation.', $result->evidence);
+        }
     }
 
     public function testSubjectFirstFailsWithoutInvokingOtherRules(): void
