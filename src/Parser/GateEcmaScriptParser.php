@@ -31,7 +31,7 @@ final class GateEcmaScriptParser
             if ($bytes > 33_554_432 || count($files) >= 5000) {
                 throw new \RuntimeException('Parser source inventory exceeds the admitted evidence budget.');
             }
-            $files[] = ['path' => $path['path'], 'source' => $source];
+            $files[] = ['path' => $path['path'], 'firstDirectory' => $path['firstDirectory'], 'source' => $source];
         }
 
         try {
