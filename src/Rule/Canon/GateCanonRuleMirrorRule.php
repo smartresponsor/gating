@@ -53,7 +53,6 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
         $documents = $this->rulePaths((string) array_key_first($roots), 'md', $hits);
         $executables = $this->rulePaths($gatingRoot, 'php', $hits);
         $documentCanonIds = [];
-        $pendingCoverage = [];
         $mirrors = [];
         foreach (array_keys($executables) as $key) {
             $mirrors[$key] = true;
@@ -74,18 +73,7 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
             $contract = $this->parseEvidenceContract($base, $contents, $hits);
             if (null !== $contract) {
                 array_push($hits, ...$this->evidenceContractHits($base, $contract));
-                if (array_key_exists('gating_coverage', $contract) || array_key_exists('inspection_analyzers', $contract)) {
-                    $analyzers = $contract['inspection_analyzers'] ?? null;
-                    if ('pending' !== ($contract['gating_coverage'] ?? null)
-                        || array_key_exists('gating_profiles', $contract)
-                        || !$this->validInspectionAnalyzers($analyzers)
-                        || 'candidates_only' !== ($contract['reasoning'] ?? null)) {
-                        $hits[] = $base.'.md declares invalid pending Gating coverage.';
-                    } else {
-                        $documentCanonIds[$id] = [];
-                        $pendingCoverage[] = $id;
-                    }
-                } elseif (array_key_exists('gating_profiles', $contract)) {
+                if (array_key_exists('gating_profiles', $contract)) {
                     $declared = $contract['gating_profiles'];
                     if ('Common' !== $profile || !is_array($declared) || !array_is_list($declared) || [] === $declared
                         || !array_all($declared, static fn (mixed $item): bool => is_string($item) && in_array($item, ['PHP', 'Python', 'TypeScript', 'JavaScript', 'NodeJS'], true))
@@ -118,33 +106,7 @@ final class GateCanonRuleMirrorRule extends GateAbstractCanonRule
             return $this->result('failed', 'Canonization/Gating mirror contract is incomplete.', $hits);
         }
 
-        if ([] !== $pendingCoverage) {
-            sort($pendingCoverage);
-
-            return $this->result('passed', sprintf(
-                'Structural mirror valid: %d active Canonization rules; %d with Gating mirrors, %d with explicitly pending deterministic coverage. Not a platform compliance certificate.',
-                count($documents),
-                count($documents) - count($pendingCoverage),
-                count($pendingCoverage),
-            ), array_map(static fn (string $id): string => $id.' remains normative; deterministic Gating coverage pending.', $pendingCoverage));
-        }
-
         return $this->result('passed', sprintf('%d Canonization rule(s) have mirrored Gating PHP rules and structurally valid Evidence Contracts.', count($documents)));
-    }
-
-    /** Validates explicit analyzer identifiers; this is structural metadata, not analyzer qualification. */
-    private function validInspectionAnalyzers(mixed $value): bool
-    {
-        if (!is_array($value) || !array_is_list($value) || [] === $value) {
-            return false;
-        }
-        foreach ($value as $analyzer) {
-            if (!is_string($analyzer) || 1 !== preg_match('/^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$/D', $analyzer)) {
-                return false;
-            }
-        }
-
-        return count(array_unique($value)) === count($value);
     }
 
     /**

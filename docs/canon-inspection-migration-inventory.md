@@ -233,3 +233,7 @@ Inspecting PR #30 merged 59cb55952ee4f33f8e76e69263e481785d7d942b. Native qualit
 ## Owner clarification — superseding normative retirements
 
 Canon012/014/015/016 are restored to the active Canonization inventory. The retirement language in the historical cutover records above is superseded, not the qualified analyzer migrations. Owner-authored normative requirements, prohibitions and exceptions remain binding. Deterministic Gating coverage is explicitly pending for these four identities; structural mirror reports the gap separately. No new speculative executor. Canon021 stays active and unchanged. Future triage must distinguish owner policy from industry quality, not use current detector strength to retire a normative rule.
+
+## Final owner classification
+
+Explicit owner classification supersedes the temporary restoration of Canon012/014/015/016. These are industry quality topics, not active owner architecture. Retire the four identities, keep historical provenance and existing Inspecting analyzers/guidance. Restore strict active mirror with no pending-coverage exception. Other 66 normative documents and Canon021 unchanged.
