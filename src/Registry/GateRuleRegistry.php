@@ -14,8 +14,10 @@ use App\Gating\Rule\Canon\Common\Canon055PlatformIdentityTerminologyRule;
 use App\Gating\Rule\Canon\Common\Canon068LocalRuntimeEndpointTopologyRule;
 use App\Gating\Rule\Canon\Common\Canon069MergedMasterBranchIntegrityRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
+use App\Gating\Rule\Canon\JavaScript\Canon001TechnicalRoleFirstRule as JavaScriptCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\JavaScript\Canon004SubjectFolderPlacementRule as JavaScriptCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Canon\JavaScript\Canon006OneDominantTechnicalRoleRule as JavaScriptCanon006OneDominantTechnicalRoleRule;
+use App\Gating\Rule\Canon\JavaScript\Canon019NoAlternativeLayerTaxonomyRule as JavaScriptCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\PHP\Canon000ComponentPrefixRule;
 use App\Gating\Rule\Canon\PHP\Canon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\PHP\Canon002InterfaceTreeMirrorsImplementationRule;
@@ -86,8 +88,10 @@ use App\Gating\Rule\Canon\Python\Canon006OneDominantTechnicalRoleRule as PythonC
 use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Python\Canon012TypedBoundaryContractRule as PythonCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\Python\Canon019NoAlternativeLayerTaxonomyRule as PythonCanon019NoAlternativeLayerTaxonomyRule;
+use App\Gating\Rule\Canon\TypeScript\Canon001TechnicalRoleFirstRule as TypeScriptCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\TypeScript\Canon004SubjectFolderPlacementRule as TypeScriptCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Canon\TypeScript\Canon006OneDominantTechnicalRoleRule as TypeScriptCanon006OneDominantTechnicalRoleRule;
+use App\Gating\Rule\Canon\TypeScript\Canon019NoAlternativeLayerTaxonomyRule as TypeScriptCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
 use App\Gating\Rule\Documentation\GateDocblockPreservationRule;
@@ -115,6 +119,8 @@ final readonly class GateRuleRegistry
             new Canon000ComponentPrefixRule(),
             new Canon001TechnicalRoleFirstRule(),
             new PythonCanon001TechnicalRoleFirstRule(),
+            new TypeScriptCanon001TechnicalRoleFirstRule(),
+            new JavaScriptCanon001TechnicalRoleFirstRule(),
             new Canon002InterfaceTreeMirrorsImplementationRule(),
             new Canon003DtoIsExplicitRule(),
             new Canon004SubjectFolderPlacementRule(),
@@ -142,6 +148,8 @@ final readonly class GateRuleRegistry
             new Canon018ComposerIdentityMappingRule(),
             new Canon019NoAlternativeLayerTaxonomyRule(),
             new PythonCanon019NoAlternativeLayerTaxonomyRule(),
+            new TypeScriptCanon019NoAlternativeLayerTaxonomyRule(),
+            new JavaScriptCanon019NoAlternativeLayerTaxonomyRule(),
             new Canon020TypedSymfonyRoleRootRule(),
             new Canon021CrudingOwnsGenericCrudRule(),
             new Canon022StandaloneApplicationDependencyBaselineRule(),
@@ -252,6 +260,8 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.000.component_prefix', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon000 component PHP subject prefixes.'],
             ['id' => 'canon.001.technical_role_first', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon001 technical-role-first source topology.'],
             ['id' => 'canon.001.python.technical_role_first', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks technical-role-first Python package paths.'],
+            ['id' => 'canon.001.typescript.technical_role_first', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript TechnicalRoleFirst source topology.'],
+            ['id' => 'canon.001.javascript.technical_role_first', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript TechnicalRoleFirst source topology.'],
             ['id' => 'canon.002.interface_tree_mirror', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon002 interface/implementation tree mirroring.'],
             ['id' => 'canon.003.dto_explicit', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon003 explicit DTO naming and placement.'],
             ['id' => 'canon.004.subject_folder_placement', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon004 subject folder placement with retained Doctrine Entity constraints.'],
@@ -279,6 +289,8 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.018.composer_identity_mapping', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Derives component namespace and PHP subject vocabulary from Composer package identity.'],
             ['id' => 'canon.019.no_alternative_layer_taxonomy', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks competing Domain/Application/Infrastructure and Port/Adapter architecture roots.'],
             ['id' => 'canon.019.python.no_alternative_layer_taxonomy', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Rejects competing layer directories at declared Python package roots.'],
+            ['id' => 'canon.019.typescript.no_alternative_layer_taxonomy', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript NoAlternativeLayerTaxonomy source topology.'],
+            ['id' => 'canon.019.javascript.no_alternative_layer_taxonomy', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript NoAlternativeLayerTaxonomy source topology.'],
             ['id' => 'canon.020.typed_symfony_role_root', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks generic source roots that hide explicit Symfony/application technical roles.'],
             ['id' => 'canon.021.cruding_owns_generic_crud', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews component-local generic CRUD machinery while exempting EasyAdmin back-office CRUD.'],
             ['id' => 'canon.022.standalone_application_dependency_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires the mandatory standalone platform baseline while keeping optional Host-composed Enveloping outside it: Cruding, Collectioning, Tabling, Viewing, Interfacing, Objecting, and EasyAdmin as direct runtime dependencies of standalone Symfony applications.'],
