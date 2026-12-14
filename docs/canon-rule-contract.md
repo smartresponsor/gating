@@ -253,3 +253,5 @@ reporting severity or suppression. Other legacy behavior remains during
 the staged cutover. No new advisory Gating rules should be admitted.
 
 Canon014 was retired after qualified Inspecting PR #27. The historical ID is reserved. Its size heuristic is no longer registered in Gating. Custom consumers must select Inspecting analyzer php-executable-responsibility rather than the former canon.014.executable_responsibility rule; non-default thresholds require explicit migration.
+
+Canon016 retired after qualified Inspecting PR #30. Select php-compatibility-lifecycle in Inspecting; the reserved historical identity is no longer an active gate. Filename and text markers are advisory evidence, not a mandatory lifecycle schema. External selectors require migration.
