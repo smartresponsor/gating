@@ -229,3 +229,7 @@ Inspecting PR #29 merged c274f5f4232e91359da04ba0583a4bb32744467a. Native qualit
 ## Completed cutover: Canon016
 
 Inspecting PR #30 merged 59cb55952ee4f33f8e76e69263e481785d7d942b. Native quality PASS 135/562; six new tests/31 assertions, exact four-finding legacy parity and native CLI PASS. One advisory executor and three owned selectors removed; historical identity reserved. PHP-only filename/marker heuristic, not lifecycle completeness proof. External custom selectors and installed consumers not qualified. Historical baseline rows above remain unchanged.
+
+## Owner clarification — superseding normative retirements
+
+Canon012/014/015/016 are restored to the active Canonization inventory. The retirement language in the historical cutover records above is superseded, not the qualified analyzer migrations. Owner-authored normative requirements, prohibitions and exceptions remain binding. Deterministic Gating coverage is explicitly pending for these four identities; structural mirror reports the gap separately. No new speculative executor. Canon021 stays active and unchanged. Future triage must distinguish owner policy from industry quality, not use current detector strength to retire a normative rule.
