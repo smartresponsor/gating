@@ -73,23 +73,15 @@ Parse, inventory, missing interpreter, timeout or invalid evidence fails the
 selected rule. Existing PHP-only consumers do not require Python to execute
 Canon011. Python rule tests require an available Python 3 interpreter.
 
-## Canon012 independent stack rules
+## Retired Canon012 typed-boundary candidates
 
-PHP retains its original class, ID and selection behavior. Python independently
-registers `canon.012.python.typed_boundary_contract`. Its explicit scope is the
-non-empty list `component.python_typed_boundary_internal_roots`, which must
-describe stable internal API directories, not dynamic external boundaries.
-For the initial Python rule set, declare both this list and
-`component.python_source_roots`. No PHP checks are selected by python.yaml.
-
-The native AST scanner reports candidate locations for explicit broad dynamic
-annotations, including known typing imports/aliases, quoted annotations and
-common generic/union forms. It does not resolve arbitrary user-defined type
-aliases or infer business semantics. Missing annotations are not findings of
-this rule; ordinary static typing remains native-tooling responsibility.
-Candidates warn; missing or invalid inventory or source parsing fails.
-The independent rules share only a trusted source inventory helper, never
-another rule's execution, result or ID.
+Four advisory detectors have moved to Inspecting (PR #29). Select
+php-typed-boundary, python-typed-boundary, typescript-typed-boundary or
+javascript-typed-boundary there. Configure explicit internal roots in
+the target's .inspecting-typed-boundary.json, mapping legacy PHP role
+names to src/<role> and preserving the other repository-relative roots.
+The historical identity is reserved. Configured incomplete evidence is
+an inspection error, not an architecture violation.
 
 ## Canon001 independent stack rules
 
@@ -163,12 +155,12 @@ for competing architecture layers, case-insensitive singular/plural.
 Neither rule reads source bodies or invokes another rule. The PHP and Python
 rules are unchanged. The path inventory is neutral shared utility only.
 
-## Independent ECMAScript AST rules: Canon011 and Canon012
+## Independent ECMAScript AST rules: Canon011
 
 Install the Gating-owned parser once in the Gating checkout/package:
 `npm ci --prefix src/Parser/JavaScript --ignore-scripts --no-audit --no-fund`.
 Node 22+ and the locked TypeScript 5.9.3 compiler parser are required for
-these opt-in AST rules (Canon006/011/012 for JS and TS). PHP/Python execution has no Node prerequisite.
+these opt-in AST rules (Canon006/011 for JS and TS). PHP/Python execution has no Node prerequisite.
 No install is performed by a rule. The runner passes bounded source data
 over stdin, removes NODE_OPTIONS/NODE_PATH, and uses only the parser
 installed alongside the Gating-owned scripts. It never executes consumer
@@ -178,13 +170,8 @@ not a complete language grammar/type-check qualification.
 
 Canon011 TS/JS independently inspect catch clauses and direct syntactic
 .catch callbacks. Inert catch clauses fail; empty returns and silent
-callback candidates warn. Canon012 TS uses native explicit annotations,
-JS uses attached JSDoc annotations, within their respective
-typescript_typed_boundary_internal_roots and
-javascript_typed_boundary_internal_roots. Missing annotations, arbitrary
-aliases, inference, and nested signatures are outside this contour.
-Broad explicit types warn, not automatically fail. The AST parser is
-shared utility only; no rule dispatches another rule.
+callback candidates warn. The AST parser is shared utility only; no rule
+dispatches another rule. Typed-boundary inspection is now owned by Inspecting.
 
 ## Installed consumer entry point and parser provisioning
 
@@ -208,7 +195,7 @@ environment with the locked tarball in the npm cache, add `--offline`.
 Do not provision dependencies implicitly inside a check or from a consumer's
 own Node dependencies. For a symlinked Composer path installation, the parser
 is provisioned in the linked Gating checkout; coordinate that explicitly.
-Parser absence fails selected JS/TS Canon006/011/012 checks rather than
+Parser absence fails selected JS/TS Canon006/011 checks rather than
 silently reducing coverage. PHP/Python and path-only checks remain independent.
 A Composer update/reinstall of a mirrored package may remove the provisioned
 parser; repeat the explicit installation as part of consumer setup.
