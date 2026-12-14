@@ -24,7 +24,6 @@ component:
     - canon.010.migration_completeness
     - canon.011.no_silent_failure
     - canon.013.no_placeholder_production_logic
-    - canon.016.explicit_compatibility_lifecycle
     - canon.017.documentation_matches_runtime
     - canon.018.composer_identity_mapping
     - canon.019.no_alternative_layer_taxonomy

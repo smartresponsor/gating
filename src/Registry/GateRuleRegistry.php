@@ -33,7 +33,6 @@ use App\Gating\Rule\Canon\PHP\Canon008ComposerDependencyIntegrityRule;
 use App\Gating\Rule\Canon\PHP\Canon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\PHP\Canon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\PHP\Canon013NoPlaceholderProductionLogicRule;
-use App\Gating\Rule\Canon\PHP\Canon016ExplicitCompatibilityLifecycleRule;
 use App\Gating\Rule\Canon\PHP\Canon018ComposerIdentityMappingRule;
 use App\Gating\Rule\Canon\PHP\Canon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\PHP\Canon020TypedSymfonyRoleRootRule;
@@ -151,7 +150,6 @@ final readonly class GateRuleRegistry
             new TypeScriptCanon011NoSilentFailureRule(),
             new JavaScriptCanon011NoSilentFailureRule(),
             new Canon013NoPlaceholderProductionLogicRule(),
-            new Canon016ExplicitCompatibilityLifecycleRule(),
             new Canon017DocumentationMatchesRuntimeRule(),
             new Canon018ComposerIdentityMappingRule(),
             new Canon019NoAlternativeLayerTaxonomyRule(),
@@ -296,7 +294,6 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.011.typescript.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript NoSilentFailure AST evidence.'],
             ['id' => 'canon.011.javascript.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript NoSilentFailure AST evidence.'],
             ['id' => 'canon.013.no_placeholder_production_logic', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known production placeholder logic and reviews TODO/FIXME markers.'],
-            ['id' => 'canon.016.explicit_compatibility_lifecycle', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews compatibility surfaces for explicit lifecycle metadata.'],
             ['id' => 'canon.017.documentation_matches_runtime', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks authoritative documentation for configured stale runtime/API tokens.'],
             ['id' => 'canon.018.composer_identity_mapping', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Derives component namespace and PHP subject vocabulary from Composer package identity.'],
             ['id' => 'canon.019.no_alternative_layer_taxonomy', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks competing Domain/Application/Infrastructure and Port/Adapter architecture roots.'],
