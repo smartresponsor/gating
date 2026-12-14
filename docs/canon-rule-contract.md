@@ -243,20 +243,15 @@ dependency closure are not covered. Existing PHP behavior remains unchanged.
 The shared parser is infrastructure only. No cross-rule execution.
 
 
-## Independent Canon015 tooling architecture candidates
+## Retired Canon015 tooling architecture candidates
 
-Python, TypeScript and JavaScript independently inventory their selected
-source extensions under repository-root tool, tools, script and scripts.
-Missing and empty tooling roots are valid; invalid or inaccessible scope
-and parser failures are errors. Ordinary production roots remain mandatory
-and nonempty. Python top-level classes, JS/TS named top-level classes and
-direct identifier-bound class expressions, and TS interfaces/enums/type
-aliases are advisory candidates. Tool-specific types and one-shot functions
-are not automatically runtime violations. No runtime usage resolution,
-nested utility-root search, import closure, manifest analysis or function-only
-runtime classification is claimed. No blanket stub exemption for these
-stacks. PHP behavior and existing PHP stub handling are unchanged.
-
+The four advisory executors have been retired after independent Inspecting
+destination qualification (PR #28). Select php-tooling, python-tooling,
+typescript-tooling or javascript-tooling in Inspecting. The original
+Canon015 identity is reserved and retained as historical guidance in
+Canonization. No deterministic runtime dependency rule replaces the
+heuristics. External custom rule selectors require migration; Inspecting's
+ECMAScript parser must be provisioned explicitly.
 
 ## Deterministic enforcement / Inspecting extraction
 

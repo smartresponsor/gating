@@ -217,3 +217,7 @@ Phase 1 guard: explicit existing canon.* failed/error results cannot be demoted 
 ## Completed cutover: Canon014
 
 Inspecting PR #27, merged c024b4e50928cfce4418dc2e0346479017ac44ed; native quality PASS (87 tests/439 assertions, legacy coverage warnings remain), CLI and exact fixture parity. Active Canon014 retired, historical ID reserved. Registry and three owned selectors removed; snapshot rows above remain as historical baseline. External custom selectors must remove canon.014.executable_responsibility and select php-executable-responsibility in Inspecting instead; constructor thresholds are not automatically mapped from arbitrary consumer profiles.
+
+## Completed cutover: Canon015
+
+Inspecting PR #28 merged 901f88022774ee8d59d46b254651e74d74a34f93. Native quality PASS 111/486; 24 focused tests/47 assertions, exact 36-finding legacy parity, four native CLI selections. Four advisory executors and six owned selectors removed; historical identity reserved. PHP text heuristic and stub exclusions retained, Python/TS/JS AST evidence preserved in independent destination analyzers. External selectors and parser provisioning must be migrated; Windows and installed-package execution not qualified. Historical baseline rows above remain unchanged.
