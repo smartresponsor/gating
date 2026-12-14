@@ -225,3 +225,19 @@ single-file folders nor a meaningful direct business context is penalized.
 No minimum depth, no body reads, no cross-rule invocation. Invalid or
 incomplete inventory fails at error severity. Canon004 separately prohibits
 Operation/Operations; this check does not waive that prohibition.
+
+
+## Independent Canon009 private Host imports
+
+Configure private module prefixes separately as component.python_host_modules,
+component.typescript_host_modules and component.javascript_host_modules, using
+explicit production source roots. Missing/empty vocabulary skips; invalid
+nonempty vocabulary or configured incomplete evidence fails. Prefix matching
+is case-sensitive on full dot/slash segments. Python absolute imports and
+qualified from-import members, TS/JS imports/re-exports/import-equals/import
+types and literal import() are hard evidence; Python syntactic dynamic import
+calls and TS/JS require() are review candidates. Public declared shared
+packages are not inherently forbidden. Relative/aliased/computed import
+resolution, dependency manifests, filesystem coupling and transitive
+dependency closure are not covered. Existing PHP behavior remains unchanged.
+The shared parser is infrastructure only. No cross-rule execution.
