@@ -12,15 +12,12 @@ use App\Gating\Rule\Canon\Common\Canon036DocumentationProducerOwnershipRule;
 use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Canon\PHP\Canon027DatabaseEngineBaselineRule;
 use App\Gating\Rule\Canon\PHP\Canon028DualDoctrineConnectionRule;
-use App\Gating\Rule\Canon\PHP\Canon031PhpDocCoverageRule;
 use App\Gating\Rule\Canon\PHP\Canon032BundleRegistrationRule;
 use App\Gating\Rule\Canon\PHP\Canon035SymfonyContainerReuseRule;
 use App\Gating\Rule\Canon\PHP\Canon037GeneratedReferenceArtifactRule;
 use App\Gating\Rule\Canon\PHP\Canon038ConfigYamlSubjectPrefixRule;
 use App\Gating\Rule\Canon\PHP\Canon039PhpTestToolingRule;
-use App\Gating\Rule\Canon\PHP\Canon040PhpTestCoverageRule;
 use App\Gating\Rule\Canon\PHP\Canon041BehavioralUiTestToolingRule;
-use App\Gating\Rule\Canon\PHP\Canon042BehavioralUiCoverageRule;
 use App\Gating\Rule\Canon\PHP\Canon043DevelopmentComposerDependencyVersionRule;
 use App\Gating\Rule\Canon\PHP\Canon044ObjectingSystemFieldNamingRule;
 use App\Gating\Rule\Documentation\GateDocblockPreservationRule;
@@ -171,32 +168,6 @@ YAML);
     rmdir($objectingNamingRoot.'/src');
     rmdir($objectingNamingRoot);
 
-    $phpDocRoot = $root.'/phpdoc-coverage';
-    mkdir($phpDocRoot.'/src', 0777, true);
-    file_put_contents($phpDocRoot.'/src/ExampleDocumentedService.php', <<<'PHPFILE'
-<?php
-/**
- * Represents one documented service contract used for calibration.
- */
-final class ExampleDocumentedService
-{
-    public function __construct() {}
-    public function getName(): string { return 'example'; }
-    public function setName(string $name): void {}
-    private function helper(): void {}
-    /**
-     * Executes the externally meaningful service behavior for callers.
-     */
-    public function run(): void {}
-}
-PHPFILE);
-    $phpDocCoverage = (new Canon031PhpDocCoverageRule())->check(new GateRuleContext($phpDocRoot));
-    $assert('passed' === $phpDocCoverage->status, 'Canon031 must ignore constructor/accessor/private implementation noise when the class and contract method are documented.');
-    $assert(str_contains($phpDocCoverage->message, 'excluded trivial/internal methods'), 'Canon031 must report excluded trivial/internal methods separately from the coverage denominator.');
-    unlink($phpDocRoot.'/src/ExampleDocumentedService.php');
-    rmdir($phpDocRoot.'/src');
-    rmdir($phpDocRoot);
-
     file_put_contents($root.'/.php-cs-fixer.dist.php', "<?php return (new PhpCsFixer\\Config())->setRules(['phpdoc_to_comment' => false]);\n");
     $docblock = (new GateDocblockPreservationRule())->check(new GateRuleContext($root));
     $assert('passed' === $docblock->status, 'Disabled phpdoc_to_comment must pass.');
@@ -310,35 +281,6 @@ XML);
     $testTooling = (new Canon039PhpTestToolingRule())->check(new GateRuleContext($testingRoot));
     $assert('passed' === $testTooling->status, 'Canonical PHPUnit dependency/config/scripts must pass Canon039; got '.$testTooling->status.': '.$testTooling->message.' '.implode(' | ', $testTooling->evidence));
 
-    file_put_contents($testingRoot.'/var/coverage/summary.txt', <<<'COVERAGE'
-Code Coverage Report:
-  Methods: 80.00% (4/5)
-  Branches: 70.00% (7/10)
-  Lines: 80.00% (8/10)
-COVERAGE);
-    touch($testingRoot.'/var/coverage/summary.txt', time() + 5);
-    $testCoverage = (new Canon040PhpTestCoverageRule())->check(new GateRuleContext($testingRoot));
-    $assert('passed' === $testCoverage->status, 'Exactly 80/80/70 coverage must pass Canon040; got '.$testCoverage->status.': '.$testCoverage->message.' '.implode(' | ', $testCoverage->evidence));
-
-    file_put_contents($testingRoot.'/var/coverage/summary.txt', <<<'COVERAGE'
-Code Coverage Report:
-  Methods: 40.00% (2/5)
-  Branches: 30.00% (3/10)
-  Lines: 40.00% (4/10)
-COVERAGE);
-    touch($testingRoot.'/var/coverage/summary.txt', time() + 5);
-    $testCoverage = (new Canon040PhpTestCoverageRule())->check(new GateRuleContext($testingRoot));
-    $assert('warning' === $testCoverage->status && str_contains($testCoverage->message, 'HIGH_TEST_DEBT'), '40/40/30 coverage must warn and classify HIGH_TEST_DEBT.');
-
-    file_put_contents($testingRoot.'/var/coverage/summary.txt', <<<'COVERAGE'
-Code Coverage Report:
-  Methods: 100.00% (5/5)
-  Lines: 100.00% (10/10)
-COVERAGE);
-    touch($testingRoot.'/var/coverage/summary.txt', time() + 5);
-    $testCoverage = (new Canon040PhpTestCoverageRule())->check(new GateRuleContext($testingRoot));
-    $assert('warning' === $testCoverage->status && str_contains(implode(' | ', $testCoverage->evidence), 'Missing Branches metric'), 'Missing branch instrumentation must warn instead of being treated as full branch coverage.');
-
     $uiTestingRoot = $root.'/behavioral-ui-testing';
     mkdir($uiTestingRoot.'/src', 0777, true);
     mkdir($uiTestingRoot.'/var/coverage', 0777, true);
@@ -372,48 +314,6 @@ COVERAGE);
     $unpackedBehavioralTooling = (new Canon041BehavioralUiTestToolingRule())->check(new GateRuleContext($uiTestingRoot));
     $assert('passed' === $unpackedBehavioralTooling->status, 'Symfony Flex-unpacked Test Pack capabilities must pass Canon041; got '.$unpackedBehavioralTooling->status.': '.$unpackedBehavioralTooling->message.' '.implode(' | ', $unpackedBehavioralTooling->evidence));
 
-    file_put_contents($uiTestingRoot.'/var/coverage/behavioral-ui.json', json_encode([
-        'functional' => ['covered' => 8, 'total' => 10],
-        'behavioral' => ['covered' => 8, 'total' => 10],
-        'ui' => ['covered' => 7, 'total' => 10],
-        'critical' => ['covered' => 3, 'total' => 3],
-    ], JSON_PRETTY_PRINT));
-    $legacyBehavioralCoverage = (new Canon042BehavioralUiCoverageRule())->check(new GateRuleContext($uiTestingRoot));
-    $assert('warning' === $legacyBehavioralCoverage->status && str_contains($legacyBehavioralCoverage->message, 'legacy schema'), 'Counter-only Canon042 evidence must warn instead of being accepted as reproducible coverage.');
-
-    $inventory = static fn (int $total, int $covered, string $prefix): array => [
-        'eligible' => array_map(static fn (int $index): string => $prefix.':'.$index, range(1, $total)),
-        'covered' => array_map(static fn (int $index): string => $prefix.':'.$index, range(1, $covered)),
-    ];
-    file_put_contents($uiTestingRoot.'/var/coverage/behavioral-ui.json', json_encode([
-        'schema' => 'behavioral-ui-coverage-v2',
-        'generatedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-        'producer' => ['kind' => 'repository_script', 'script' => 'test:behavioral-coverage'],
-        'dimensions' => [
-            'functional' => $inventory(10, 8, 'functional'),
-            'behavioral' => $inventory(10, 8, 'behavioral'),
-            'ui' => $inventory(10, 7, 'ui'),
-            'critical' => $inventory(3, 3, 'critical'),
-        ],
-    ], JSON_PRETTY_PRINT));
-    $behavioralCoverage = (new Canon042BehavioralUiCoverageRule())->check(new GateRuleContext($uiTestingRoot));
-    $assert('passed' === $behavioralCoverage->status, 'Exactly 80/80/70/100 behavioral/UI coverage must pass Canon042; got '.$behavioralCoverage->status.': '.$behavioralCoverage->message.' '.implode(' | ', $behavioralCoverage->evidence));
-
-    file_put_contents($uiTestingRoot.'/var/coverage/behavioral-ui.json', json_encode([
-        'schema' => 'behavioral-ui-coverage-v2',
-        'generatedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
-        'producer' => ['kind' => 'repository_script', 'script' => 'test:behavioral-coverage'],
-        'dimensions' => [
-            'functional' => $inventory(10, 4, 'functional'),
-            'behavioral' => $inventory(10, 4, 'behavioral'),
-            'ui' => $inventory(10, 3, 'ui'),
-            'critical' => $inventory(3, 2, 'critical'),
-        ],
-    ], JSON_PRETTY_PRINT));
-    $behavioralCoverage = (new Canon042BehavioralUiCoverageRule())->check(new GateRuleContext($uiTestingRoot));
-    $assert('warning' === $behavioralCoverage->status && str_contains($behavioralCoverage->message, 'HIGH_BEHAVIORAL_TEST_DEBT'), '40/40/30/66.7 behavioral/UI coverage must warn and classify HIGH_BEHAVIORAL_TEST_DEBT.');
-
-    unlink($uiTestingRoot.'/var/coverage/behavioral-ui.json');
     unlink($uiTestingRoot.'/playwright.config.ts');
     unlink($uiTestingRoot.'/package.json');
     unlink($uiTestingRoot.'/composer.json');
@@ -423,7 +323,6 @@ COVERAGE);
     rmdir($uiTestingRoot.'/src');
     rmdir($uiTestingRoot);
 
-    unlink($testingRoot.'/var/coverage/summary.txt');
     unlink($testingRoot.'/phpunit.xml.dist');
     unlink($testingRoot.'/composer.json');
     unlink($testingRoot.'/src/ExampleService.php');

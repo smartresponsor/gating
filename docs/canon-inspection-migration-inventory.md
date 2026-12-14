@@ -237,3 +237,7 @@ Canon012/014/015/016 are restored to the active Canonization inventory. The reti
 ## Final owner classification
 
 Explicit owner classification supersedes the temporary restoration of Canon012/014/015/016. These are industry quality topics, not active owner architecture. Retire the four identities, keep historical provenance and existing Inspecting analyzers/guidance. Restore strict active mirror with no pending-coverage exception. Other 66 normative documents and Canon021 unchanged.
+
+## Owner-approved cutover: Canon011/013/031/040/042
+
+Inspecting PR #32 merged f225c782f626df5ebe214cc79bcef3ea33f2032e. Eight independent analyzers, native quality159/637, focused24/75, eight CLI selections, old failure/placeholder finding evidence retained, exact test/behavioral coverage metrics and debt evidence. PHPDoc AST denominator deliberately corrected. Retire five industry-only identities and eight Gating executors; preserve other owner rules and tooling requirements. External profile selector/scope migration and installed/Windows qualification remain pending.

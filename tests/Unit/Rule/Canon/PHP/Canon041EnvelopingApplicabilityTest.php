@@ -6,10 +6,9 @@ namespace App\Gating\Tests\Unit\Rule\Canon\PHP;
 
 use App\Gating\Contract\GateRuleContext;
 use App\Gating\Rule\Canon\PHP\Canon041BehavioralUiTestToolingRule;
-use App\Gating\Rule\Canon\PHP\Canon042BehavioralUiCoverageRule;
 use PHPUnit\Framework\TestCase;
 
-final class Canon041042EnvelopingApplicabilityTest extends TestCase
+final class Canon041EnvelopingApplicabilityTest extends TestCase
 {
     private string $root;
 
@@ -48,14 +47,6 @@ final class Canon041042EnvelopingApplicabilityTest extends TestCase
     public function testEnvelopingIsExemptFromBehavioralUiTooling(): void
     {
         $result = (new Canon041BehavioralUiTestToolingRule())->check(new GateRuleContext($this->root));
-
-        self::assertSame('skipped', $result->status);
-        self::assertStringContainsString('Enveloping', $result->message);
-    }
-
-    public function testEnvelopingIsExemptFromBehavioralUiCoverage(): void
-    {
-        $result = (new Canon042BehavioralUiCoverageRule())->check(new GateRuleContext($this->root));
 
         self::assertSame('skipped', $result->status);
         self::assertStringContainsString('Enveloping', $result->message);
