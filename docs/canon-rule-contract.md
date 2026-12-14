@@ -269,3 +269,5 @@ are qualified; do not discard findings or promote guesses into failures.
 Explicit existing canon.* failed/error results cannot be demoted by
 reporting severity or suppression. Other legacy behavior remains during
 the staged cutover. No new advisory Gating rules should be admitted.
+
+Canon014 was retired after qualified Inspecting PR #27. The historical ID is reserved. Its size heuristic is no longer registered in Gating. Custom consumers must select Inspecting analyzer php-executable-responsibility rather than the former canon.014.executable_responsibility rule; non-default thresholds require explicit migration.

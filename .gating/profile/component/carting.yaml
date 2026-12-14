@@ -36,7 +36,6 @@ component:
     - canon.011.no_silent_failure
     - canon.012.typed_boundary_contract
     - canon.013.no_placeholder_production_logic
-    - canon.014.executable_responsibility
     - canon.015.no_tooling_architecture_leak
     - canon.016.explicit_compatibility_lifecycle
     - canon.017.documentation_matches_runtime

@@ -213,3 +213,7 @@ This is a migration register, not a declaration of completed migration. All 70 n
 5. Remove remaining advisory status and waiver capability from normative enforcement; separate inventory/reporting and operational errors from pass/fail decisions. Validate all declared stack profiles and consumer compatibility before adoption.
 
 Phase 1 guard: explicit existing canon.* failed/error results cannot be demoted or suppressed by reporting configuration. Legacy review branches, failed/warning-severity candidates, operational non-Canon policy and skip behavior remain unchanged pending qualified transfer. This is not final binary-only enforcement.
+
+## Completed cutover: Canon014
+
+Inspecting PR #27, merged c024b4e50928cfce4418dc2e0346479017ac44ed; native quality PASS (87 tests/439 assertions, legacy coverage warnings remain), CLI and exact fixture parity. Active Canon014 retired, historical ID reserved. Registry and three owned selectors removed; snapshot rows above remain as historical baseline. External custom selectors must remove canon.014.executable_responsibility and select php-executable-responsibility in Inspecting instead; constructor thresholds are not automatically mapped from arbitrary consumer profiles.
