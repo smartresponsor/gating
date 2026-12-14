@@ -21,7 +21,6 @@ use App\Gating\Rule\Canon\JavaScript\Canon006OneDominantTechnicalRoleRule as Jav
 use App\Gating\Rule\Canon\JavaScript\Canon009ComponentHostBoundaryRule as JavaScriptCanon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\JavaScript\Canon011NoSilentFailureRule as JavaScriptCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\JavaScript\Canon012TypedBoundaryContractRule as JavaScriptCanon012TypedBoundaryContractRule;
-use App\Gating\Rule\Canon\JavaScript\Canon015NoToolingArchitectureLeakRule as JavaScriptCanon015NoToolingArchitectureLeakRule;
 use App\Gating\Rule\Canon\JavaScript\Canon019NoAlternativeLayerTaxonomyRule as JavaScriptCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\PHP\Canon000ComponentPrefixRule;
 use App\Gating\Rule\Canon\PHP\Canon001TechnicalRoleFirstRule;
@@ -36,7 +35,6 @@ use App\Gating\Rule\Canon\PHP\Canon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\PHP\Canon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\PHP\Canon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\PHP\Canon013NoPlaceholderProductionLogicRule;
-use App\Gating\Rule\Canon\PHP\Canon015NoToolingArchitectureLeakRule;
 use App\Gating\Rule\Canon\PHP\Canon016ExplicitCompatibilityLifecycleRule;
 use App\Gating\Rule\Canon\PHP\Canon018ComposerIdentityMappingRule;
 use App\Gating\Rule\Canon\PHP\Canon019NoAlternativeLayerTaxonomyRule;
@@ -93,7 +91,6 @@ use App\Gating\Rule\Canon\Python\Canon006OneDominantTechnicalRoleRule as PythonC
 use App\Gating\Rule\Canon\Python\Canon009ComponentHostBoundaryRule as PythonCanon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Python\Canon012TypedBoundaryContractRule as PythonCanon012TypedBoundaryContractRule;
-use App\Gating\Rule\Canon\Python\Canon015NoToolingArchitectureLeakRule as PythonCanon015NoToolingArchitectureLeakRule;
 use App\Gating\Rule\Canon\Python\Canon019NoAlternativeLayerTaxonomyRule as PythonCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\TypeScript\Canon001TechnicalRoleFirstRule as TypeScriptCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\TypeScript\Canon004SubjectFolderPlacementRule as TypeScriptCanon004SubjectFolderPlacementRule;
@@ -102,7 +99,6 @@ use App\Gating\Rule\Canon\TypeScript\Canon006OneDominantTechnicalRoleRule as Typ
 use App\Gating\Rule\Canon\TypeScript\Canon009ComponentHostBoundaryRule as TypeScriptCanon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\TypeScript\Canon011NoSilentFailureRule as TypeScriptCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\TypeScript\Canon012TypedBoundaryContractRule as TypeScriptCanon012TypedBoundaryContractRule;
-use App\Gating\Rule\Canon\TypeScript\Canon015NoToolingArchitectureLeakRule as TypeScriptCanon015NoToolingArchitectureLeakRule;
 use App\Gating\Rule\Canon\TypeScript\Canon019NoAlternativeLayerTaxonomyRule as TypeScriptCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
@@ -163,10 +159,6 @@ final readonly class GateRuleRegistry
             new TypeScriptCanon012TypedBoundaryContractRule(),
             new JavaScriptCanon012TypedBoundaryContractRule(),
             new Canon013NoPlaceholderProductionLogicRule(),
-            new Canon015NoToolingArchitectureLeakRule(),
-            new PythonCanon015NoToolingArchitectureLeakRule(),
-            new TypeScriptCanon015NoToolingArchitectureLeakRule(),
-            new JavaScriptCanon015NoToolingArchitectureLeakRule(),
             new Canon016ExplicitCompatibilityLifecycleRule(),
             new Canon017DocumentationMatchesRuntimeRule(),
             new Canon018ComposerIdentityMappingRule(),
@@ -316,10 +308,6 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.012.typescript.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript TypedBoundaryContract AST evidence.'],
             ['id' => 'canon.012.javascript.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript TypedBoundaryContract AST evidence.'],
             ['id' => 'canon.013.no_placeholder_production_logic', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known production placeholder logic and reviews TODO/FIXME markers.'],
-            ['id' => 'canon.015.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Detects namespaced reusable PHP types under tooling roots.'],
-            ['id' => 'canon.015.python.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Identifies Python reusable tooling type candidates.'],
-            ['id' => 'canon.015.typescript.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Identifies TypeScript reusable tooling type candidates.'],
-            ['id' => 'canon.015.javascript.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Identifies JavaScript reusable tooling type candidates.'],
             ['id' => 'canon.016.explicit_compatibility_lifecycle', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews compatibility surfaces for explicit lifecycle metadata.'],
             ['id' => 'canon.017.documentation_matches_runtime', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks authoritative documentation for configured stale runtime/API tokens.'],
             ['id' => 'canon.018.composer_identity_mapping', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Derives component namespace and PHP subject vocabulary from Composer package identity.'],
