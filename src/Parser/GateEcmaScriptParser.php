@@ -14,10 +14,11 @@ final class GateEcmaScriptParser
 {
     /**
      * @param list<string> $extensions
+     * @param list<string> $arguments
      *
      * @return array{hard: list<string>, semantic: list<string>}
      */
-    public function scan(string $target, mixed $roots, array $extensions, string $script): array
+    public function scan(string $target, mixed $roots, array $extensions, string $script, array $arguments = []): array
     {
         $paths = new GateSourcePathInventory()->collect($target, $roots, $extensions);
         $files = [];
@@ -35,7 +36,7 @@ final class GateEcmaScriptParser
         }
 
         try {
-            $process = new Process(['node', $script], __DIR__.'/JavaScript', ['NODE_OPTIONS' => false, 'NODE_PATH' => false]);
+            $process = new Process(['node', $script, ...$arguments], __DIR__.'/JavaScript', ['NODE_OPTIONS' => false, 'NODE_PATH' => false]);
             $process->setInput(json_encode($files, JSON_THROW_ON_ERROR));
             $process->setTimeout(30);
             $process->mustRun();

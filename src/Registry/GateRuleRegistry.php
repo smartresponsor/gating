@@ -18,6 +18,7 @@ use App\Gating\Rule\Canon\JavaScript\Canon001TechnicalRoleFirstRule as JavaScrip
 use App\Gating\Rule\Canon\JavaScript\Canon004SubjectFolderPlacementRule as JavaScriptCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Canon\JavaScript\Canon005MeaningfulNamespaceTokensRule as JavaScriptCanon005MeaningfulNamespaceTokensRule;
 use App\Gating\Rule\Canon\JavaScript\Canon006OneDominantTechnicalRoleRule as JavaScriptCanon006OneDominantTechnicalRoleRule;
+use App\Gating\Rule\Canon\JavaScript\Canon009ComponentHostBoundaryRule as JavaScriptCanon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\JavaScript\Canon011NoSilentFailureRule as JavaScriptCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\JavaScript\Canon012TypedBoundaryContractRule as JavaScriptCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\JavaScript\Canon019NoAlternativeLayerTaxonomyRule as JavaScriptCanon019NoAlternativeLayerTaxonomyRule;
@@ -89,6 +90,7 @@ use App\Gating\Rule\Canon\Python\Canon001TechnicalRoleFirstRule as PythonCanon00
 use App\Gating\Rule\Canon\Python\Canon004SubjectFolderPlacementRule as PythonCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Canon\Python\Canon005MeaningfulNamespaceTokensRule as PythonCanon005MeaningfulNamespaceTokensRule;
 use App\Gating\Rule\Canon\Python\Canon006OneDominantTechnicalRoleRule as PythonCanon006OneDominantTechnicalRoleRule;
+use App\Gating\Rule\Canon\Python\Canon009ComponentHostBoundaryRule as PythonCanon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\Python\Canon012TypedBoundaryContractRule as PythonCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\Python\Canon019NoAlternativeLayerTaxonomyRule as PythonCanon019NoAlternativeLayerTaxonomyRule;
@@ -96,6 +98,7 @@ use App\Gating\Rule\Canon\TypeScript\Canon001TechnicalRoleFirstRule as TypeScrip
 use App\Gating\Rule\Canon\TypeScript\Canon004SubjectFolderPlacementRule as TypeScriptCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Canon\TypeScript\Canon005MeaningfulNamespaceTokensRule as TypeScriptCanon005MeaningfulNamespaceTokensRule;
 use App\Gating\Rule\Canon\TypeScript\Canon006OneDominantTechnicalRoleRule as TypeScriptCanon006OneDominantTechnicalRoleRule;
+use App\Gating\Rule\Canon\TypeScript\Canon009ComponentHostBoundaryRule as TypeScriptCanon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\TypeScript\Canon011NoSilentFailureRule as TypeScriptCanon011NoSilentFailureRule;
 use App\Gating\Rule\Canon\TypeScript\Canon012TypedBoundaryContractRule as TypeScriptCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\TypeScript\Canon019NoAlternativeLayerTaxonomyRule as TypeScriptCanon019NoAlternativeLayerTaxonomyRule;
@@ -145,6 +148,9 @@ final readonly class GateRuleRegistry
             new Canon007Psr4IdentityRule(),
             new Canon008ComposerDependencyIntegrityRule(),
             new Canon009ComponentHostBoundaryRule(),
+            new PythonCanon009ComponentHostBoundaryRule(),
+            new TypeScriptCanon009ComponentHostBoundaryRule(),
+            new JavaScriptCanon009ComponentHostBoundaryRule(),
             new Canon010ArchitectureMigrationCompletenessRule(),
             new Canon011NoSilentFailureRule(),
             new PythonCanon011NoSilentFailureRule(),
@@ -293,6 +299,9 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.007.psr4_identity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon007 PSR-4 path/namespace/declaration identity.'],
             ['id' => 'canon.008.composer_dependency_integrity', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon008 foreign namespace to Composer dependency integrity.'],
             ['id' => 'canon.009.component_host_boundary', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Enforces Canon009 standalone component versus Host implementation boundary.'],
+            ['id' => 'canon.009.python.component_host_boundary', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks Python private Host module imports.'],
+            ['id' => 'canon.009.typescript.component_host_boundary', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript private Host module imports.'],
+            ['id' => 'canon.009.javascript.component_host_boundary', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript private Host module imports.'],
             ['id' => 'canon.010.migration_completeness', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks Canon010 stale architecture references after migration.'],
             ['id' => 'canon.011.no_silent_failure', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces observable mandatory failures and flags silent fallback patterns in PHP.'],
             ['id' => 'canon.011.python.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks Python exception handlers in declared production source roots.'],
