@@ -185,3 +185,30 @@ javascript_typed_boundary_internal_roots. Missing annotations, arbitrary
 aliases, inference, and nested signatures are outside this contour.
 Broad explicit types warn, not automatically fail. The AST parser is
 shared utility only; no rule dispatches another rule.
+
+## Installed consumer entry point and parser provisioning
+
+For a Composer consumer, invoke the generated proxy `php vendor/bin/gating`.
+It uses the consumer's Composer autoloader and the policy files packaged with
+Gating. A mirrored installation does not require a nested Composer vendor
+directory inside `vendor/gating/gate`. A direct Gating checkout continues to
+use its own `vendor/autoload.php`.
+
+For a consumer with the default Composer vendor directory, explicitly provision
+the optional Gating-owned AST parser after installing or updating Gating:
+
+```sh
+npm ci --prefix vendor/gating/gate/src/Parser/JavaScript --ignore-scripts --no-audit --no-fund
+php vendor/bin/gating check --target=. --profile=path/to/profile.yaml --rule-set=vendor/gating/gate/.gating/profile/rule-set/typescript.yaml
+```
+
+Use `javascript.yaml` for JavaScript, and replace the vendor path if the
+consumer configures a different Composer vendor directory. In an offline
+environment with the locked tarball in the npm cache, add `--offline`.
+Do not provision dependencies implicitly inside a check or from a consumer's
+own Node dependencies. For a symlinked Composer path installation, the parser
+is provisioned in the linked Gating checkout; coordinate that explicitly.
+Parser absence fails selected JS/TS Canon006/011/012 checks rather than
+silently reducing coverage. PHP/Python and path-only checks remain independent.
+A Composer update/reinstall of a mirrored package may remove the provisioned
+parser; repeat the explicit installation as part of consumer setup.
