@@ -17,6 +17,8 @@ use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Canon\JavaScript\Canon001TechnicalRoleFirstRule as JavaScriptCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\JavaScript\Canon004SubjectFolderPlacementRule as JavaScriptCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Canon\JavaScript\Canon006OneDominantTechnicalRoleRule as JavaScriptCanon006OneDominantTechnicalRoleRule;
+use App\Gating\Rule\Canon\JavaScript\Canon011NoSilentFailureRule as JavaScriptCanon011NoSilentFailureRule;
+use App\Gating\Rule\Canon\JavaScript\Canon012TypedBoundaryContractRule as JavaScriptCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\JavaScript\Canon019NoAlternativeLayerTaxonomyRule as JavaScriptCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\PHP\Canon000ComponentPrefixRule;
 use App\Gating\Rule\Canon\PHP\Canon001TechnicalRoleFirstRule;
@@ -91,6 +93,8 @@ use App\Gating\Rule\Canon\Python\Canon019NoAlternativeLayerTaxonomyRule as Pytho
 use App\Gating\Rule\Canon\TypeScript\Canon001TechnicalRoleFirstRule as TypeScriptCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\TypeScript\Canon004SubjectFolderPlacementRule as TypeScriptCanon004SubjectFolderPlacementRule;
 use App\Gating\Rule\Canon\TypeScript\Canon006OneDominantTechnicalRoleRule as TypeScriptCanon006OneDominantTechnicalRoleRule;
+use App\Gating\Rule\Canon\TypeScript\Canon011NoSilentFailureRule as TypeScriptCanon011NoSilentFailureRule;
+use App\Gating\Rule\Canon\TypeScript\Canon012TypedBoundaryContractRule as TypeScriptCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\TypeScript\Canon019NoAlternativeLayerTaxonomyRule as TypeScriptCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
@@ -138,8 +142,12 @@ final readonly class GateRuleRegistry
             new Canon010ArchitectureMigrationCompletenessRule(),
             new Canon011NoSilentFailureRule(),
             new PythonCanon011NoSilentFailureRule(),
+            new TypeScriptCanon011NoSilentFailureRule(),
+            new JavaScriptCanon011NoSilentFailureRule(),
             new Canon012TypedBoundaryContractRule(),
             new PythonCanon012TypedBoundaryContractRule(),
+            new TypeScriptCanon012TypedBoundaryContractRule(),
+            new JavaScriptCanon012TypedBoundaryContractRule(),
             new Canon013NoPlaceholderProductionLogicRule(),
             new Canon014ExecutableResponsibilityRule(),
             new Canon015NoToolingArchitectureLeakRule(),
@@ -279,8 +287,12 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.010.migration_completeness', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks Canon010 stale architecture references after migration.'],
             ['id' => 'canon.011.no_silent_failure', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces observable mandatory failures and flags silent fallback patterns in PHP.'],
             ['id' => 'canon.011.python.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks Python exception handlers in declared production source roots.'],
+            ['id' => 'canon.011.typescript.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript NoSilentFailure AST evidence.'],
+            ['id' => 'canon.011.javascript.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript NoSilentFailure AST evidence.'],
             ['id' => 'canon.012.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Reviews dynamic internal contracts in configured role roots.'],
             ['id' => 'canon.012.python.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Reviews explicit broad dynamic Python annotations in declared internal roots.'],
+            ['id' => 'canon.012.typescript.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript TypedBoundaryContract AST evidence.'],
+            ['id' => 'canon.012.javascript.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript TypedBoundaryContract AST evidence.'],
             ['id' => 'canon.013.no_placeholder_production_logic', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known production placeholder logic and reviews TODO/FIXME markers.'],
             ['id' => 'canon.014.executable_responsibility', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews oversized executable orchestration objects for responsibility accumulation.'],
             ['id' => 'canon.015.no_tooling_architecture_leak', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Detects namespaced reusable PHP types under tooling roots.'],

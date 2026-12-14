@@ -581,3 +581,6 @@ fabric.properties
 .idea/caches/build_file_checksums.ser
 
 !/desktop.ini
+
+# Gating-owned parser dependency tree
+/src/Parser/JavaScript/node_modules/
