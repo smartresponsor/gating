@@ -9,4 +9,5 @@ rule_set:
     - canon.009.python.component_host_boundary
     - canon.011.python.no_silent_failure
     - canon.012.python.typed_boundary_contract
+    - canon.015.python.no_tooling_architecture_leak
     - canon.019.python.no_alternative_layer_taxonomy

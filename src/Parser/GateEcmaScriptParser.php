@@ -18,9 +18,12 @@ final class GateEcmaScriptParser
      *
      * @return array{hard: list<string>, semantic: list<string>}
      */
-    public function scan(string $target, mixed $roots, array $extensions, string $script, array $arguments = []): array
+    public function scan(string $target, mixed $roots, array $extensions, string $script, array $arguments = [], bool $allowEmpty = false): array
     {
-        $paths = new GateSourcePathInventory()->collect($target, $roots, $extensions);
+        $paths = new GateSourcePathInventory()->collect($target, $roots, $extensions, $allowEmpty);
+        if ([] === $paths) {
+            return ['hard' => [], 'semantic' => []];
+        }
         $files = [];
         $bytes = 0;
         foreach ($paths as $path) {
