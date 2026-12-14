@@ -13,11 +13,8 @@ use App\Gating\Rule\Canon\GateCanonRuleMirrorRule;
 use App\Gating\Rule\Canon\PHP\Canon027DatabaseEngineBaselineRule;
 use App\Gating\Rule\Canon\PHP\Canon028DualDoctrineConnectionRule;
 use App\Gating\Rule\Canon\PHP\Canon032BundleRegistrationRule;
-use App\Gating\Rule\Canon\PHP\Canon035SymfonyContainerReuseRule;
 use App\Gating\Rule\Canon\PHP\Canon037GeneratedReferenceArtifactRule;
 use App\Gating\Rule\Canon\PHP\Canon038ConfigYamlSubjectPrefixRule;
-use App\Gating\Rule\Canon\PHP\Canon039PhpTestToolingRule;
-use App\Gating\Rule\Canon\PHP\Canon041BehavioralUiTestToolingRule;
 use App\Gating\Rule\Canon\PHP\Canon043DevelopmentComposerDependencyVersionRule;
 use App\Gating\Rule\Canon\PHP\Canon044ObjectingSystemFieldNamingRule;
 use App\Gating\Rule\Documentation\GateDocblockPreservationRule;
@@ -211,8 +208,6 @@ YAML);
     file_put_contents($appKernelRoot.'/config/bundles.php', "<?php return [App\\Example\\ExampleBundle::class => ['all' => true]];\n");
     $bundleRegistration = (new Canon032BundleRegistrationRule())->check(new GateRuleContext($appKernelRoot));
     $assert('passed' === $bundleRegistration->status, 'Canonical app/Kernel.php standalone mode must be recognized by Canon032; got '.$bundleRegistration->status.': '.$bundleRegistration->message.' '.implode(' | ', $bundleRegistration->evidence));
-    $containerReuse = (new Canon035SymfonyContainerReuseRule())->check(new GateRuleContext($appKernelRoot));
-    $assert('passed' === $containerReuse->status, 'Canonical app/Kernel.php standalone mode must be recognized by Canon035; got '.$containerReuse->status.': '.$containerReuse->message.' '.implode(' | ', $containerReuse->evidence));
     unlink($appKernelRoot.'/composer.json');
     unlink($appKernelRoot.'/bin/console');
     unlink($appKernelRoot.'/app/Kernel.php');
@@ -250,86 +245,6 @@ JSON);
     $yamlPrefix = (new Canon038ConfigYamlSubjectPrefixRule())->check(new GateRuleContext($yamlRoot));
     $assert('failed' === $yamlPrefix->status, 'Subject vocabulary after the semantic filename must fail the left-edge Canon038 prefix contract.');
     unlink($yamlRoot.'/config/packages/doctrine_catalog.yaml');
-
-    $testingRoot = $root.'/php-test-coverage';
-    mkdir($testingRoot.'/src', 0777, true);
-    mkdir($testingRoot.'/var/coverage', 0777, true);
-    file_put_contents($testingRoot.'/src/ExampleService.php', '<?php namespace App\\Service; final class ExampleService { public function run(bool $flag): int { return $flag ? 1 : 0; } }'."\n");
-    file_put_contents($testingRoot.'/composer.json', json_encode([
-        'require' => ['php' => '^8.4'],
-        'require-dev' => ['phpunit/phpunit' => '^13.3.3'],
-        'scripts' => [
-            'test' => 'phpunit',
-            'test:coverage' => 'phpunit --branch-coverage --coverage-text=var/coverage/summary.txt',
-        ],
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-    file_put_contents($testingRoot.'/phpunit.xml.dist', <<<'XML'
-<?xml version="1.0" encoding="UTF-8"?>
-<phpunit>
-  <source>
-    <include>
-      <directory suffix=".php">src</directory>
-    </include>
-  </source>
-  <coverage includeUncoveredFiles="true" branchCoverage="true">
-    <report>
-      <text outputFile="var/coverage/summary.txt" showOnlySummary="true"/>
-    </report>
-  </coverage>
-</phpunit>
-XML);
-    $testTooling = (new Canon039PhpTestToolingRule())->check(new GateRuleContext($testingRoot));
-    $assert('passed' === $testTooling->status, 'Canonical PHPUnit dependency/config/scripts must pass Canon039; got '.$testTooling->status.': '.$testTooling->message.' '.implode(' | ', $testTooling->evidence));
-
-    $uiTestingRoot = $root.'/behavioral-ui-testing';
-    mkdir($uiTestingRoot.'/src', 0777, true);
-    mkdir($uiTestingRoot.'/var/coverage', 0777, true);
-    file_put_contents($uiTestingRoot.'/src/Kernel.php', "<?php namespace App; final class Kernel {}\n");
-    file_put_contents($uiTestingRoot.'/composer.json', json_encode([
-        'require' => ['symfony/framework-bundle' => '^8.1'],
-        'require-dev' => [
-            'phpunit/phpunit' => '^13.3',
-            'symfony/test-pack' => '^2.0',
-            'symfony/panther' => '^2.3',
-        ],
-        'scripts' => [
-            'test' => 'phpunit',
-            'test:behavioral-coverage' => 'php tool/behavioral-coverage.php',
-        ],
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-    file_put_contents($uiTestingRoot.'/package.json', json_encode([
-        'devDependencies' => ['@playwright/test' => '^1.0'],
-        'scripts' => ['test:ui' => 'playwright test'],
-    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-    file_put_contents($uiTestingRoot.'/playwright.config.ts', "export default {};\n");
-
-    $behavioralTooling = (new Canon041BehavioralUiTestToolingRule())->check(new GateRuleContext($uiTestingRoot));
-    $assert('passed' === $behavioralTooling->status, 'Canonical Symfony Test Pack, Panther, and Playwright tooling must pass Canon041; got '.$behavioralTooling->status.': '.$behavioralTooling->message.' '.implode(' | ', $behavioralTooling->evidence));
-
-    $unpackedComposer = json_decode((string) file_get_contents($uiTestingRoot.'/composer.json'), true);
-    unset($unpackedComposer['require-dev']['symfony/test-pack']);
-    $unpackedComposer['require-dev']['symfony/browser-kit'] = '^8.1';
-    $unpackedComposer['require-dev']['symfony/css-selector'] = '^8.1';
-    file_put_contents($uiTestingRoot.'/composer.json', json_encode($unpackedComposer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-    $unpackedBehavioralTooling = (new Canon041BehavioralUiTestToolingRule())->check(new GateRuleContext($uiTestingRoot));
-    $assert('passed' === $unpackedBehavioralTooling->status, 'Symfony Flex-unpacked Test Pack capabilities must pass Canon041; got '.$unpackedBehavioralTooling->status.': '.$unpackedBehavioralTooling->message.' '.implode(' | ', $unpackedBehavioralTooling->evidence));
-
-    unlink($uiTestingRoot.'/playwright.config.ts');
-    unlink($uiTestingRoot.'/package.json');
-    unlink($uiTestingRoot.'/composer.json');
-    unlink($uiTestingRoot.'/src/Kernel.php');
-    rmdir($uiTestingRoot.'/var/coverage');
-    rmdir($uiTestingRoot.'/var');
-    rmdir($uiTestingRoot.'/src');
-    rmdir($uiTestingRoot);
-
-    unlink($testingRoot.'/phpunit.xml.dist');
-    unlink($testingRoot.'/composer.json');
-    unlink($testingRoot.'/src/ExampleService.php');
-    rmdir($testingRoot.'/var/coverage');
-    rmdir($testingRoot.'/var');
-    rmdir($testingRoot.'/src');
-    rmdir($testingRoot);
 
     unlink($root.'/bin/console');
     unlink($root.'/config/bundles.php');

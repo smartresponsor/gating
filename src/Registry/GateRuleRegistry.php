@@ -41,16 +41,11 @@ use App\Gating\Rule\Canon\PHP\Canon025ComponentDualRuntimeModeRule;
 use App\Gating\Rule\Canon\PHP\Canon026PlatformVersionBaselineRule;
 use App\Gating\Rule\Canon\PHP\Canon027DatabaseEngineBaselineRule;
 use App\Gating\Rule\Canon\PHP\Canon028DualDoctrineConnectionRule;
-use App\Gating\Rule\Canon\PHP\Canon029MandatoryPhpQualityToolingRule;
 use App\Gating\Rule\Canon\PHP\Canon030DoctrineSchemaParityRule;
 use App\Gating\Rule\Canon\PHP\Canon032BundleRegistrationRule;
 use App\Gating\Rule\Canon\PHP\Canon033ComposerManifestIdentityParityRule;
-use App\Gating\Rule\Canon\PHP\Canon034GitignoreBaselineRule;
-use App\Gating\Rule\Canon\PHP\Canon035SymfonyContainerReuseRule;
 use App\Gating\Rule\Canon\PHP\Canon037GeneratedReferenceArtifactRule;
 use App\Gating\Rule\Canon\PHP\Canon038ConfigYamlSubjectPrefixRule;
-use App\Gating\Rule\Canon\PHP\Canon039PhpTestToolingRule;
-use App\Gating\Rule\Canon\PHP\Canon041BehavioralUiTestToolingRule;
 use App\Gating\Rule\Canon\PHP\Canon043DevelopmentComposerDependencyVersionRule;
 use App\Gating\Rule\Canon\PHP\Canon044ObjectingSystemFieldNamingRule;
 use App\Gating\Rule\Canon\PHP\Canon045DevelopmentComposerRepositoryClosureRule;
@@ -152,17 +147,12 @@ final readonly class GateRuleRegistry
             new Canon026PlatformVersionBaselineRule(),
             new Canon027DatabaseEngineBaselineRule(),
             new Canon028DualDoctrineConnectionRule(),
-            new Canon029MandatoryPhpQualityToolingRule(),
             new Canon030DoctrineSchemaParityRule(),
             new Canon032BundleRegistrationRule(),
             new Canon033ComposerManifestIdentityParityRule(),
-            new Canon034GitignoreBaselineRule(),
-            new Canon035SymfonyContainerReuseRule(),
             new Canon036DocumentationProducerOwnershipRule(),
             new Canon037GeneratedReferenceArtifactRule(),
             new Canon038ConfigYamlSubjectPrefixRule(),
-            new Canon039PhpTestToolingRule(),
-            new Canon041BehavioralUiTestToolingRule(),
             new Canon043DevelopmentComposerDependencyVersionRule(),
             new Canon044ObjectingSystemFieldNamingRule(),
             new Canon045DevelopmentComposerRepositoryClosureRule(),
@@ -288,17 +278,12 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.026.platform_version_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires PHP 8.4+ and Symfony 8.1+ within Symfony 8.x.'],
             ['id' => 'canon.027.database_engine_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Restricts canonical relational engines to PostgreSQL and SQLite.'],
             ['id' => 'canon.028.dual_doctrine_connection', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks canonical Doctrine data/PostgreSQL and infra/SQLite connection roles.'],
-            ['id' => 'canon.029.mandatory_php_quality_tooling', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires repository-local PHP-CS-Fixer + PHPStan tooling; external Inspecting verification is orchestration-owned and must not be inferred from Composer dependencies.'],
             ['id' => 'canon.030.doctrine_schema_parity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires Doctrine ORM/migrations repositories to expose executable schema-parity validation against current Entity metadata.'],
             ['id' => 'canon.032.bundle_registration', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires a reusable component bundle to be registered by standalone bundle configuration.'],
             ['id' => 'canon.033.composer_manifest_identity_parity', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Keeps development and production Composer package identity aligned without requiring identical dependencies.'],
-            ['id' => 'canon.034.gitignore_baseline', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Checks .gitignore coverage for canonical dependency, runtime, local, quality, IDE, and OS noise.'],
-            ['id' => 'canon.035.symfony_container_reuse', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known request-time Symfony container invalidation and unstable cache-identity patterns.'],
             ['id' => 'canon.036.documentation_producer_ownership', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Enforces component documentation-producer topology while reserving Antora site ownership for Documentating.'],
             ['id' => 'canon.037.generated_reference_artifact', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Keeps reproducible generated config/reference.php outside repository source history.'],
             ['id' => 'canon.038.config_yaml_subject_prefix', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Namespaces component-owned YAML filenames with the Canon018 subject token while exempting framework/vendor bootstrap conventions.'],
-            ['id' => 'canon.039.php_test_tooling', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires PHPUnit, explicit production source coverage, branch instrumentation, and a persistent standard text coverage summary.'],
-            ['id' => 'canon.041.behavioral_ui_test_tooling', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires Symfony Test Pack, Panther, and repository-local Playwright tooling for standalone Symfony applications.'],
             ['id' => 'canon.043.development_composer_dependency_version', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires locally linked first-party Composer path dependencies to use exact dev-master constraints.'],
             ['id' => 'canon.044.objecting_system_field_naming', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires Objecting persisted system fields and Doctrine columns to use entity-native names without object/objecting prefixes.'],
             ['id' => 'canon.045.development_composer_repository_closure', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Requires the root development Composer manifest to expose the reachable local first-party path-repository closure.'],

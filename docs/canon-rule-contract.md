@@ -54,7 +54,7 @@ Inspecting PR #32 owns eight independent analyzers for failure
 observability, placeholders, PHPDoc, PHP code coverage and behavioral/UI
 coverage. Non-PHP silent-failure analyzers use .inspecting-source-roots.json.
 Coverage targets and high-debt classifications are inspection evidence.
-Native tooling requirements Canon029/039/041 remain active.
+Native tooling configuration is now inspected independently in Inspecting (historical Canon029/039/041).
 
 ## Canon012 typed-boundary inspection evidence
 
@@ -246,3 +246,7 @@ temporary restoration is superseded. The active mirror remains strict:
 every active normative identity requires its declared executable
 mirror. Pending metadata does not waive a missing mirror. Other owner
 architecture rules remain unchanged, including Canon021.
+
+## Stack quality inspection ownership
+
+Canon029/034/035/039/041 are retired from the architecture registry. Inspecting PR #33 owns the five independent analyzers; its EXTERNAL_VERIFICATION_CONTRACT.md preserves the external evidence-first orchestration policy. Native quality scripts are unchanged. No declaration-only inspection proves tool execution or actual container reuse.

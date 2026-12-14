@@ -16,7 +16,6 @@ final class RuleRegistryTest extends TestCase
     {
         $ids = (new GateRuleRegistry())->ids();
 
-        self::assertContains('canon.039.php_test_tooling', $ids);
         self::assertContains('canon.045.development_composer_repository_closure', $ids);
         self::assertContains('canon.046.vendor_identity', $ids);
         self::assertContains('canon.047.repository_owns_doctrine_manager', $ids);
@@ -34,7 +33,7 @@ final class RuleRegistryTest extends TestCase
     {
         $registry = new GateRuleRegistry();
         foreach ($registry->ids() as $id) {
-            self::assertDoesNotMatchRegularExpression('/^canon\.(?:011|013|031|040|042)\./', $id);
+            self::assertDoesNotMatchRegularExpression('/^canon\.(?:011|013|029|031|034|035|039|040|041|042)\./', $id);
         }
     }
 
