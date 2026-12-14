@@ -122,13 +122,13 @@ fail. No target file bodies are read and no other rule is executed.
 ## Canon004 independent subject placement
 
 Technical role first, followed directly by optional meaningful business context.
-No mandatory intermediate technical direction or numeric minimum depth.
+No mandatory intermediate technical direction or numeric minimum depth. Operation/Operations directory tokens are prohibited without exception in selected production source paths, case-insensitively; terminal class and module names are unaffected.
 PHP retains its existing ID and Doctrine Entity suffix/depth checks.
 Python, TypeScript and JavaScript have independent IDs and select only their
 own declared source extensions and roots (`python_source_roots`,
 `typescript_source_roots`, `javascript_source_roots`). Declare
 `subject_tokens` or `subject_prefix` using actual component vocabulary.
 The new stack rules share path inventory only, not another rule's execution.
-Unknown subject vocabulary skips after inventory validation. NodeJS selects
+Unknown subject vocabulary skips only after inventory validation and the unconditional Operation/Operations directory check. NodeJS selects
 its actual source language rule; this is not a NodeJS lifecycle invariant.
 Canon005 retains semantic review of redundant or meaningless grouping.

@@ -12,7 +12,7 @@ final class GateSourcePathInventory
     /**
      * @param list<string> $extensions
      *
-     * @return list<array{path: string, firstDirectory: ?string}>
+     * @return list<array{path: string, firstDirectory: ?string, directories: list<string>}>
      */
     public function collect(string $targetPath, mixed $roots, array $extensions): array
     {
@@ -57,8 +57,8 @@ final class GateSourcePathInventory
     }
 
     /**
-     * @param list<string>                                       $extensions
-     * @param list<array{path: string, firstDirectory: ?string}> $result
+     * @param list<string>                                                                  $extensions
+     * @param list<array{path: string, firstDirectory: ?string, directories: list<string>}> $result
      */
     private function walk(string $directory, string $root, string $target, array $extensions, array &$result): void
     {
@@ -86,7 +86,7 @@ final class GateSourcePathInventory
                 throw new \RuntimeException('Nonregular source path: '.$relative);
             }
             $parts = explode('/', substr($path, strlen($root) + 1));
-            $result[] = ['path' => $relative, 'firstDirectory' => count($parts) > 1 ? $parts[0] : null];
+            $result[] = ['path' => $relative, 'firstDirectory' => count($parts) > 1 ? $parts[0] : null, 'directories' => array_slice($parts, 0, -1)];
         }
     }
 }
