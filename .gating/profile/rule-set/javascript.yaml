@@ -4,6 +4,7 @@ rule_set:
   rules:
     - canon.001.javascript.technical_role_first
     - canon.004.javascript.subject_folder_placement
+    - canon.005.javascript.meaningful_namespace_tokens
     - canon.006.javascript.dominant_technical_role
     - canon.011.javascript.no_silent_failure
     - canon.012.javascript.typed_boundary_contract

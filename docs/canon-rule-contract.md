@@ -212,3 +212,16 @@ Parser absence fails selected JS/TS Canon006/011/012 checks rather than
 silently reducing coverage. PHP/Python and path-only checks remain independent.
 A Composer update/reinstall of a mirrored package may remove the provisioned
 parser; repeat the explicit installation as part of consumer setup.
+
+
+## Independent Canon005 directory semantics candidates
+
+PHP behavior remains unchanged. The independent Python, TypeScript and
+JavaScript rules use their own explicit production source roots and
+extensions. Known ceremonial sequences match complete directory tokens
+case-insensitively and retain PHP's failed status with warning severity.
+Adjacent repeated directory tokens are advisory warnings. Neither
+single-file folders nor a meaningful direct business context is penalized.
+No minimum depth, no body reads, no cross-rule invocation. Invalid or
+incomplete inventory fails at error severity. Canon004 separately prohibits
+Operation/Operations; this check does not waive that prohibition.
