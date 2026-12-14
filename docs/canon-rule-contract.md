@@ -80,7 +80,7 @@ php-typed-boundary, python-typed-boundary, typescript-typed-boundary or
 javascript-typed-boundary there. Configure explicit internal roots in
 the target's .inspecting-typed-boundary.json, mapping legacy PHP role
 names to src/<role> and preserving the other repository-relative roots.
-The active normative identity remains in Canonization; deterministic coverage is pending. Configured incomplete evidence is
+The historical identity is reserved; the owner classified it as industry quality. Configured incomplete evidence is
 an inspection error, not an architecture violation.
 
 ## Canon001 independent stack rules
@@ -235,7 +235,7 @@ The shared parser is infrastructure only. No cross-rule execution.
 The four advisory executors have been retired after independent Inspecting
 destination qualification (PR #28). Select php-tooling, python-tooling,
 typescript-tooling or javascript-tooling in Inspecting. The original
-Canon015 identity remains active in Canonization with deterministic coverage pending. No deterministic runtime dependency rule replaces the
+Canon015 identity is reserved in historical records; it is industry quality by explicit owner classification. No deterministic runtime dependency rule replaces the
 heuristics. External custom rule selectors require migration; Inspecting's
 ECMAScript parser must be provisioned explicitly.
 
@@ -251,23 +251,18 @@ Explicit existing canon.* failed/error results cannot be demoted by
 reporting severity or suppression. Other legacy behavior remains during
 the staged cutover. No new advisory Gating rules should be admitted.
 
-Canon014 remains an active owner rule after qualified Inspecting PR #27; deterministic Gating coverage is pending. Its size heuristic is no longer registered in Gating. Custom consumers must select Inspecting analyzer php-executable-responsibility rather than the former canon.014.executable_responsibility rule; non-default thresholds require explicit migration.
+Canon014 is retired by explicit owner classification as industry quality after qualified Inspecting PR #27. Its size heuristic is no longer registered in Gating. Custom consumers must select Inspecting analyzer php-executable-responsibility rather than the former canon.014.executable_responsibility rule; non-default thresholds require explicit migration.
 
-Canon016 remains an active owner rule after qualified Inspecting PR #30. Select php-compatibility-lifecycle in Inspecting; deterministic Gating coverage is pending. Filename and text markers are advisory evidence, not a mandatory lifecycle schema. External selectors require migration.
+Canon016 is retired by explicit owner classification as industry quality after qualified Inspecting PR #30. Select php-compatibility-lifecycle in Inspecting. Filename and text markers are advisory evidence, not a mandatory lifecycle schema. External selectors require migration.
 
 
-## Owner norm preservation and explicit coverage debt
 
-Canonization retains owner-authored architecture rules even when there is
-no qualified deterministic executor. The previous retirement decisions
-for Canon012/014/015/016 are superseded: their original normative
-requirements are restored, their advisory implementations remain in
-Inspecting. A pending coverage contract declares `gating_coverage: pending`
-and a nonempty unique list of `inspection_analyzers`, with reasoning
-candidates_only and no gating_profiles. A pending identity cannot have
-a Gating executable projection until deterministic coverage is admitted.
-Missing mirrors without explicit metadata still fail; duplicate identities,
-invalid metadata and orphan executors still fail. Structural mirror PASS
-does not establish compliance or analyzer availability; pending IDs are
-listed as coverage debt. Additional mappings require owner review. Canon021
-and other existing normative rules remain unchanged.
+## Owner classification and strict active mirror
+
+The owner explicitly classified Canon012/014/015/016 as industry code
+quality. These identities are no longer active platform Canons; the
+qualified analyzers and quality guidance belong to Inspecting. The prior
+temporary restoration is superseded. The active mirror remains strict:
+every active normative identity requires its declared executable
+mirror. Pending metadata does not waive a missing mirror. Other owner
+architecture rules remain unchanged, including Canon021.

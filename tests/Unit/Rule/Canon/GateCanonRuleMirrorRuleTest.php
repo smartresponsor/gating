@@ -151,51 +151,14 @@ final class GateCanonRuleMirrorRuleTest extends TestCase
         }
     }
 
-    public function testExplicitPendingCoveragePreservesNormativeIdentityAndReportsGap(): void
+    public function testPendingMetadataCannotBypassRequiredMirror(): void
     {
-        file_put_contents($this->canon.'/PHP/Canon012PendingRule.md', $this->pendingContract());
-        $result = new GateCanonRuleMirrorRule()->check(new GateRuleContext($this->gating));
-        self::assertSame('passed', $result->status);
-        self::assertStringContainsString('3 active Canonization rules; 2 with Gating mirrors, 1 with explicitly pending', $result->message);
-        self::assertSame(['Canon012 remains normative; deterministic Gating coverage pending.'], $result->evidence);
-    }
-
-    public function testPendingCoverageDoesNotAdmitUnexpectedExecutable(): void
-    {
-        file_put_contents($this->canon.'/PHP/Canon012PendingRule.md', $this->pendingContract());
-        $this->executable('PHP', 'Canon012PendingRule');
-        self::assertSame('failed', $this->mirrorStatus());
-    }
-
-    public function testPendingCoverageRejectsInvalidMetadata(): void
-    {
-        foreach ([
-            str_replace('pending', 'passed', $this->pendingContract()),
-            str_replace('[php-review]', '[]', $this->pendingContract()),
-            str_replace('[php-review]', '[php-review, php-review]', $this->pendingContract()),
-            str_replace('[php-review]', '[42]', $this->pendingContract()),
-            str_replace('  inspection_analyzers:', "  gating_profiles: [PHP]\n  inspection_analyzers:", $this->pendingContract()),
-            str_replace('reasoning: candidates_only', 'reasoning: none', $this->pendingContract()),
-            str_replace("  gating_coverage: pending\n", '', $this->pendingContract()),
-        ] as $invalid) {
-            file_put_contents($this->canon.'/PHP/Canon012PendingRule.md', $invalid);
-            self::assertSame('failed', $this->mirrorStatus());
-        }
-    }
-
-    public function testPendingCoverageCannotDuplicateNormativeIdentity(): void
-    {
-        file_put_contents($this->canon.'/PHP/Canon010PendingRule.md', $this->pendingContract());
-        self::assertSame('failed', $this->mirrorStatus());
-    }
-
-    private function pendingContract(): string
-    {
-        return str_replace(
-            ['evidence_contract:', 'reasoning: none'],
-            ["evidence_contract:\n  gating_coverage: pending\n  inspection_analyzers: [php-review]", 'reasoning: candidates_only'],
+        file_put_contents($this->canon.'/PHP/Canon012PendingRule.md', str_replace(
+            'evidence_contract:',
+            "evidence_contract:\n  gating_coverage: pending\n  inspection_analyzers: [php-review]",
             $this->contract(),
-        );
+        ));
+        self::assertSame('failed', $this->mirrorStatus());
     }
 
     private function createProfile(string $profile): void
