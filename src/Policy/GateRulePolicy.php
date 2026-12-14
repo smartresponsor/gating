@@ -54,6 +54,13 @@ final readonly class GateRulePolicy
     {
         $effective = [];
         foreach ($results as $result) {
+            // Preserve existing explicit Canon failures during advisory migration.
+            // A reporting policy is not authority to waive a normative violation.
+            if (str_starts_with($result->rule, 'canon.') && 'failed' === $result->status && 'error' === $result->severity) {
+                $effective[] = $result;
+                continue;
+            }
+
             $severity = $this->severityFor($result->rule);
             if ('failed' !== $result->status) {
                 $effective[] = new GateRuleResult($result->rule, $result->status, $result->message, $result->evidence, $severity);

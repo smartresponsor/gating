@@ -256,3 +256,16 @@ are not automatically runtime violations. No runtime usage resolution,
 nested utility-root search, import closure, manifest analysis or function-only
 runtime classification is claimed. No blanket stub exemption for these
 stacks. PHP behavior and existing PHP stub handling are unchanged.
+
+
+## Deterministic enforcement / Inspecting extraction
+
+Canonization owns objective invariants; applicable Gating rules must
+ultimately return PASS or FAIL. Inspecting owns ambiguous quality and
+architecture candidates with severity, confidence, evidence and remediation.
+The migration register is `docs/canon-inspection-migration-inventory.md`.
+Preserve advisory checks and tests until independent Inspecting analyzers
+are qualified; do not discard findings or promote guesses into failures.
+Explicit existing canon.* failed/error results cannot be demoted by
+reporting severity or suppression. Other legacy behavior remains during
+the staged cutover. No new advisory Gating rules should be admitted.
