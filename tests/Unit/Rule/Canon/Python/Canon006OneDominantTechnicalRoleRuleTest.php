@@ -28,16 +28,28 @@ final class Canon006OneDominantTechnicalRoleRuleTest extends TestCase
 
     public function testNativeModulesAndMatchingRolesPass(): void
     {
-        $this->file('builder/invoice_builder.py');
+        $this->file('builder/builder_invoice.py');
+        $this->file('builder/invoice.py');
         $this->file('service/billing/calculate.py');
         $this->file('service/category/operation.py');
         $this->file('repository.py');
         self::assertSame('passed', $this->check()->status);
     }
 
+    public function testRoleAfterContextFailsEvenInsideMatchingDirectory(): void
+    {
+        $this->file('builder/invoice_builder.py');
+        $this->file('invoiceBuilder.py');
+        $this->file('service/service_invoice_builder.py');
+        $result = $this->check();
+        self::assertSame('failed', $result->status);
+        self::assertCount(3, $result->evidence);
+        self::assertStringContainsString('role must come first', implode(' | ', $result->evidence));
+    }
+
     public function testKnownRoleConflictFails(): void
     {
-        $this->file('service/invoiceBuilder.py');
+        $this->file('service/builder_invoice.py');
         $result = $this->check();
         self::assertSame('failed', $result->status);
         self::assertSame('canon.006.python.dominant_technical_role', $result->rule);
@@ -46,8 +58,8 @@ final class Canon006OneDominantTechnicalRoleRuleTest extends TestCase
 
     public function testCompoundAndUnrecognizedRolesWarn(): void
     {
-        $this->file('service/invoiceBuilderService.py');
-        $this->file('custom/invoice_builder.py');
+        $this->file('service/builder_service_invoice.py');
+        $this->file('custom/builder_invoice.py');
         $result = $this->check();
         self::assertSame('warning', $result->status);
         self::assertCount(2, $result->evidence);

@@ -28,16 +28,28 @@ final class Canon006OneDominantTechnicalRoleRuleTest extends TestCase
 
     public function testNativeModulesAndMatchingRolesPass(): void
     {
-        $this->file('builder/invoice_builder.js');
+        $this->file('builder/builder_invoice.js');
+        $this->file('builder/invoice.js');
         $this->file('service/billing/calculate.js');
         $this->file('service/category/operation.js');
         $this->file('repository.js');
         self::assertSame('passed', $this->check()->status);
     }
 
+    public function testRoleAfterContextFailsEvenInsideMatchingDirectory(): void
+    {
+        $this->file('builder/invoice_builder.js');
+        $this->file('invoiceBuilder.js');
+        $this->file('service/service_invoice_builder.js');
+        $result = $this->check();
+        self::assertSame('failed', $result->status);
+        self::assertCount(3, $result->evidence);
+        self::assertStringContainsString('role must come first', implode(' | ', $result->evidence));
+    }
+
     public function testKnownRoleConflictFails(): void
     {
-        $this->file('service/invoiceBuilder.js');
+        $this->file('service/builder_invoice.js');
         $result = $this->check();
         self::assertSame('failed', $result->status);
         self::assertSame('canon.006.javascript.dominant_technical_role', $result->rule);
@@ -46,8 +58,8 @@ final class Canon006OneDominantTechnicalRoleRuleTest extends TestCase
 
     public function testCompoundAndUnrecognizedRolesWarn(): void
     {
-        $this->file('service/invoiceBuilderService.js');
-        $this->file('custom/invoice.builder.js');
+        $this->file('service/builder_service_invoice.js');
+        $this->file('custom/builder.invoice.js');
         $result = $this->check();
         self::assertSame('warning', $result->status);
         self::assertCount(2, $result->evidence);
