@@ -221,3 +221,7 @@ Inspecting PR #27, merged c024b4e50928cfce4418dc2e0346479017ac44ed; native quali
 ## Completed cutover: Canon015
 
 Inspecting PR #28 merged 901f88022774ee8d59d46b254651e74d74a34f93. Native quality PASS 111/486; 24 focused tests/47 assertions, exact 36-finding legacy parity, four native CLI selections. Four advisory executors and six owned selectors removed; historical identity reserved. PHP text heuristic and stub exclusions retained, Python/TS/JS AST evidence preserved in independent destination analyzers. External selectors and parser provisioning must be migrated; Windows and installed-package execution not qualified. Historical baseline rows above remain unchanged.
+
+## Completed cutover: Canon012
+
+Inspecting PR #29 merged c274f5f4232e91359da04ba0583a4bb32744467a. Native quality PASS 129/531; exact nine-finding fixture parity, four native CLI selections and explicit unavailable failure. Four advisory executors and six owned selectors removed; historical identity reserved. Target scope must be migrated to .inspecting-typed-boundary.json; no automatic inference. PHP legacy text heuristic, other AST candidates retained. External custom selectors and installed consumers not qualified. Baseline rows above remain unchanged.

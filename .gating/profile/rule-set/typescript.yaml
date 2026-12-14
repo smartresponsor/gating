@@ -8,5 +8,4 @@ rule_set:
     - canon.006.typescript.dominant_technical_role
     - canon.009.typescript.component_host_boundary
     - canon.011.typescript.no_silent_failure
-    - canon.012.typescript.typed_boundary_contract
     - canon.019.typescript.no_alternative_layer_taxonomy

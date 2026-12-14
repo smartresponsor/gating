@@ -20,7 +20,6 @@ use App\Gating\Rule\Canon\JavaScript\Canon005MeaningfulNamespaceTokensRule as Ja
 use App\Gating\Rule\Canon\JavaScript\Canon006OneDominantTechnicalRoleRule as JavaScriptCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\JavaScript\Canon009ComponentHostBoundaryRule as JavaScriptCanon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\JavaScript\Canon011NoSilentFailureRule as JavaScriptCanon011NoSilentFailureRule;
-use App\Gating\Rule\Canon\JavaScript\Canon012TypedBoundaryContractRule as JavaScriptCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\JavaScript\Canon019NoAlternativeLayerTaxonomyRule as JavaScriptCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\PHP\Canon000ComponentPrefixRule;
 use App\Gating\Rule\Canon\PHP\Canon001TechnicalRoleFirstRule;
@@ -33,7 +32,6 @@ use App\Gating\Rule\Canon\PHP\Canon007Psr4IdentityRule;
 use App\Gating\Rule\Canon\PHP\Canon008ComposerDependencyIntegrityRule;
 use App\Gating\Rule\Canon\PHP\Canon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\PHP\Canon011NoSilentFailureRule;
-use App\Gating\Rule\Canon\PHP\Canon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\PHP\Canon013NoPlaceholderProductionLogicRule;
 use App\Gating\Rule\Canon\PHP\Canon016ExplicitCompatibilityLifecycleRule;
 use App\Gating\Rule\Canon\PHP\Canon018ComposerIdentityMappingRule;
@@ -90,7 +88,6 @@ use App\Gating\Rule\Canon\Python\Canon005MeaningfulNamespaceTokensRule as Python
 use App\Gating\Rule\Canon\Python\Canon006OneDominantTechnicalRoleRule as PythonCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\Python\Canon009ComponentHostBoundaryRule as PythonCanon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\Python\Canon011NoSilentFailureRule as PythonCanon011NoSilentFailureRule;
-use App\Gating\Rule\Canon\Python\Canon012TypedBoundaryContractRule as PythonCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\Python\Canon019NoAlternativeLayerTaxonomyRule as PythonCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Canon\TypeScript\Canon001TechnicalRoleFirstRule as TypeScriptCanon001TechnicalRoleFirstRule;
 use App\Gating\Rule\Canon\TypeScript\Canon004SubjectFolderPlacementRule as TypeScriptCanon004SubjectFolderPlacementRule;
@@ -98,7 +95,6 @@ use App\Gating\Rule\Canon\TypeScript\Canon005MeaningfulNamespaceTokensRule as Ty
 use App\Gating\Rule\Canon\TypeScript\Canon006OneDominantTechnicalRoleRule as TypeScriptCanon006OneDominantTechnicalRoleRule;
 use App\Gating\Rule\Canon\TypeScript\Canon009ComponentHostBoundaryRule as TypeScriptCanon009ComponentHostBoundaryRule;
 use App\Gating\Rule\Canon\TypeScript\Canon011NoSilentFailureRule as TypeScriptCanon011NoSilentFailureRule;
-use App\Gating\Rule\Canon\TypeScript\Canon012TypedBoundaryContractRule as TypeScriptCanon012TypedBoundaryContractRule;
 use App\Gating\Rule\Canon\TypeScript\Canon019NoAlternativeLayerTaxonomyRule as TypeScriptCanon019NoAlternativeLayerTaxonomyRule;
 use App\Gating\Rule\Composer\GateComposerPlatformRule;
 use App\Gating\Rule\Database\GateDatabaseTablePrefixRule;
@@ -154,10 +150,6 @@ final readonly class GateRuleRegistry
             new PythonCanon011NoSilentFailureRule(),
             new TypeScriptCanon011NoSilentFailureRule(),
             new JavaScriptCanon011NoSilentFailureRule(),
-            new Canon012TypedBoundaryContractRule(),
-            new PythonCanon012TypedBoundaryContractRule(),
-            new TypeScriptCanon012TypedBoundaryContractRule(),
-            new JavaScriptCanon012TypedBoundaryContractRule(),
             new Canon013NoPlaceholderProductionLogicRule(),
             new Canon016ExplicitCompatibilityLifecycleRule(),
             new Canon017DocumentationMatchesRuntimeRule(),
@@ -303,10 +295,6 @@ final readonly class GateRuleRegistry
             ['id' => 'canon.011.python.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks Python exception handlers in declared production source roots.'],
             ['id' => 'canon.011.typescript.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript NoSilentFailure AST evidence.'],
             ['id' => 'canon.011.javascript.no_silent_failure', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript NoSilentFailure AST evidence.'],
-            ['id' => 'canon.012.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Reviews dynamic internal contracts in configured role roots.'],
-            ['id' => 'canon.012.python.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Reviews explicit broad dynamic Python annotations in declared internal roots.'],
-            ['id' => 'canon.012.typescript.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks TypeScript TypedBoundaryContract AST evidence.'],
-            ['id' => 'canon.012.javascript.typed_boundary_contract', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks JavaScript TypedBoundaryContract AST evidence.'],
             ['id' => 'canon.013.no_placeholder_production_logic', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Blocks known production placeholder logic and reviews TODO/FIXME markers.'],
             ['id' => 'canon.016.explicit_compatibility_lifecycle', 'area' => 'canon', 'scope' => 'platform', 'kind' => 'canon-linked', 'summary' => 'Reviews compatibility surfaces for explicit lifecycle metadata.'],
             ['id' => 'canon.017.documentation_matches_runtime', 'area' => 'canon', 'scope' => 'profile', 'kind' => 'canon-linked', 'summary' => 'Checks authoritative documentation for configured stale runtime/API tokens.'],
