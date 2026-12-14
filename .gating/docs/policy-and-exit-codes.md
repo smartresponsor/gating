@@ -55,3 +55,17 @@ Use `*` only after explicit review.
 | 3 | Internal runtime error. Reserved for future guarded runtime failures. |
 
 Warnings, info results, skipped rules, and suppressed findings do not return exit code `1` by default.
+
+
+## Transitional normative-failure protection
+
+During the Inspecting extraction, an existing `canon.*` result with status
+`failed` and severity `error` is preserved unchanged by GateRulePolicy:
+neither configured severity nor a profile suppression can demote it.
+Legacy failed/warning-severity candidates, existing advisory outcomes,
+non-Canon operational policy and SKIPPED behavior remain unchanged until
+their migration is independently qualified. This phase does not claim
+that all existing rules are binary-only or that all skips are justified.
+
+See `docs/canon-inspection-migration-inventory.md` for the exact baseline,
+first-pass dispositions and preservation/cutover requirements.
