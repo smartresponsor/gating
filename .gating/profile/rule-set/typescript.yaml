@@ -5,4 +5,6 @@ rule_set:
     - canon.001.typescript.technical_role_first
     - canon.004.typescript.subject_folder_placement
     - canon.006.typescript.dominant_technical_role
+    - canon.011.typescript.no_silent_failure
+    - canon.012.typescript.typed_boundary_contract
     - canon.019.typescript.no_alternative_layer_taxonomy

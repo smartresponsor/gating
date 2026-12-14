@@ -159,3 +159,26 @@ Canon019 separately checks direct root directories (including empty ones)
 for competing architecture layers, case-insensitive singular/plural.
 Neither rule reads source bodies or invokes another rule. The PHP and Python
 rules are unchanged. The path inventory is neutral shared utility only.
+
+## Independent ECMAScript AST rules: Canon011 and Canon012
+
+Install the Gating-owned parser once in the Gating checkout/package:
+`npm ci --prefix src/Parser/JavaScript --ignore-scripts --no-audit --no-fund`.
+Node 22+ and the locked TypeScript 5.9.3 compiler parser are required for
+these four opt-in rules. PHP/Python execution has no Node prerequisite.
+No install is performed by a rule. The runner passes bounded source data
+over stdin, removes NODE_OPTIONS/NODE_PATH, and uses only the parser
+installed alongside the Gating-owned scripts. It never executes consumer
+code, tsconfig, plugins or consumer dependencies. Missing parser, invalid
+scope, reported parse diagnostics or incomplete evidence fail. This is
+not a complete language grammar/type-check qualification.
+
+Canon011 TS/JS independently inspect catch clauses and direct syntactic
+.catch callbacks. Inert catch clauses fail; empty returns and silent
+callback candidates warn. Canon012 TS uses native explicit annotations,
+JS uses attached JSDoc annotations, within their respective
+typescript_typed_boundary_internal_roots and
+javascript_typed_boundary_internal_roots. Missing annotations, arbitrary
+aliases, inference, and nested signatures are outside this contour.
+Broad explicit types warn, not automatically fail. The AST parser is
+shared utility only; no rule dispatches another rule.
