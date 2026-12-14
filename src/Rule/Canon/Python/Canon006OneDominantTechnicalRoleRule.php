@@ -53,7 +53,7 @@ final class Canon006OneDominantTechnicalRoleRule extends GateAbstractCanonRule
         }
 
         if ([] !== $evidence['hard']) {
-            return $this->result('failed', 'Explicit Python technical role conflicts with its source role directory.', $evidence['hard']);
+            return $this->result('failed', 'Explicit Python module role order or source role directory conflicts.', $evidence['hard']);
         }
         if ([] !== $evidence['semantic']) {
             return $this->result('warning', 'Compound or ambiguous Python role names require architecture review.', $evidence['semantic'], 'warning');

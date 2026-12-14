@@ -139,7 +139,7 @@ The original PHP ID, implementation and behavior remain unchanged.
 Python examines explicit module-name role tokens and top-level AST class
 names; TypeScript and JavaScript inspect module filenames only (not
 declarations or behavior). The checks accept native functions and modules
-without mandatory role suffixes. Known conflicting role roots fail; compound
+without mandatory repetition of the role. Explicit module role tokens must precede context: builder_invoice.py, builder.invoice.ts, builderInvoice.js. A suffix-only role fails even under a matching root. PHP and Python class suffix conventions remain unchanged. Known conflicting role roots fail; compound
 role names or unknown roots with explicit role tokens are review candidates.
 Flat modules are not classified as directory mismatches; Canon001 is separate.
 Each rule selects its own source roots and extensions, has its own ID and

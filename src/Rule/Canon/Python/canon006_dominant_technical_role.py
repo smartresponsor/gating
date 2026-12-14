@@ -26,10 +26,13 @@ def tokens(name: str) -> list[str]:
 
 
 def collect_name(name: str, root: str | None, location: str,
-                 hard: list[str], semantic: list[str]) -> None:
+                 hard: list[str], semantic: list[str], *, module: bool = False) -> None:
     parts = tokens(name)
+    if module and parts and parts[-1] in ROLES and any(part not in ROLES for part in parts[:-1]):
+        hard.append(f"{location} places role after context in module name {name}; role must come first.")
+        return
     declared: list[str] = []
-    for token in reversed(parts):
+    for token in (parts if module else reversed(parts)):
         if token not in ROLES:
             break
         declared.append(token)
@@ -60,7 +63,7 @@ def scan(target: Path, roots: list[str]) -> dict:
         parts = path.relative_to(directory).parts
         root = parts[0].lower() if len(parts) > 1 else None
         relative = path.relative_to(target).as_posix()
-        collect_name(path.stem, root, relative, hard, semantic)
+        collect_name(path.stem, root, relative, hard, semantic, module=True)
         try:
             tree = ast.parse(path.read_bytes(), filename=relative)
         except (OSError, SyntaxError, ValueError, UnicodeError) as error:

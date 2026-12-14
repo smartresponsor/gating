@@ -43,8 +43,14 @@ final class Canon006OneDominantTechnicalRoleRule extends GateAbstractCanonRule
             $name = preg_replace('/([A-Z]+)([A-Z][a-z])/', '$1_$2', $name) ?? $name;
             $name = preg_replace('/([a-z0-9])([A-Z])/', '$1_$2', $name) ?? $name;
             $tokens = preg_split('/[_.-]+/', strtolower($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            if ([] !== $tokens && in_array(end($tokens), self::ROLES, true)
+                && array_any(array_slice($tokens, 0, -1), static fn (string $token): bool => !in_array($token, self::ROLES, true))) {
+                $hard[] = $path['path'].' places role after context in module name; role must come first.';
+                continue;
+            }
+
             $roles = [];
-            foreach (array_reverse($tokens) as $token) {
+            foreach ($tokens as $token) {
                 if (!in_array($token, self::ROLES, true)) {
                     break;
                 }
@@ -67,7 +73,7 @@ final class Canon006OneDominantTechnicalRoleRule extends GateAbstractCanonRule
         }
 
         if ([] !== $hard) {
-            return $this->result('failed', 'Explicit TypeScript module role conflicts with its source role directory.', [...$hard, ...$semantic]);
+            return $this->result('failed', 'Explicit TypeScript module role order or source role directory conflicts.', [...$hard, ...$semantic]);
         }
         if ([] !== $semantic) {
             return $this->result('warning', 'Compound or ambiguous TypeScript module role names require architecture review.', $semantic, 'warning');
